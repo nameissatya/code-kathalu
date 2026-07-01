@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <defs>
+    <!-- Blue-to-purple gradient for the book pages -->
+    <linearGradient id="bookGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%"   stop-color="#00b4d8"/>
+      <stop offset="50%"  stop-color="#4361ee"/>
+      <stop offset="100%" stop-color="#9d00ff"/>
+    </linearGradient>
+    <!-- Darker gradient for book spine shadow -->
+    <linearGradient id="bookShade" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"   stop-color="#1e3a8a"/>
+      <stop offset="100%" stop-color="#6b21a8"/>
+    </linearGradient>
+    <!-- Lightbulb gradient -->
+    <linearGradient id="bulbGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"   stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#9d00ff"/>
+    </linearGradient>
+    <!-- Text gradient -->
+    <linearGradient id="textGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%"   stop-color="#1d4ed8"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ── Open Book ────────────────────────────────────────── -->
+  <!-- Book base/shadow -->
+  <path d="M100 145 L28 108 L28 72 L100 95 L172 72 L172 108 Z" fill="url(#bookShade)" opacity="0.5"/>
+
+  <!-- Left page -->
+  <path d="M100 140 L30 105 L30 68 L100 92 Z" fill="url(#bookGrad)" opacity="0.92"/>
+
+  <!-- Right page -->
+  <path d="M100 140 L170 105 L170 68 L100 92 Z" fill="url(#bookGrad)" opacity="0.85"/>
+
+  <!-- Book spine highlight -->
+  <path d="M100 92 L100 140" stroke="white" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+
+  <!-- Book bottom curve -->
+  <path d="M30 105 Q100 128 170 105" stroke="url(#bookShade)" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M30 108 Q100 132 170 108" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.5"/>
+
+  <!-- ── Code Brackets on book pages ──────────────────────── -->
+  <!-- Left bracket < -->
+  <text x="55" y="104" text-anchor="middle" font-family="monospace" font-weight="900" font-size="28" fill="white" opacity="0.95">&lt;</text>
+  <!-- Right bracket > -->
+  <text x="145" y="104" text-anchor="middle" font-family="monospace" font-weight="900" font-size="28" fill="white" opacity="0.95">&gt;</text>
+
+  <!-- ── Lightbulb ─────────────────────────────────────────── -->
+  <!-- Bulb glow -->
+  <circle cx="100" cy="56" r="22" fill="url(#bulbGrad)" opacity="0.15"/>
+  <!-- Bulb body -->
+  <circle cx="100" cy="53" r="17" fill="url(#bulbGrad)"/>
+  <!-- Bulb glass highlight -->
+  <ellipse cx="94" cy="47" rx="5" ry="7" fill="white" opacity="0.25" transform="rotate(-15 94 47)"/>
+  <!-- Bulb base/cap -->
+  <rect x="94" y="68" width="12" height="4" rx="2" fill="url(#bulbGrad)" opacity="0.9"/>
+  <rect x="96" y="72" width="8"  height="4" rx="2" fill="url(#bulbGrad)" opacity="0.75"/>
+  <!-- Filament inside bulb -->
+  <path d="M96 60 Q98 55 100 58 Q102 61 104 56" stroke="white" stroke-width="1.8" fill="none" stroke-linecap="round" opacity="0.9"/>
+  <!-- Vertical stem from base to book spine -->
+  <line x1="100" y1="76" x2="100" y2="94" stroke="url(#bulbGrad)" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Rays -->
+  <line x1="100" y1="30" x2="100" y2="24" stroke="#9d00ff" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+  <line x1="81"  y1="35" x2="77"  y2="29" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+  <line x1="119" y1="35" x2="123" y2="29" stroke="#9d00ff" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+  <line x1="73"  y1="47" x2="66"  y2="45" stroke="#6d28d9" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+  <line x1="127" y1="47" x2="134" y2="45" stroke="#9d00ff" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+</svg>

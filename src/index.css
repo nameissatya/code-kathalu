@@ -1,0 +1,175 @@
+@import "tailwindcss";
+
+@theme {
+  /* === Light Theme Tokens === */
+  --color-background: #f8fafc; /* slate-50 */
+  --color-card: #ffffff;
+  --color-card-hover: #f1f5f9;
+  --color-border: #e2e8f0;
+  --color-border-muted: #f1f5f9;
+
+  /* Brand: Purple-indigo & Blue logo accents */
+  --color-primary: #7c3aed; /* purple-600 */
+  --color-primary-dark: #6d28d9;
+  --color-accent: #06b6d4; /* cyan-500 */
+
+  /* Semantic */
+  --color-success: #16a34a;
+  --color-warning: #ca8a04;
+  --color-danger: #dc2626;
+
+  /* Text */
+  --color-text-main: #0f172a; /* slate-900 */
+  --color-text-muted: #475569; /* slate-600 */
+  --color-text-faint: #94a3b8; /* slate-400 */
+
+  /* Typography */
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-heading: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  /* === Overwriting Slate Palette for Light Theme compatibility === */
+  --color-slate-50: #0f172a;   /* text-slate-50 */
+  --color-slate-100: #1e293b;  /* text-slate-100 */
+  --color-slate-200: #334155;  /* text-slate-200 */
+  --color-slate-300: #475569;  /* text-slate-300 */
+  --color-slate-350: #55667d;  /* text-slate-350 */
+  --color-slate-400: #64748b;  /* text-slate-400 */
+  --color-slate-500: #94a3b8;  /* text-slate-500 */
+  --color-slate-600: #cbd5e1;  /* text-slate-600 */
+  --color-slate-700: #cbd5e1;  /* border-slate-700 */
+  --color-slate-800: #e2e8f0;  /* border-slate-800 */
+  --color-slate-850: #f1f5f9;  /* border-slate-850 */
+  --color-slate-900: #f8fafc;  /* bg-slate-900 (secondary panel/inputs) */
+  --color-slate-950: #ffffff;  /* bg-slate-950 (primary cards) */
+}
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-text-main);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    color: var(--color-text-main);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  code, pre {
+    font-family: var(--font-mono);
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  ::selection {
+    background: rgba(124, 58, 237, 0.15);
+    color: inherit;
+  }
+}
+
+/* ── Custom Scrollbar ── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-background);
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* ── Utility classes ── */
+.tag-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  background: rgba(124, 58, 237, 0.08);
+  color: #7c3aed;
+  border: 1px solid rgba(124, 58, 237, 0.2);
+}
+
+.tag-badge-neutral {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+}
+
+/* ── Card hover lift ── */
+.card-lift {
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+.card-lift:hover {
+  transform: translateY(-2px);
+  border-color: #cbd5e1;
+}
+
+/* ── Subtle divider ── */
+.divider {
+  height: 1px;
+  background: #e2e8f0;
+  border: none;
+  margin: 0;
+}
+
+/* ── Code block theme ── */
+.code-surface {
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+}
+
+/* ── Blinking cursor for typing effect ── */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+.cursor-blink::after {
+  content: '|';
+  animation: blink 1s infinite;
+  color: var(--color-primary);
+  margin-left: 2px;
+}
+
+/* ── Subtle appear animation ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-up {
+  animation: fadeUp 0.3s ease forwards;
+}
+
+/* ── Prose readability improvements ── */
+.prose-story p {
+  margin-bottom: 0.75rem;
+  color: var(--color-text-muted);
+}
