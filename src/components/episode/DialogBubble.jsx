@@ -69,6 +69,24 @@ const getCharacterConfig = (character) => {
 
 function DialogBubble({ speaker }) {
   const { character, nameTelugu, nameEnglish, messageTelugu, messageEnglish } = speaker;
+
+  if (character === 'Narration') {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        className="w-full my-6 flex justify-center"
+      >
+        <div className="bg-[#0B0F19] border border-border/80 rounded-xl px-6 py-4 max-w-[90%] text-center text-xs sm:text-sm text-slate-350 italic leading-relaxed font-sans shadow-md">
+          {messageTelugu.split('\n').map((line, idx) => (
+            <div key={idx} className="my-1">{line}</div>
+          ))}
+        </div>
+      </motion.div>
+    );
+  }
+
   const config = getCharacterConfig(character);
   const IconComponent = config.icon;
   const isRight = config.align === 'right';

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Clock, AlertCircle } from 'lucide-react';
@@ -7,34 +7,29 @@ import { episodes } from '../data/episodes';
 function Episodes() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('All');
 
-  useEffect(() => {
-    const catParam = searchParams.get('category');
-    setSelectedCategory(catParam || 'All');
-  }, [searchParams]);
-
-  const categories = ['All', ...new Set(episodes.map((ep) => ep.category))];
+  const selectedLanguage = searchParams.get('language') || 'All';
+  const languages = ['All', ...new Set(episodes.map((ep) => ep.language).filter(Boolean))];
 
   const filteredEpisodes = episodes.filter((ep) => {
     const q = searchQuery.toLowerCase();
     const matchesSearch =
       ep.title.toLowerCase().includes(q) ||
       ep.description.toLowerCase().includes(q) ||
-      ep.category.toLowerCase().includes(q) ||
+      (ep.language && ep.language.toLowerCase().includes(q)) ||
       ep.slug.toLowerCase().includes(q);
-    const matchesCategory = selectedCategory === 'All' || ep.category === selectedCategory;
-    return matchesSearch && matchesCategory;
+    const matchesLanguage = selectedLanguage === 'All' || ep.language === selectedLanguage;
+    return matchesSearch && matchesLanguage;
   });
 
-  const handleCategoryChange = (category) => {
-    if (category === 'All') {
-      searchParams.delete('category');
+  const handleLanguageChange = (language) => {
+    const newParams = new URLSearchParams(searchParams);
+    if (language === 'All') {
+      newParams.delete('language');
     } else {
-      searchParams.set('category', category);
+      newParams.set('language', language);
     }
-    setSearchParams(searchParams);
-    setSelectedCategory(category);
+    setSearchParams(newParams);
   };
 
   const difficultyStyle = (diff) => {
@@ -53,7 +48,7 @@ function Episodes() {
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-text-main">All Episodes</h1>
         <p className="text-sm text-text-muted mt-1">
-          {episodes.length} stories available · Search or filter by topic
+          {episodes.length} stories available · Search or filter by language
         </p>
       </div>
 
@@ -71,19 +66,19 @@ function Episodes() {
           />
         </div>
 
-        {/* Category Pills */}
+        {/* Language Pills */}
         <div className="flex flex-wrap gap-2 items-center">
-          {categories.map((category) => (
+          {languages.map((language) => (
             <button
-              key={category}
-              onClick={() => handleCategoryChange(category)}
+              key={language}
+              onClick={() => handleLanguageChange(language)}
               className={`px-3 py-1.5 text-xs font-semibold rounded-md border transition-all cursor-pointer ${
-                selectedCategory === category
+                selectedLanguage === language
                   ? 'bg-primary border-primary text-white shadow-sm'
                   : 'bg-card text-text-muted border-border hover:border-slate-300 hover:text-text-main'
               }`}
             >
-              {category}
+              {language}
             </button>
           ))}
         </div>
@@ -151,10 +146,10 @@ function Episodes() {
             <AlertCircle className="h-8 w-8 text-text-faint" />
             <h3 className="font-semibold text-text-main">No Episodes Found</h3>
             <p className="text-xs text-text-muted px-4">
-              Try a different search term or select another category.
+              Try a different search term or select another language.
             </p>
             <button
-              onClick={() => { setSearchQuery(''); handleCategoryChange('All'); }}
+              onClick={() => { setSearchQuery(''); handleLanguageChange('All'); }}
               className="mt-1 text-xs font-semibold text-primary hover:underline cursor-pointer"
             >
               Reset Filters

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, ArrowLeft, Code2, Zap, Clock, Sparkles, Lock, ThumbsUp, CheckCircle, ArrowRight, Flame, Terminal, Globe } from 'lucide-react';
+import { BookOpen, ArrowLeft, Code2, Zap, Clock, Sparkles, Lock, ThumbsUp, CheckCircle, ArrowRight, Flame, Terminal, Globe, Cpu, Server } from 'lucide-react';
 import { episodes } from '../data/episodes';
 
 function CourseIndex() {
@@ -68,6 +68,44 @@ function CourseIndex() {
         {
           category: 'Object Oriented JS',
           desc: 'Prototypes, Classes, Inheritance, and `this` keyword.'
+        }
+      ]
+    },
+    dotnet: {
+      name: '.NET Internals',
+      title: '.NET Internals Stories (CLR & C# Runtime)',
+      desc: 'Understand how C# code runs under the hood, compiled to IL, executed by CLR, and optimized by JIT.',
+      languageKey: '.NET Internals',
+      icon: Cpu,
+      color: 'from-pink-400 to-rose-500 shadow-rose-500/10',
+      active: true,
+      syllabus: [
+        {
+          category: 'CLR Foundations',
+          desc: 'Execution pipeline, Common Language Runtime (CLR), Intermediate Language (IL), JIT Compilation, CTS & CLS, Assemblies & Metadata.'
+        },
+        {
+          category: 'Memory Management',
+          desc: 'Local variables stack frames, Managed Heap reference types, and Garbage Collection generations.'
+        },
+        {
+          category: 'Advanced C# Runtime',
+          desc: 'Delegates & Events notification models, async/await thread allocation, ThreadPool reuse, and Dependency Injection scopes.'
+        }
+      ]
+    },
+    aspnet: {
+      name: 'ASP.NET Core',
+      title: 'ASP.NET Core Stories (Web Application Architecture)',
+      desc: 'Understand Kestrel server, middleware pipeline, routing mechanisms, controllers, services, and repository layers.',
+      languageKey: 'ASP.NET Core',
+      icon: Server,
+      color: 'from-violet-400 to-fuchsia-500 shadow-violet-500/10',
+      active: true,
+      syllabus: [
+        {
+          category: 'Request Lifecycle',
+          desc: 'How a request enters the application, welcome gate check by Kestrel Server, middleware pipeline layers, and routing to controllers.'
         }
       ]
     },

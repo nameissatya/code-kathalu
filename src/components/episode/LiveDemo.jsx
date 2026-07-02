@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import {
   RefreshCw, Play, ArrowDown, Truck, Package, Home, User,
   Mail, Sparkles, Check, Settings, ArrowRight, BookOpen, Clock,
@@ -84,6 +84,52 @@ function LiveDemo({ type }) {
       return <EventLoopDemo />;
     case 'callback-queue-demo':
       return <CallbackQueueDemo />;
+    case 'microtasks-macrotasks-demo':
+      return <MicrotasksMacrotasksDemo />;
+    case 'memory-heap-demo':
+      return <MemoryHeapDemo />;
+    case 'garbage-collection-demo':
+      return <GarbageCollectionDemo />;
+    case 'closures-demo':
+      return <ClosuresDemo />;
+    case 'prototype-chain-demo':
+      return <PrototypeChainDemo />;
+    case 'this-keyword-demo':
+      return <ThisKeywordDemo />;
+    case 'clr-demo':
+      return <ClrDemo />;
+    case 'il-demo':
+      return <IlDemo />;
+    case 'jit-demo':
+      return <JitDemo />;
+    case 'cts-cls-demo':
+      return <CtsClsDemo />;
+    case 'assembly-metadata-demo':
+      return <AssemblyMetadataDemo />;
+    case 'stack-heap-demo':
+      return <StackHeapDemo />;
+    case 'gc-generations-demo':
+      return <GcGenerationsDemo />;
+    case 'delegates-demo':
+      return <DelegatesDemo />;
+    case 'events-demo':
+      return <EventsDemo />;
+    case 'async-await-demo':
+      return <AsyncAwaitDemo />;
+    case 'threadpool-demo':
+      return <ThreadPoolDemo />;
+    case 'dependency-injection-demo':
+      return <DependencyInjectionDemo />;
+    case 'aspnet-request-lifecycle-demo':
+      return <AspNetRequestLifecycleDemo />;
+    case 'aspnet-kestrel-demo':
+      return <AspNetKestrelDemo />;
+    case 'aspnet-middleware-demo':
+      return <AspNetMiddlewareDemo />;
+    case 'aspnet-routing-demo':
+      return <AspNetRoutingDemo />;
+    case 'aspnet-model-binding-demo':
+      return <AspNetModelBindingDemo />;
     default:
       return null;
   }
@@ -4262,11 +4308,13 @@ function CallStackDemo() {
         const nextCount = recursionCount + 1;
         setRecursionCount(nextCount);
         setStack((prev) => [...prev, `loop() Context #${nextCount}`]);
-        setStackLog(`loop() #${nextCount} pushed. Stack size growing...`);
+        if (nextCount >= 10) {
+          setIsAnimating(false);
+          setStackLog('🚨 STACK OVERFLOW! Maximum Call Stack Size Exceeded. Loop crashed.');
+        } else {
+          setStackLog(`loop() #${nextCount} pushed. Stack size growing...`);
+        }
       }, 500);
-    } else if (recursionCount === 10) {
-      setIsAnimating(false);
-      setStackLog('🚨 STACK OVERFLOW! Maximum Call Stack Size Exceeded. Loop crashed.');
     }
     return () => clearTimeout(timer);
   }, [isAnimating, recursionCount, demoType]);
@@ -4819,11 +4867,11 @@ function CallbackQueueDemo() {
     let count = 0;
     const interval = setInterval(() => {
       count += 1;
-      setTimers((prev) => ({
+      setTimers({
         A: Math.max(0, 1 - count),
         B: Math.max(0, 2 - count),
         C: Math.max(0, 3 - count)
-      }));
+      });
 
       if (count === 1) {
         setQueue((prev) => [...prev, 'Callback A']);
@@ -4946,6 +4994,3152 @@ function CallbackQueueDemo() {
         <div className="font-mono text-xs text-text-main leading-relaxed min-h-[40px] flex items-center">
           <span className="text-primary mr-2">&gt;</span>
           <span className="cursor-blink">{queueLog}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 38. Microtasks vs Macrotasks Demo (Episode 39)
+function MicrotasksMacrotasksDemo() {
+  const [step, setStep] = useState(0); // 0: start, 1: log start, 2: register setTimeout, 3: register Promise, 4: log end, 5: microtasks check, 6: run promise, 7: macrotasks check, 8: run setTimeout, 9: done
+  const [callStack, setCallStack] = useState([]);
+  const [microtasks, setMicrotasks] = useState([]);
+  const [macrotasks, setMacrotasks] = useState([]);
+  const [logs, setLogs] = useState([]);
+  const [status, setStatus] = useState('Click "Start Script" to trace the execution step-by-step.');
+
+  const handleNextStep = () => {
+    switch (step) {
+      case 0:
+        setStep(1);
+        setCallStack(['log("Start")']);
+        setLogs(['Start']);
+        setStatus('Call Stack: console.log("Start") runs. Output "Start" printed.');
+        break;
+      case 1:
+        setStep(2);
+        setCallStack(['setTimeout(...)']);
+        setMacrotasks(['Callback (setTimeout)']);
+        setStatus('Call Stack: setTimeout registers callback with Timer Web API (Macrotask Queue). Pushed off stack.');
+        break;
+      case 2:
+        setStep(3);
+        setCallStack(['Promise.then(...)']);
+        setMicrotasks(['Callback (Promise)']);
+        setStatus('Call Stack: Promise.resolve() resolves, registering then() callback in VIP Microtask Queue. Pushed off stack.');
+        break;
+      case 3:
+        setStep(4);
+        setCallStack(['log("End")']);
+        setLogs(prev => [...prev, 'End']);
+        setStatus('Call Stack: console.log("End") runs. Output "End" printed.');
+        break;
+      case 4:
+        setStep(5);
+        setCallStack([]);
+        setStatus('Synchronous script execution finishes. Call Stack is empty. Event Loop checks VIP Microtask Queue.');
+        break;
+      case 5:
+        setStep(6);
+        setCallStack(['Callback (Promise)']);
+        setMicrotasks([]);
+        setStatus('Event Loop finds a VIP callback! Transfers Promise callback from Microtask Queue to Call Stack.');
+        break;
+      case 6:
+        setStep(7);
+        setCallStack([]);
+        setLogs(prev => [...prev, 'Promise']);
+        setStatus('Promise callback runs. Output "Promise" printed. Call Stack is empty. Event Loop checks Microtask Queue again (Empty).');
+        break;
+      case 7:
+        setStep(8);
+        setCallStack(['Callback (setTimeout)']);
+        setMacrotasks([]);
+        setStatus('No microtasks left. Event Loop dequeues the oldest Macrotask (setTimeout callback) and pushes it onto the Call Stack.');
+        break;
+      case 8:
+        setStep(9);
+        setCallStack([]);
+        setLogs(prev => [...prev, 'Timer']);
+        setStatus('setTimeout callback runs. Output "Timer" printed. Execution complete!');
+        break;
+      default:
+        break;
+    }
+  };
+
+  const handleReset = () => {
+    setStep(0);
+    setCallStack([]);
+    setMicrotasks([]);
+    setMacrotasks([]);
+    setLogs([]);
+    setStatus('Sandbox reset. Click "Start Script".');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Code Block */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[300px]">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">Script Sandbox</h4>
+            <div className="font-mono text-xs space-y-1.5 text-slate-400 bg-slate-950 p-4 rounded-lg border border-slate-900 leading-relaxed">
+              <div className={`${step === 1 ? 'text-primary font-bold bg-primary/10 px-2 py-0.5 rounded border-l-2 border-primary' : 'px-2'}`}>console.log("Start");</div>
+              <div className={`${step === 2 ? 'text-primary font-bold bg-primary/10 px-2 py-0.5 rounded border-l-2 border-primary' : 'px-2'}`}>setTimeout(() =&gt; console.log("Timer"), 0);</div>
+              <div className={`${step === 3 ? 'text-primary font-bold bg-primary/10 px-2 py-0.5 rounded border-l-2 border-primary' : 'px-2'}`}>Promise.resolve().then(() =&gt; console.log("Promise"));</div>
+              <div className={`${step === 4 ? 'text-primary font-bold bg-primary/10 px-2 py-0.5 rounded border-l-2 border-primary' : 'px-2'}`}>console.log("End");</div>
+            </div>
+          </div>
+          <div className="flex gap-2 mt-4">
+            <button onClick={handleNextStep} disabled={step >= 9} className="px-4 py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg cursor-pointer transition disabled:opacity-40">
+              {step === 0 ? 'Start Script' : step >= 9 ? 'Completed' : 'Step Event Loop'}
+            </button>
+            {step > 0 && (
+              <button onClick={handleReset} className="px-3 py-2 bg-slate-900 border border-slate-800 text-slate-300 font-bold text-xs rounded-lg cursor-pointer hover:border-slate-700 transition">
+                Reset
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Runtime Visualization */}
+        <div className="bg-[#0F172A] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[300px]">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-accent font-heading uppercase tracking-wider">V8 Runtime & Queues</h4>
+            <div className="grid grid-cols-3 gap-3">
+              {/* Call Stack */}
+              <div className="bg-slate-950 border border-slate-900 p-3 rounded-lg flex flex-col items-center min-h-[100px]">
+                <span className="text-[9px] text-slate-400 font-bold uppercase mb-2">Call Stack</span>
+                <div className="w-full space-y-1">
+                  {callStack.map((item, idx) => (
+                    <div key={idx} className="bg-sky-500/20 border border-sky-500/30 text-sky-400 font-mono text-[9px] p-1 rounded text-center font-bold">
+                      {item}
+                    </div>
+                  ))}
+                  {callStack.length === 0 && <span className="text-[9px] text-slate-600 italic">Empty</span>}
+                </div>
+              </div>
+
+              {/* VIP Microtask Queue */}
+              <div className="bg-slate-950 border border-slate-900 p-3 rounded-lg flex flex-col items-center min-h-[100px]">
+                <span className="text-[9px] text-amber-400 font-bold uppercase mb-2">⭐ VIP Queue</span>
+                <div className="w-full space-y-1">
+                  {microtasks.map((item, idx) => (
+                    <div key={idx} className="bg-amber-500/20 border border-amber-500/30 text-amber-400 font-mono text-[9px] p-1 rounded text-center font-bold">
+                      {item}
+                    </div>
+                  ))}
+                  {microtasks.length === 0 && <span className="text-[9px] text-slate-600 italic">Empty</span>}
+                </div>
+              </div>
+
+              {/* Macrotask Queue */}
+              <div className="bg-slate-950 border border-slate-900 p-3 rounded-lg flex flex-col items-center min-h-[100px]">
+                <span className="text-[9px] text-purple-400 font-bold uppercase mb-2">🚪 Normal Queue</span>
+                <div className="w-full space-y-1">
+                  {macrotasks.map((item, idx) => (
+                    <div key={idx} className="bg-purple-500/20 border border-purple-500/30 text-purple-400 font-mono text-[9px] p-1 rounded text-center font-bold">
+                      {item}
+                    </div>
+                  ))}
+                  {macrotasks.length === 0 && <span className="text-[9px] text-slate-600 italic">Empty</span>}
+                </div>
+              </div>
+            </div>
+
+            {/* Console Output */}
+            <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 font-mono text-xs">
+              <span className="text-[9px] text-slate-400 font-bold block mb-1">Console Output</span>
+              <div className="flex flex-wrap gap-1.5 min-h-[20px]">
+                {logs.map((logStr, idx) => (
+                  <span key={idx} className="bg-slate-900 px-2 py-0.5 border border-slate-800 rounded text-slate-300">{logStr}</span>
+                ))}
+                {logs.length === 0 && <span className="text-slate-600 italic text-[10px]">No outputs yet</span>}
+              </div>
+            </div>
+          </div>
+
+          <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+            <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+            <span>{status}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 39. Memory Heap Demo (Episode 40)
+function MemoryHeapDemo() {
+  const [stack, setStack] = useState([]);
+  const [heap, setHeap] = useState([]);
+  const [log, setLog] = useState('Click buttons below to declare variables and see memory allocation.');
+
+  const declarePrimitive = () => {
+    setStack(prev => {
+      if (prev.some(s => s.name === 'age')) return prev;
+      return [...prev, { name: 'age', type: 'Primitive', val: '25' }];
+    });
+    setLog('Primitive age = 25 is stored directly on the Call Stack (Employee Desk) inside the Execution Context.');
+  };
+
+  const declareObject = () => {
+    setStack(prev => {
+      if (prev.some(s => s.name === 'user')) return prev;
+      return [...prev, { name: 'user', type: 'Reference', val: 'Ref: #x108' }];
+    });
+    setHeap(prev => {
+      if (prev.some(h => h.id === '#x108')) return prev;
+      return [...prev, { id: '#x108', content: '{ name: "Venkat", age: 25 }' }];
+    });
+    setLog('Object user is allocated in the Memory Heap (Warehouse). Only its address tag (#x108) is stored on the Call Stack.');
+  };
+
+  const declareReference = () => {
+    setStack(prev => {
+      if (prev.some(s => s.name === 'user2')) return prev;
+      return [...prev, { name: 'user2', type: 'Reference', val: 'Ref: #x108' }];
+    });
+    setLog('Variable user2 copies the reference value of user (#x108). No new object is created in the Memory Heap!');
+  };
+
+  const handleReset = () => {
+    setStack([]);
+    setHeap([]);
+    setLog('Memory space reset.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Sandbox controls */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[300px]">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">Memory Sandbox</h4>
+            <div className="space-y-2 font-mono text-xs text-slate-400 bg-slate-950 p-4 rounded-lg border border-slate-900">
+              <div>let age = 25;</div>
+              <div>let user = &#123; name: "Venkat", age: 25 &#125;;</div>
+              <div>let user2 = user; // copy pointer</div>
+            </div>
+            <div className="flex flex-col gap-2 mt-4">
+              <button onClick={declarePrimitive} className="w-full text-left px-3 py-2 bg-slate-900 border border-slate-800 text-xs font-bold rounded-lg text-slate-300 hover:border-slate-700 cursor-pointer transition">
+                1. Declare Primitive (age = 25)
+              </button>
+              <button onClick={declareObject} className="w-full text-left px-3 py-2 bg-slate-900 border border-slate-800 text-xs font-bold rounded-lg text-slate-300 hover:border-slate-700 cursor-pointer transition">
+                2. Declare Object (user = &#123;...&#125;)
+              </button>
+              <button onClick={declareReference} disabled={stack.filter(s => s.name === 'user').length === 0} className="w-full text-left px-3 py-2 bg-slate-900 border border-slate-800 disabled:opacity-40 text-xs font-bold rounded-lg text-slate-300 hover:border-slate-700 cursor-pointer transition">
+                3. Reference Copy (user2 = user)
+              </button>
+            </div>
+          </div>
+          {stack.length > 0 && (
+            <button onClick={handleReset} className="mt-4 px-3 py-2 bg-slate-900 border border-slate-800 text-slate-300 font-bold text-xs rounded-lg cursor-pointer hover:border-slate-700 transition">
+              Reset Memory
+            </button>
+          )}
+        </div>
+
+        {/* Memory visualization */}
+        <div className="bg-[#0F172A] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[300px]">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-accent font-heading uppercase tracking-wider">Memory Allocation Layout</h4>
+            <div className="grid grid-cols-2 gap-4">
+              {/* Stack Desk */}
+              <div className="bg-slate-950 border border-slate-900 p-3 rounded-lg min-h-[140px] flex flex-col justify-between">
+                <span className="text-[9px] text-slate-400 font-bold uppercase mb-2 text-center block">Call Stack (Desk)</span>
+                <div className="space-y-1.5 flex-1">
+                  {stack.map((s, idx) => (
+                    <div key={idx} className="bg-slate-900 border border-slate-800 p-1.5 rounded text-[9px] font-mono text-slate-300 flex justify-between">
+                      <span className="text-sky-400">{s.name}</span>
+                      <span className="text-slate-400">➜</span>
+                      <span className="text-amber-400 font-bold">{s.val}</span>
+                    </div>
+                  ))}
+                  {stack.length === 0 && <div className="text-[9px] text-slate-700 text-center italic py-6">Desk is empty</div>}
+                </div>
+              </div>
+
+              {/* Heap Warehouse */}
+              <div className="bg-slate-950 border border-slate-900 p-3 rounded-lg min-h-[140px] flex flex-col justify-between">
+                <span className="text-[9px] text-slate-400 font-bold uppercase mb-2 text-center block">Memory Heap (Warehouse)</span>
+                <div className="space-y-1.5 flex-1">
+                  {heap.map((h, idx) => (
+                    <div key={idx} className="bg-slate-900 border border-slate-850 p-2 rounded text-[9px] font-mono text-slate-300 space-y-1 relative">
+                      <span className="absolute top-1 right-1 bg-amber-500/10 text-amber-500 px-1 rounded text-[7px] font-bold">{h.id}</span>
+                      <div className="text-purple-400 font-bold">Object Box</div>
+                      <div className="text-[8px] text-slate-400">{h.content}</div>
+                    </div>
+                  ))}
+                  {heap.length === 0 && <div className="text-[9px] text-slate-700 text-center italic py-6">Warehouse is empty</div>}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+            <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+            <span>{log}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 40. Garbage Collection Demo (Episode 41)
+function GarbageCollectionDemo() {
+  const [refs, setRefs] = useState({ user1: 'Ref: #x102', user2: 'Ref: #x102' });
+  const [heapObjects, setHeapObjects] = useState([{ id: '#x102', value: '{ name: "Venkat" }', refCount: 2 }]);
+  const [log, setLog] = useState('Both user1 and user2 point to Object #x102. Ref count is 2.');
+
+  const nullifyUser1 = () => {
+    setRefs(prev => ({ ...prev, user1: 'null' }));
+    setHeapObjects(prev => prev.map(obj => obj.id === '#x102' ? { ...obj, refCount: obj.refCount - 1 } : obj));
+    setLog('user1 set to null. Ref count to Object #x102 is now 1 (user2 still references it).');
+  };
+
+  const nullifyUser2 = () => {
+    setRefs(prev => ({ ...prev, user2: 'null' }));
+    setHeapObjects(prev => prev.map(obj => obj.id === '#x102' ? { ...obj, refCount: obj.refCount - 1 } : obj));
+    setLog('user2 set to null. Ref count to Object #x102 is 0! Object becomes unreachable.');
+  };
+
+  const runGarbageCollector = () => {
+    const isUnreachable = heapObjects.some(obj => obj.refCount <= 0);
+    if (isUnreachable) {
+      setHeapObjects([]);
+      setLog('Garbage Collector sweeped! Unreachable Object #x102 has been successfully cleared from memory heap.');
+    } else {
+      setLog('Garbage Collector executed: All objects are reachable. No heap memory cleared.');
+    }
+  };
+
+  const handleReset = () => {
+    setRefs({ user1: 'Ref: #x102', user2: 'Ref: #x102' });
+    setHeapObjects([{ id: '#x102', value: '{ name: "Venkat" }', refCount: 2 }]);
+    setLog('Memory reset.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Actions panel */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[300px]">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">Memory Operations</h4>
+            <div className="space-y-2 font-mono text-xs text-slate-400 bg-slate-950 p-4 rounded-lg border border-slate-900 mb-4">
+              <div>let user1 = &#123; name: "Venkat" &#125;;</div>
+              <div>let user2 = user1;</div>
+            </div>
+            <div className="space-y-2">
+              <button onClick={nullifyUser1} disabled={refs.user1 === 'null'} className="w-full text-left px-3 py-2 bg-slate-900 border border-slate-800 disabled:opacity-40 text-xs font-bold rounded-lg text-slate-300 hover:border-slate-700 cursor-pointer transition">
+                Run: user1 = null;
+              </button>
+              <button onClick={nullifyUser2} disabled={refs.user2 === 'null'} className="w-full text-left px-3 py-2 bg-slate-900 border border-slate-800 disabled:opacity-40 text-xs font-bold rounded-lg text-slate-300 hover:border-slate-700 cursor-pointer transition">
+                Run: user2 = null;
+              </button>
+              <button onClick={runGarbageCollector} className="w-full text-left px-3 py-2 bg-primary border-none text-slate-950 text-xs font-bold rounded-lg hover:bg-sky-400 cursor-pointer transition">
+                Trigger Garbage Collector (Sweep)
+              </button>
+            </div>
+          </div>
+          {(refs.user1 === 'null' || refs.user2 === 'null') && (
+            <button onClick={handleReset} className="mt-4 px-3 py-2 bg-slate-900 border border-slate-800 text-slate-300 font-bold text-xs rounded-lg cursor-pointer hover:border-slate-700 transition">
+              Reset Memory
+            </button>
+          )}
+        </div>
+
+        {/* Layout */}
+        <div className="bg-[#0F172A] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[300px]">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-accent font-heading uppercase tracking-wider">Garbage Collector Radar</h4>
+            <div className="grid grid-cols-2 gap-4">
+              {/* Active references */}
+              <div className="bg-slate-950 border border-slate-900 p-3 rounded-lg min-h-[140px]">
+                <span className="text-[9px] text-slate-400 font-bold uppercase mb-2 text-center block">Execution Scope Refs</span>
+                <div className="space-y-2">
+                  <div className="bg-slate-900 border border-slate-800 p-2 rounded text-[9px] font-mono text-slate-300 flex justify-between">
+                    <span className="text-sky-400">user1</span>
+                    <span className={`${refs.user1 === 'null' ? 'text-red-400' : 'text-emerald-400 font-bold'}`}>{refs.user1}</span>
+                  </div>
+                  <div className="bg-slate-900 border border-slate-800 p-2 rounded text-[9px] font-mono text-slate-300 flex justify-between">
+                    <span className="text-sky-400">user2</span>
+                    <span className={`${refs.user2 === 'null' ? 'text-red-400' : 'text-emerald-400 font-bold'}`}>{refs.user2}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Memory Heap */}
+              <div className="bg-slate-950 border border-slate-900 p-3 rounded-lg min-h-[140px] flex flex-col justify-between">
+                <span className="text-[9px] text-slate-400 font-bold uppercase mb-2 text-center block">Memory Heap</span>
+                <div className="space-y-1.5 flex-1 flex flex-col justify-center">
+                  <AnimatePresence>
+                    {heapObjects.map((obj, idx) => (
+                      <motion.div key={idx} exit={{ scale: 0.5, opacity: 0 }} transition={{ duration: 0.5 }} className={`bg-slate-900 border p-2.5 rounded text-[9px] font-mono text-slate-300 space-y-1 relative ${obj.refCount > 0 ? 'border-slate-850' : 'border-red-500/50 bg-red-950/10'}`}>
+                        <span className="absolute top-1 right-1 bg-amber-500/10 text-amber-500 px-1 rounded text-[7px] font-bold">{obj.id}</span>
+                        <div className="text-purple-400 font-bold">Object Block</div>
+                        <div className="text-[8px] text-slate-400">{obj.value}</div>
+                        <div className="text-[8px] text-amber-400 font-bold">Active Links: {obj.refCount}</div>
+                      </motion.div>
+                    ))}
+                    {heapObjects.length === 0 && (
+                      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-[9px] text-slate-700 text-center italic py-6">
+                        Heap Cleared!
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+            <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+            <span>{log}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 41. Closures Demo (Episode 42)
+function ClosuresDemo() {
+  const [outerActive, setOuterActive] = useState(false);
+  const [lockerContent, setLockerContent] = useState(null);
+  const [logs, setLogs] = useState([]);
+  const [log, setLog] = useState('Click "Call outer()" to declare a counter function.');
+
+  const runOuter = () => {
+    setOuterActive(true);
+    setLockerContent(0);
+    setLog('outer() executes, declares count = 0. Upon exit, count is preserved inside a glowing "Secret Locker (Closure)".');
+  };
+
+  const runCounter = () => {
+    if (lockerContent === null) return;
+    setLockerContent(prev => {
+      const nextVal = prev + 1;
+      setLogs(l => [...l, `counter() ➜ prints: ${nextVal}`]);
+      return nextVal;
+    });
+    setLog('counter() (inner function) executes, increments and prints the count preserved in the Secret Locker closure!');
+  };
+
+  const handleReset = () => {
+    setOuterActive(false);
+    setLockerContent(null);
+    setLogs([]);
+    setLog('Workspace reset.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Code operations */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[300px]">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">Closure Sandbox</h4>
+            <div className="font-mono text-[10px] text-slate-400 bg-slate-950 p-3.5 rounded-lg border border-slate-900 leading-relaxed mb-4">
+              <div>function outer() &#123;</div>
+              <div className="pl-4">let count = 0;</div>
+              <div className="pl-4">return () =&gt; &#123; count++; console.log(count); &#125;;</div>
+              <div>&#125;</div>
+              <div>const counter = outer();</div>
+            </div>
+            <div className="space-y-2">
+              <button onClick={runOuter} disabled={outerActive} className="w-full text-left px-3 py-2 bg-slate-900 border border-slate-800 disabled:opacity-40 text-xs font-bold rounded-lg text-slate-300 hover:border-slate-700 cursor-pointer transition">
+                1. Call outer() (Returns counter)
+              </button>
+              <button onClick={runCounter} disabled={lockerContent === null} className="w-full text-left px-3 py-2 bg-slate-900 border border-slate-800 disabled:opacity-40 text-xs font-bold rounded-lg text-slate-300 hover:border-slate-700 cursor-pointer transition">
+                2. Call counter() (Execute inner)
+              </button>
+            </div>
+          </div>
+          {outerActive && (
+            <button onClick={handleReset} className="mt-4 px-3 py-2 bg-slate-900 border border-slate-800 text-slate-300 font-bold text-xs rounded-lg cursor-pointer hover:border-slate-700 transition">
+              Reset Sandbox
+            </button>
+          )}
+        </div>
+
+        {/* Visual elements */}
+        <div className="bg-[#0F172A] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[300px]">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-accent font-heading uppercase tracking-wider">Closure Secret Locker</h4>
+            <div className="grid grid-cols-2 gap-4">
+              {/* Execution Stack */}
+              <div className="bg-slate-950 border border-slate-900 p-3 rounded-lg min-h-[120px] flex flex-col justify-between">
+                <span className="text-[9px] text-slate-400 font-bold uppercase mb-2 text-center block">Call Stack</span>
+                <div className="w-full flex-1 flex flex-col justify-center items-center text-center">
+                  {outerActive ? (
+                    <div className="bg-slate-900 border border-slate-800 text-slate-400 p-1.5 rounded text-[8px] font-mono line-through">
+                      outer() [Popped]
+                    </div>
+                  ) : (
+                    <span className="text-[9px] text-slate-700 italic">Stack empty</span>
+                  )}
+                </div>
+              </div>
+
+              {/* Closure Locker */}
+              <div className="bg-slate-950 border border-slate-900 p-3 rounded-lg min-h-[120px] flex flex-col justify-between">
+                <span className="text-[9px] text-slate-400 font-bold uppercase mb-2 text-center block">Secret Locker (Closure)</span>
+                <div className="w-full flex-1 flex flex-col justify-center items-center">
+                  {lockerContent !== null ? (
+                    <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="bg-amber-500/10 border-2 border-dashed border-amber-500/40 p-3 rounded-xl text-center space-y-1 shadow-lg shadow-amber-500/5 animate-pulse">
+                      <span className="text-[8px] font-bold text-amber-500 uppercase tracking-widest block">Closure Scope</span>
+                      <span className="font-mono text-xl font-extrabold text-amber-400 block">count: {lockerContent}</span>
+                    </motion.div>
+                  ) : (
+                    <span className="text-[9px] text-slate-700 italic">No closure created yet</span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Console Log */}
+            <div className="bg-slate-950 p-2.5 rounded-lg border border-slate-900 font-mono text-[10px]">
+              <span className="text-[8px] text-slate-400 font-bold block mb-1">Console logs</span>
+              <div className="space-y-0.5">
+                {logs.map((logStr, idx) => (
+                  <div key={idx} className="text-slate-300">{logStr}</div>
+                ))}
+                {logs.length === 0 && <span className="text-slate-700 italic">No output yet</span>}
+              </div>
+            </div>
+          </div>
+
+          <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+            <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+            <span>{log}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 42. Prototype Chain Demo (Episode 43)
+function PrototypeChainDemo() {
+  const [searchStep, setSearchStep] = useState(null); // 'employee', 'person', 'objectProto', 'null'
+  const [log, setLog] = useState('Select a property lookup to search the Prototype Chain family tree.');
+
+  const runLookup = (prop) => {
+    setSearchStep('employee');
+    setLog(`Starting lookup for "${prop}" on the employee object...`);
+
+    setTimeout(() => {
+      if (prop === 'name') {
+        setSearchStep('found-employee');
+        setLog(`Success! Property "${prop}" was found directly on the employee object.`);
+      } else {
+        setSearchStep('person');
+        setLog(`Property "${prop}" was NOT found on employee. Delegating search to prototype person...`);
+
+        setTimeout(() => {
+          if (prop === 'greet') {
+            setSearchStep('found-person');
+            setLog(`Success! Method "${prop}" was found on the person prototype object.`);
+          } else {
+            setSearchStep('objectProto');
+            setLog(`Method "${prop}" was NOT found on person. Delegating search to grandparent Object.prototype...`);
+
+            setTimeout(() => {
+              if (prop === 'toString') {
+                setSearchStep('found-objectProto');
+                setLog(`Success! Method "${prop}" was found on Object.prototype.`);
+              } else {
+                setSearchStep('null');
+                setLog(`Property "${prop}" was NOT found on Object.prototype. Prototype search reached null. Return: undefined.`);
+              }
+            }, 1000);
+          }
+        }, 1000);
+      }
+    }, 1000);
+  };
+
+  const handleReset = () => {
+    setSearchStep(null);
+    setLog('Workspace reset. Select a lookup.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* lookup trigger buttons */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[300px]">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">Object Setup</h4>
+            <div className="font-mono text-[9px] text-slate-400 bg-slate-950 p-3 rounded-lg border border-slate-900 leading-relaxed mb-4">
+              <div>const person = &#123; greet() &#123; console.log("Hi") &#125; &#125;;</div>
+              <div>const employee = Object.create(person);</div>
+              <div>employee.name = "Venkat";</div>
+            </div>
+            <div className="space-y-2">
+              <button onClick={() => runLookup('name')} disabled={searchStep !== null && !searchStep.startsWith('found-') && searchStep !== 'null'} className="w-full text-left px-3 py-2 bg-slate-900 border border-slate-800 text-xs font-bold rounded-lg text-slate-300 hover:border-slate-700 cursor-pointer transition">
+                Lookup: employee.name
+              </button>
+              <button onClick={() => runLookup('greet')} disabled={searchStep !== null && !searchStep.startsWith('found-') && searchStep !== 'null'} className="w-full text-left px-3 py-2 bg-slate-900 border border-slate-800 text-xs font-bold rounded-lg text-slate-300 hover:border-slate-700 cursor-pointer transition">
+                Lookup: employee.greet()
+              </button>
+              <button onClick={() => runLookup('toString')} disabled={searchStep !== null && !searchStep.startsWith('found-') && searchStep !== 'null'} className="w-full text-left px-3 py-2 bg-slate-900 border border-slate-800 text-xs font-bold rounded-lg text-slate-300 hover:border-slate-700 cursor-pointer transition">
+                Lookup: employee.toString()
+              </button>
+              <button onClick={() => runLookup('salary')} disabled={searchStep !== null && !searchStep.startsWith('found-') && searchStep !== 'null'} className="w-full text-left px-3 py-2 bg-slate-900 border border-slate-800 text-xs font-bold rounded-lg text-slate-300 hover:border-slate-700 cursor-pointer transition">
+                Lookup: employee.salary
+              </button>
+            </div>
+          </div>
+          {searchStep !== null && (
+            <button onClick={handleReset} className="mt-4 px-3 py-2 bg-slate-900 border border-slate-800 text-slate-300 font-bold text-xs rounded-lg cursor-pointer hover:border-slate-700 transition">
+              Reset Chain
+            </button>
+          )}
+        </div>
+
+        {/* Chain visualization */}
+        <div className="bg-[#0F172A] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[300px]">
+          <div className="space-y-3">
+            <h4 className="text-xs font-bold text-accent font-heading uppercase tracking-wider">Prototype Ladder Search</h4>
+            <div className="space-y-2">
+              {/* employee */}
+              <div className={`p-2 border rounded-lg text-[10px] flex justify-between items-center transition ${searchStep === 'employee' ? 'border-primary bg-primary/10 font-bold text-primary animate-pulse scale-[1.02]' : searchStep === 'found-employee' ? 'border-emerald-500 bg-emerald-500/10 text-emerald-400 font-bold' : 'border-slate-850 bg-slate-950 text-slate-400'}`}>
+                <span>employee</span>
+                <span className="font-mono text-[8px] bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800 text-slate-500">&#123; name: "Venkat" &#125;</span>
+              </div>
+              <div className="text-center text-[10px] text-slate-600 font-bold">↓ [[Prototype]] link</div>
+
+              {/* person */}
+              <div className={`p-2 border rounded-lg text-[10px] flex justify-between items-center transition ${searchStep === 'person' ? 'border-primary bg-primary/10 font-bold text-primary animate-pulse scale-[1.02]' : searchStep === 'found-person' ? 'border-emerald-500 bg-emerald-500/10 text-emerald-400 font-bold' : 'border-slate-850 bg-slate-950 text-slate-400'}`}>
+                <span>person Prototype</span>
+                <span className="font-mono text-[8px] bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800 text-slate-500">&#123; greet() &#125;</span>
+              </div>
+              <div className="text-center text-[10px] text-slate-600 font-bold">↓ [[Prototype]] link</div>
+
+              {/* Object.prototype */}
+              <div className={`p-2 border rounded-lg text-[10px] flex justify-between items-center transition ${searchStep === 'objectProto' ? 'border-primary bg-primary/10 font-bold text-primary animate-pulse scale-[1.02]' : searchStep === 'found-objectProto' ? 'border-emerald-500 bg-emerald-500/10 text-emerald-400 font-bold' : 'border-slate-850 bg-slate-950 text-slate-400'}`}>
+                <span>Object.prototype (CEO)</span>
+                <span className="font-mono text-[8px] bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800 text-slate-500">&#123; toString, ... &#125;</span>
+              </div>
+              <div className="text-center text-[10px] text-slate-600 font-bold">↓ [[Prototype]] link</div>
+
+              {/* null */}
+              <div className={`p-2 border rounded-lg text-[10px] flex justify-between items-center transition ${searchStep === 'null' ? 'border-red-500 bg-red-950/20 text-red-400 font-bold scale-[1.02]' : 'border-slate-850 bg-slate-950 text-slate-600'}`}>
+                <span>null</span>
+                <span className="font-mono text-[8px] text-slate-600 italic">Terminator</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+            <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+            <span>{log}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 43. this Keyword Demo (Episode 44)
+function ThisKeywordDemo() {
+  const [callerType, setCallerType] = useState('');
+  const [thisOutput, setThisOutput] = useState('Not called');
+  const [log, setLog] = useState('Click invocation styles below to see how the this pointer binds dynamically.');
+
+  const runMethodCall = () => {
+    setCallerType('method');
+    setThisOutput('user (Object)');
+    setLog('Called via user.greet(). The function context before the dot (.) implicitly binds this to the user object.');
+  };
+
+  const runStandaloneCall = () => {
+    setCallerType('standalone');
+    setThisOutput('undefined (strict mode) or window');
+    setLog('Called stand-alone as greet(). Strict mode forbids default global binding, evaluating this to undefined.');
+  };
+
+  const runExplicitCall = () => {
+    setCallerType('explicit');
+    setThisOutput('customUser2 (Object)');
+    setLog('Called using greet.call(customUser2). call() explicitly overrides and binds this to the customUser2 object.');
+  };
+
+  const runArrowCall = () => {
+    setCallerType('arrow');
+    setThisOutput('window (Global)');
+    setLog('Arrow functions do not bind their own this. They inherit it lexically from their outer scope (here, the window/module).');
+  };
+
+  const handleReset = () => {
+    setCallerType('');
+    setThisOutput('Not called');
+    setLog('Workspace reset. Ready to invoke.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Invocation Buttons */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[300px]">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">Caller Patterns</h4>
+            <div className="font-mono text-[9px] text-slate-400 bg-slate-950 p-3 rounded-lg border border-slate-900 leading-relaxed mb-4">
+              <div>const user = &#123; name: "Venkat", greet() &#123; console.log(this.name) &#125; &#125;;</div>
+              <div>const arrowGreet = () =&gt; console.log(this);</div>
+            </div>
+            <div className="space-y-2">
+              <button onClick={runMethodCall} className="w-full text-left px-3 py-2 bg-slate-900 border border-slate-800 text-xs font-bold rounded-lg text-slate-300 hover:border-slate-700 cursor-pointer transition">
+                1. Implicit Method (user.greet())
+              </button>
+              <button onClick={runStandaloneCall} className="w-full text-left px-3 py-2 bg-slate-900 border border-slate-800 text-xs font-bold rounded-lg text-slate-300 hover:border-slate-700 cursor-pointer transition">
+                2. Standalone Function (greet())
+              </button>
+              <button onClick={runExplicitCall} className="w-full text-left px-3 py-2 bg-slate-900 border border-slate-800 text-xs font-bold rounded-lg text-slate-300 hover:border-slate-700 cursor-pointer transition">
+                3. Explicit Call (greet.call(customUser2))
+              </button>
+              <button onClick={runArrowCall} className="w-full text-left px-3 py-2 bg-slate-900 border border-slate-800 text-xs font-bold rounded-lg text-slate-300 hover:border-slate-700 cursor-pointer transition">
+                4. Arrow Function (arrowGreet())
+              </button>
+            </div>
+          </div>
+          {callerType && (
+            <button onClick={handleReset} className="mt-4 px-3 py-2 bg-slate-900 border border-slate-800 text-slate-300 font-bold text-xs rounded-lg cursor-pointer hover:border-slate-700 transition">
+              Reset Sandbox
+            </button>
+          )}
+        </div>
+
+        {/* Card View */}
+        <div className="bg-[#0F172A] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[300px]">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-accent font-heading uppercase tracking-wider">Dynamic "this" Identity Card</h4>
+            <div className="flex justify-center items-center min-h-[140px]">
+              <AnimatePresence mode="wait">
+                <motion.div key={callerType} initial={{ rotateY: 90, opacity: 0 }} animate={{ rotateY: 0, opacity: 1 }} exit={{ rotateY: -90, opacity: 0 }} transition={{ duration: 0.4 }} className={`w-full max-w-[240px] border rounded-2xl p-4 text-center space-y-2 shadow-xl ${callerType ? 'bg-gradient-to-b from-slate-900 to-slate-950 border-primary/40 shadow-primary/5' : 'bg-slate-950 border-slate-900'}`}>
+                  <span className="text-[8px] font-bold text-text-muted uppercase tracking-widest block">this Context Token</span>
+                  <div className="w-12 h-12 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-lg mx-auto">
+                    🪪
+                  </div>
+                  <div className="text-xs font-mono font-bold text-primary truncate px-2">{thisOutput}</div>
+                  <div className="text-[7px] text-slate-500 uppercase font-bold">Caller: {callerType || 'None'}</div>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </div>
+
+          <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+            <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+            <span>{log}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 44. .NET CLR Internals Demo (Episode 45)
+function ClrDemo() {
+  const [selectedExample, setSelectedExample] = useState('hello'); // 'hello', 'exception', 'gc'
+  const [pipelineStep, setPipelineStep] = useState(0); // 0: Idle, 1: Compiling (Roslyn), 2: IL Generated, 3: CLR verification/allocation, 4: JIT Translating, 5: CPU Running/Done
+  const [managerSpeech, setManagerSpeech] = useState('Waiting for your command, developer. Click "Compile & Run"!');
+  const [logs, setLogs] = useState([]);
+  const [isAutoRunning, setIsAutoRunning] = useState(false);
+  const [gcObjects, setGcObjects] = useState([]);
+  const [gcSweeps, setGcSweeps] = useState(0);
+
+  const codeSnippets = {
+    hello: `using System;\n\nConsole.WriteLine("Hello Code Kathalu");`,
+    exception: `using System;\n\n// Trigger exception handler\nthrow new Exception("Database failed!");`,
+    gc: `using System;\n\n// Allocate objects in loop\nfor(int i=0; i<5; i++) {\n  var obj = new User();\n}`
+  };
+
+  const handleExampleChange = (type) => {
+    setSelectedExample(type);
+    handleReset();
+  };
+
+  const handleReset = () => {
+    setPipelineStep(0);
+    setIsAutoRunning(false);
+    setLogs([]);
+    setGcObjects([]);
+    setGcSweeps(0);
+    setManagerSpeech('Workspace reset. Ready to compile.');
+  };
+
+  const runPipelineStep = (currentStep) => {
+    switch (currentStep) {
+      case 0: // Roslyn compile
+        setPipelineStep(1);
+        setManagerSpeech('Roslyn compiler building C# source code...');
+        setLogs(['[Roslyn] Compiling Program.cs...', '[Roslyn] Source code parsed successfully.']);
+        break;
+      case 1: // IL generation
+        setPipelineStep(2);
+        setManagerSpeech('C# compiled successfully into MSIL (Microsoft Intermediate Language) stored in Program.dll!');
+        setLogs(prev => [...prev, '[Roslyn] Assemblies generated: Program.dll (IL Code)', '[IL] IL instructions ready in assembly metadata.']);
+        break;
+      case 2: // CLR verification & Memory allocation
+        setPipelineStep(3);
+        setManagerSpeech('CLR Smart Manager starts. Performing metadata verification, security checks, and allocating memory.');
+        setLogs(prev => [...prev, '[CLR] Starting Common Language Runtime...', '[CLR] Performing security code verification (Type Safety)...', '[CLR] Allocating memory spaces in the Managed Heap.']);
+        break;
+      case 3: // JIT Translation
+        setPipelineStep(4);
+        setManagerSpeech('CLR invokes JIT (Just-In-Time) compiler to translate IL byte-code to CPU-specific native machine instructions.');
+        setLogs(prev => [...prev, '[CLR] Invoking JIT Compiler...', '[JIT] Translating IL instructions to Native Machine Code...']);
+        break;
+      case 4: // Execution on CPU & final output
+        setPipelineStep(5);
+        if (selectedExample === 'hello') {
+          setManagerSpeech('CPU executes the machine code! Program output printed safely.');
+          setLogs(prev => [...prev, '[CPU] Executing machine instructions...', '>>> Hello Code Kathalu', '[CLR] Process finished with exit code 0.']);
+        } else if (selectedExample === 'exception') {
+          setManagerSpeech('Exception thrown! CLR intercepts execution, halts the flow, and processes the exception handler.');
+          setLogs(prev => [...prev, '[CPU] Executing machine instructions...', '🚨 CRITICAL SYSTEM ERROR: System.Exception: Database failed!', '   at Program.Main() in Program.cs:line 4', '[CLR] Exception handled safely. Stack unwound.']);
+        } else if (selectedExample === 'gc') {
+          setManagerSpeech('Managed heap is filling up with User objects! CLR automatically triggers Garbage Collector to sweep unused pointers.');
+          setGcObjects(['User #1', 'User #2', 'User #3', 'User #4', 'User #5']);
+          setLogs(prev => [...prev, '[CPU] Allocating User objects in loop...', '[CLR] Memory warning! Managed Heap usage threshold reached.', '[GC] Starting garbage collection sweep...']);
+          
+          setTimeout(() => {
+            setGcObjects([]);
+            setGcSweeps(prev => prev + 1);
+            setLogs(prev => [...prev, '[GC] Reclaimed 5 unreachable User objects.', '[CLR] Memory stabilized. Execution completed successfully.']);
+          }, 1200);
+        }
+        setIsAutoRunning(false);
+        break;
+      default:
+        break;
+    }
+  };
+
+  const handleNextStep = () => {
+    runPipelineStep(pipelineStep);
+  };
+
+  const handleRunFull = () => {
+    handleReset();
+    setIsAutoRunning(true);
+    let current = 0;
+    
+    // Recursive state update helper
+    const nextInterval = () => {
+      if (current >= 5) return;
+      runPipelineStep(current);
+      current++;
+      setTimeout(nextInterval, 1500);
+    };
+    nextInterval();
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Examples switcher */}
+      <div className="flex gap-2 bg-[#0B0F19] p-1.5 rounded-lg border border-border inline-flex">
+        <button onClick={() => handleExampleChange('hello')} className={`px-3 py-1.5 rounded text-[10px] font-bold cursor-pointer transition ${selectedExample === 'hello' ? 'bg-primary text-slate-950' : 'text-slate-400 hover:text-slate-300'}`}>
+          Standard Output
+        </button>
+        <button onClick={() => handleExampleChange('exception')} className={`px-3 py-1.5 rounded text-[10px] font-bold cursor-pointer transition ${selectedExample === 'exception' ? 'bg-primary text-slate-950' : 'text-slate-400 hover:text-slate-300'}`}>
+          Exception Handling Demo
+        </button>
+        <button onClick={() => handleExampleChange('gc')} className={`px-3 py-1.5 rounded text-[10px] font-bold cursor-pointer transition ${selectedExample === 'gc' ? 'bg-primary text-slate-950' : 'text-slate-400 hover:text-slate-300'}`}>
+          GC Memory allocation Demo
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Source Code Panel */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[350px]">
+          <div>
+            <div className="flex justify-between items-center mb-3">
+              <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">C# Editor (Program.cs)</h4>
+              <span className="text-[9px] text-slate-500 font-mono">Managed Code</span>
+            </div>
+            <div className="font-mono text-xs text-slate-400 bg-slate-950 p-4 rounded-lg border border-slate-900 leading-relaxed select-none min-h-[140px]">
+              {codeSnippets[selectedExample].split('\n').map((line, idx) => (
+                <div key={idx} className="flex">
+                  <span className="w-6 text-slate-700 text-right pr-2 select-none">{idx + 1}</span>
+                  <span className={line.startsWith('//') ? 'text-slate-600 italic' : line.startsWith('throw') || line.startsWith('for') ? 'text-red-400 font-bold' : 'text-slate-300'}>
+                    {line}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex gap-2 mt-4">
+            <button onClick={handleRunFull} disabled={isAutoRunning || pipelineStep > 0} className="px-4 py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg cursor-pointer transition disabled:opacity-40 flex items-center gap-1.5 hover:bg-sky-400">
+              <Play className="h-3 w-3" />
+              Compile & Run
+            </button>
+            <button onClick={handleNextStep} disabled={isAutoRunning || pipelineStep >= 5} className="px-3 py-2 bg-slate-900 border border-slate-800 text-slate-300 font-bold text-xs rounded-lg cursor-pointer hover:border-slate-700 transition">
+              {pipelineStep === 0 ? 'Step Build' : pipelineStep >= 5 ? 'Done' : 'Next Step'}
+            </button>
+            {pipelineStep > 0 && (
+              <button onClick={handleReset} disabled={isAutoRunning} className="px-3 py-2 bg-slate-900 border border-slate-800 text-slate-300 font-bold text-xs rounded-lg cursor-pointer hover:border-slate-700 transition disabled:opacity-40">
+                Reset
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* CLR Processing Pipeline */}
+        <div className="bg-[#0F172A] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[350px]">
+          <div className="space-y-4">
+            <div className="flex justify-between items-center">
+              <h4 className="text-xs font-bold text-accent font-heading uppercase tracking-wider">CLR Internals Pipeline</h4>
+              <span className="text-[8px] bg-emerald-500/10 text-emerald-500 px-1.5 py-0.5 rounded font-mono font-bold">CLR Active</span>
+            </div>
+
+            {/* Smart Manager Bubble */}
+            <div className="bg-slate-950 border border-slate-900 p-2.5 rounded-lg flex items-start gap-2.5">
+              <div className="w-8 h-8 rounded-full bg-primary/20 text-primary border border-primary/30 flex items-center justify-center text-sm shrink-0">
+                👨💼
+              </div>
+              <div className="space-y-1">
+                <span className="text-[9px] text-primary font-bold uppercase tracking-wider block">Office Manager (CLR)</span>
+                <p className="text-[10px] text-slate-300 leading-snug">{managerSpeech}</p>
+              </div>
+            </div>
+
+            {/* Pipeline Steps Layout */}
+            <div className="grid grid-cols-5 gap-2 relative">
+              {[
+                { title: 'C# Code', stepNum: 0, label: 'Source' },
+                { title: 'Roslyn', stepNum: 1, label: 'Build' },
+                { title: 'MSIL DLL', stepNum: 2, label: 'IL Assembly' },
+                { title: 'CLR JIT', stepNum: 4, label: 'Translate' },
+                { title: 'CPU Run', stepNum: 5, label: 'Execute' }
+              ].map((s, index) => {
+                const isActive = pipelineStep === s.stepNum || (s.stepNum === 2 && pipelineStep === 3);
+                const isCompleted = pipelineStep > s.stepNum;
+                return (
+                  <div key={index} className="flex flex-col items-center text-center relative z-10">
+                    <div className={`w-8 h-8 rounded-full border flex items-center justify-center font-bold text-[10px] transition ${isActive ? 'bg-primary text-slate-950 border-primary animate-pulse scale-[1.08]' : isCompleted ? 'bg-emerald-500/20 border-emerald-500 text-emerald-400' : 'bg-slate-950 border-slate-900 text-slate-500'}`}>
+                      {index + 1}
+                    </div>
+                    <span className="text-[8px] text-slate-400 mt-1 font-bold">{s.title}</span>
+                    <span className="text-[6px] text-slate-500 uppercase tracking-widest mt-0.5">{s.label}</span>
+                  </div>
+                );
+              })}
+              {/* Connecting line */}
+              <div className="absolute top-4 left-4 right-4 h-0.5 bg-slate-900 -z-1"></div>
+            </div>
+
+            {/* GC Visualizer */}
+            {selectedExample === 'gc' && gcObjects.length > 0 && (
+              <div className="bg-slate-950 p-2.5 rounded-lg border border-red-500/20 font-mono text-[9px] space-y-1">
+                <span className="text-red-400 font-bold block">Managed Heap Allocations:</span>
+                <div className="flex flex-wrap gap-1">
+                  {gcObjects.map((obj, index) => (
+                    <span key={index} className="bg-red-950/20 border border-red-500/30 text-red-400 px-1 rounded animate-bounce">
+                      {obj}
+                    </span>
+                  ))}
+                </div>
+                <span className="text-slate-500 block">GC Active Sweeps: {gcSweeps}</span>
+              </div>
+            )}
+
+            {/* Simulated Console Output */}
+            <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 font-mono text-[10px] space-y-1">
+              <span className="text-[8px] text-slate-500 font-bold uppercase tracking-wider block">Output Console</span>
+              <div className="space-y-0.5 max-h-[80px] overflow-y-auto min-h-[50px] leading-relaxed">
+                {logs.map((logStr, idx) => (
+                  <div key={idx} className={logStr.startsWith('>>>') ? 'text-primary font-bold' : logStr.startsWith('🚨') ? 'text-red-400' : logStr.includes('[GC]') ? 'text-amber-400' : 'text-slate-400'}>
+                    {logStr}
+                  </div>
+                ))}
+                {logs.length === 0 && <span className="text-slate-700 italic">Console is empty</span>}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 45. .NET IL Demo (Episode 46)
+function IlDemo() {
+  const [selectedLang, setSelectedLang] = useState('C#'); // 'C#', 'VB.NET', 'F#'
+  const [isCompiled, setIsCompiled] = useState(false);
+  const [log, setLog] = useState('Select a language and click "Compile to IL" to witness the Universal Translator.');
+
+  const sourceCodes = {
+    'C#': 'using System;\n\nint a = 10;\nint b = 20;\nConsole.WriteLine(a + b);',
+    'VB.NET': 'Imports System\n\nModule Program\n    Sub Main()\n        Dim a As Integer = 10\n        Dim b As Integer = 20\n        Console.WriteLine(a + b)\n    End Sub\nEnd Module',
+    'F#': 'open System\n\nlet a = 10\nlet b = 20\nprintfn "%d" (a + b)'
+  };
+
+  const ilCode = `.assembly Program {}\n.class public auto ansi beforefieldinit Program\n       extends [System.Runtime]System.Object\n{\n  .method public hidebysig static void  Main() cil managed\n  {\n    .entrypoint\n    .maxstack  2\n    .locals init (int32 V_0, int32 V_1)\n    ldc.i4.s   10   // Load 10 onto stack\n    stloc.0         // Store in a (V_0)\n    ldc.i4.s   20   // Load 20 onto stack\n    stloc.1         // Store in b (V_1)\n    ldloc.0         // Load a\n    ldloc.1         // Load b\n    add             // Add values\n    call       void [System.Console]System.Console::WriteLine(int32)\n    ret\n  }\n}`;
+
+  const handleCompile = () => {
+    setIsCompiled(true);
+    setLog(`Universal Compiler processed ${selectedLang} code and generated the standard MSIL instruction metadata.`);
+  };
+
+  const handleReset = () => {
+    setIsCompiled(false);
+    setLog('Ready to compile. Change source language or compile.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Editor panel */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[350px]">
+          <div>
+            <div className="flex justify-between items-center mb-3">
+              <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">Source Code (Roslyn Input)</h4>
+              <div className="flex gap-1.5 bg-slate-950 p-1 rounded border border-slate-900">
+                {['C#', 'VB.NET', 'F#'].map(lang => (
+                  <button key={lang} onClick={() => { setSelectedLang(lang); setIsCompiled(false); }} className={`px-2 py-0.5 rounded text-[9px] font-bold cursor-pointer transition ${selectedLang === lang ? 'bg-primary text-slate-950' : 'text-slate-500 hover:text-slate-400'}`}>
+                    {lang}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="font-mono text-xs text-slate-400 bg-slate-950 p-4 rounded-lg border border-slate-900 leading-relaxed min-h-[180px]">
+              {sourceCodes[selectedLang].split('\n').map((line, idx) => (
+                <div key={idx} className="flex">
+                  <span className="w-5 text-slate-700 text-right pr-2 select-none">{idx + 1}</span>
+                  <span className="text-slate-300">{line}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="flex gap-2 mt-4">
+            <button onClick={handleCompile} disabled={isCompiled} className="px-4 py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg cursor-pointer transition disabled:opacity-40">
+              Compile to IL
+            </button>
+            {isCompiled && (
+              <button onClick={handleReset} className="px-3 py-2 bg-slate-900 border border-slate-800 text-slate-300 font-bold text-xs rounded-lg cursor-pointer hover:border-slate-700 transition">
+                Reset
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Translation Output */}
+        <div className="bg-[#0F172A] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[350px]">
+          <div>
+            <h4 className="text-xs font-bold text-accent font-heading uppercase tracking-wider mb-3">MSIL Assembly Output (Program.dll)</h4>
+            <div className="font-mono text-[9px] leading-relaxed text-slate-400 bg-slate-950 p-4 rounded-lg border border-slate-900 min-h-[180px] overflow-y-auto max-h-[220px]">
+              {isCompiled ? (
+                ilCode.split('\n').map((line, idx) => (
+                  <div key={idx} className={line.includes('//') ? 'text-slate-500 italic' : line.includes('ldc') || line.includes('add') || line.includes('call') ? 'text-primary font-bold' : 'text-slate-300'}>
+                    {line}
+                  </div>
+                ))
+              ) : (
+                <div className="text-slate-700 italic text-center py-12">Click "Compile to IL" to view unified bytecode.</div>
+              )}
+            </div>
+          </div>
+          <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+            <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+            <span>{log}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 46. .NET JIT Compiler Demo (Episode 47)
+function JitDemo() {
+  const [methods, setMethods] = useState({
+    'MethodA()': { status: 'IL', compileTime: null },
+    'MethodB()': { status: 'IL', compileTime: null },
+    'MethodC()': { status: 'IL', compileTime: null }
+  });
+  const [logs, setLogs] = useState([]);
+  const [log, setLog] = useState('Click any method to invoke it and witness JIT Compilation.');
+
+  const invokeMethod = (name) => {
+    const method = methods[name];
+    if (method.status === 'IL') {
+      setLogs(prev => [...prev, `[Call] Calling ${name} for the first time...`, `[JIT] Translating ${name} IL to CPU native instructions...`, `[JIT] Finished. Cached native address in memory. (Latency: 28ms)`]);
+      setMethods(prev => ({
+        ...prev,
+        [name]: { status: 'Native', compileTime: '28ms' }
+      }));
+      setLog(`Method ${name} JIT compiled. Future calls will execute instantly from cache.`);
+    } else {
+      setLogs(prev => [...prev, `[Call] Calling ${name} again...`, `[CPU] Reused cached Native code instructions. (Latency: 0ms)`]);
+      setLog(`Instantly reused cached native code for ${name}. Compilation bypassed!`);
+    }
+  };
+
+  const handleReset = () => {
+    setMethods({
+      'MethodA()': { status: 'IL', compileTime: null },
+      'MethodB()': { status: 'IL', compileTime: null },
+      'MethodC()': { status: 'IL', compileTime: null }
+    });
+    setLogs([]);
+    setLog('Simulator reset. Click a method to invoke.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Method controllers */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[300px]">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">Method Caller Panel</h4>
+            <div className="space-y-3">
+              {Object.keys(methods).map(name => {
+                const state = methods[name];
+                return (
+                  <div key={name} className="flex items-center justify-between bg-slate-950 p-3 rounded-lg border border-slate-900">
+                    <div>
+                      <span className="font-mono text-xs text-slate-300 font-bold block">{name}</span>
+                      <span className="text-[9px] text-slate-500">Status: {state.status === 'IL' ? 'IL Code (Not Compiled)' : 'Native Machine Instructions'}</span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      {state.status === 'Native' && (
+                        <span className="text-[9px] bg-emerald-500/10 text-emerald-500 px-1.5 py-0.5 rounded font-bold font-mono">
+                          Cached ({state.compileTime})
+                        </span>
+                      )}
+                      <button onClick={() => invokeMethod(name)} className="px-2.5 py-1.5 bg-primary text-slate-950 font-bold text-[10px] rounded hover:bg-sky-400 cursor-pointer transition">
+                        Invoke Method
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+          {logs.length > 0 && (
+            <button onClick={handleReset} className="mt-4 px-3 py-2 bg-slate-900 border border-slate-800 text-slate-300 font-bold text-xs rounded-lg cursor-pointer hover:border-slate-700 transition">
+              Reset Simulator
+            </button>
+          )}
+        </div>
+
+        {/* Runtime log */}
+        <div className="bg-[#0F172A] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[300px]">
+          <div>
+            <h4 className="text-xs font-bold text-accent font-heading uppercase tracking-wider mb-3">Live Translation & Execution Console</h4>
+            <div className="font-mono text-[10px] text-slate-400 bg-slate-950 p-4 rounded-lg border border-slate-900 min-h-[160px] max-h-[180px] overflow-y-auto space-y-1.5">
+              {logs.map((logStr, idx) => (
+                <div key={idx} className={logStr.startsWith('[JIT]') ? 'text-amber-400' : logStr.includes('0ms') ? 'text-emerald-400 font-bold' : 'text-slate-400'}>
+                  {logStr}
+                </div>
+              ))}
+              {logs.length === 0 && <span className="text-slate-700 italic">No method invocations yet.</span>}
+            </div>
+          </div>
+          <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+            <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+            <span>{log}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 47. .NET CTS & CLS Demo (Episode 48)
+function CtsClsDemo() {
+  const [selectedType, setSelectedType] = useState('int'); // 'int', 'String', 'Boolean'
+  const [complianceType, setComplianceType] = useState('compliant'); // 'compliant', 'non-compliant'
+  const [complianceResult, setComplianceResult] = useState(null);
+  const [log, setLog] = useState('Toggle configurations to verify CTS mapping and CLS compliance.');
+
+  const typeMapping = {
+    int: { cs: 'int x = 10;', vb: 'Dim x As Integer = 10', cts: 'System.Int32' },
+    String: { cs: 'string s = "Hi";', vb: 'Dim s As String = "Hi"', cts: 'System.String' },
+    Boolean: { cs: 'bool flag = true;', vb: 'Dim flag As Boolean = True', cts: 'System.Boolean' }
+  };
+
+  const handleVerifyCompliance = () => {
+    if (complianceType === 'compliant') {
+      setComplianceResult({
+        status: 'Pass',
+        message: 'CLS Compliance Check Successful! This API returns "System.Int32" which is supported in C#, VB.NET, and F#.'
+      });
+      setLog('API conforms to standard Common Language Specification guidelines.');
+    } else {
+      setComplianceResult({
+        status: 'Fail',
+        message: 'CLS Compliance Check Failed! The method returns "System.UInt32" (uint). VB.NET does not support unsigned integers natively.'
+      });
+      setLog('Warning: Non-compliant signatures break cross-language interoperability.');
+    }
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* CTS section */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[320px]">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">CTS Type Dictionary</h4>
+            <div className="flex gap-2 mb-4">
+              {['int', 'String', 'Boolean'].map(type => (
+                <button key={type} onClick={() => setSelectedType(type)} className={`px-3 py-1.5 rounded text-[10px] font-bold cursor-pointer transition ${selectedType === type ? 'bg-primary text-slate-950' : 'bg-slate-900 border border-slate-800 text-slate-400'}`}>
+                  {type} Type
+                </button>
+              ))}
+            </div>
+            <div className="space-y-2 font-mono text-[10px] text-slate-400 bg-slate-950 p-4 rounded-lg border border-slate-900">
+              <div className="flex justify-between"><span className="text-slate-500">C# Declaration:</span> <span className="text-sky-400">{typeMapping[selectedType].cs}</span></div>
+              <div className="flex justify-between"><span className="text-slate-500">VB.NET Declaration:</span> <span className="text-purple-400">{typeMapping[selectedType].vb}</span></div>
+              <div className="border-t border-slate-900 pt-2 flex justify-between font-bold"><span className="text-slate-400">CTS Base Class:</span> <span className="text-amber-400">{typeMapping[selectedType].cts}</span></div>
+            </div>
+          </div>
+          <div className="text-[9px] text-slate-500 italic mt-2">
+            No matter the syntax, both languages compile down to the same Common Type System base object definition!
+          </div>
+        </div>
+
+        {/* CLS compliance check */}
+        <div className="bg-[#0F172A] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[320px]">
+          <div className="space-y-3">
+            <h4 className="text-xs font-bold text-accent font-heading uppercase tracking-wider">CLS Interoperability Test</h4>
+            <div className="flex gap-2">
+              <button onClick={() => { setComplianceType('compliant'); setComplianceResult(null); }} className={`px-2.5 py-1.5 rounded text-[10px] font-bold cursor-pointer transition ${complianceType === 'compliant' ? 'bg-slate-900 border border-emerald-500/40 text-emerald-400' : 'bg-slate-950 border border-slate-900 text-slate-500'}`}>
+                CLS Compliant (int)
+              </button>
+              <button onClick={() => { setComplianceType('non-compliant'); setComplianceResult(null); }} className={`px-2.5 py-1.5 rounded text-[10px] font-bold cursor-pointer transition ${complianceType === 'non-compliant' ? 'bg-slate-900 border border-red-500/40 text-red-400' : 'bg-slate-950 border border-slate-900 text-slate-500'}`}>
+                Non-Compliant (uint)
+              </button>
+            </div>
+            <button onClick={handleVerifyCompliance} className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 transition cursor-pointer">
+              Run Interoperability Verification
+            </button>
+
+            {complianceResult && (
+              <div className={`p-3 rounded-lg border text-[10px] leading-relaxed ${complianceResult.status === 'Pass' ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' : 'bg-red-500/10 border-red-500/20 text-red-400'}`}>
+                <div className="font-bold mb-1">Result: {complianceResult.status}</div>
+                <div>{complianceResult.message}</div>
+              </div>
+            )}
+          </div>
+          <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5">
+            <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+            <span>{log}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 48. .NET Assemblies & Metadata Demo (Episode 49)
+function AssemblyMetadataDemo() {
+  const [activeTab, setActiveTab] = useState('manifest'); // 'manifest', 'metadata', 'il'
+  const [reflectionLogs, setReflectionLogs] = useState([]);
+  const [log, setLog] = useState('Inspect UserService.dll files. Click "Trigger Reflection Scan" to see metadata runtime parsing.');
+
+  const handleReflectionScan = () => {
+    setReflectionLogs([
+      'Loading UserService.dll assembly...',
+      'Accessing metadata tables...',
+      'Found Class: UserService',
+      '   - Method: Save (Access: public, ReturnType: System.Void)',
+      'Scanning completed. 1 class, 1 method registered dynamically in system containers.'
+    ]);
+    setLog('Reflection reads assembly metadata at runtime to register classes automatically.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* DLL Package Inspector */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[350px]">
+          <div>
+            <div className="flex justify-between items-center mb-3">
+              <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">DLL Package File Explorer</h4>
+              <span className="text-[9px] bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800 text-slate-500 font-mono">UserService.dll</span>
+            </div>
+            <div className="flex border-b border-slate-900 mb-3 text-[10px] font-bold">
+              {['manifest', 'metadata', 'il'].map(tab => (
+                <button key={tab} onClick={() => setActiveTab(tab)} className={`px-3 py-2 cursor-pointer border-b-2 transition ${activeTab === tab ? 'border-primary text-primary' : 'border-transparent text-slate-500 hover:text-slate-400'}`}>
+                  {tab.toUpperCase()}
+                </button>
+              ))}
+            </div>
+            <div className="font-mono text-[9px] leading-relaxed text-slate-400 bg-slate-950 p-4 rounded-lg border border-slate-900 min-h-[150px]">
+              {activeTab === 'manifest' && (
+                <div className="space-y-1">
+                  <div className="text-amber-400 font-bold">// Assembly Manifest Header</div>
+                  <div>.assembly extern System.Runtime {}</div>
+                  <div>.assembly UserService</div>
+                  <div>{`{`}</div>
+                  <div className="pl-4">.custom instance void [System.Runtime]System.Reflection.AssemblyVersionAttribute::.ctor(string) = ( "1.0.0.0" )</div>
+                  <div className="pl-4">.hash algorithm 0x00008004</div>
+                  <div>{`}`}</div>
+                </div>
+              )}
+              {activeTab === 'metadata' && (
+                <div className="space-y-1">
+                  <div className="text-purple-400 font-bold">// Type Definition Metadata Table</div>
+                  <div>TypeDef #1: Token: 0x02000002</div>
+                  <div>  Name: UserService (extends System.Object)</div>
+                  <div>  Flags: public, auto, ansi, beforefieldinit</div>
+                  <div>  Method #1: Token: 0x06000001</div>
+                  <div>    Name: Save (void, no parameters)</div>
+                  <div>    Flags: public, hidebysig</div>
+                </div>
+              )}
+              {activeTab === 'il' && (
+                <div className="space-y-1">
+                  <div className="text-sky-400 font-bold">// Intermediate Language Code</div>
+                  <div>.method public hidebysig instance void Save() cil managed</div>
+                  <div>{`{`}</div>
+                  <div className="pl-4">.maxstack 8</div>
+                  <div className="pl-4">IL_0000: nop</div>
+                  <div className="pl-4">IL_0001: ret</div>
+                  <div>{`}`}</div>
+                </div>
+              )}
+            </div>
+          </div>
+          <button onClick={handleReflectionScan} className="w-full mt-4 py-2 bg-slate-900 border border-slate-800 hover:border-slate-700 text-slate-300 font-bold text-xs rounded-lg transition cursor-pointer">
+            Trigger Reflection Scan
+          </button>
+        </div>
+
+        {/* Reflection output */}
+        <div className="bg-[#0F172A] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[350px]">
+          <div>
+            <h4 className="text-xs font-bold text-accent font-heading uppercase tracking-wider mb-3">Reflection Discovery logs</h4>
+            <div className="font-mono text-[9px] leading-relaxed text-slate-400 bg-slate-950 p-4 rounded-lg border border-slate-900 min-h-[180px]">
+              {reflectionLogs.length > 0 ? (
+                reflectionLogs.map((logStr, idx) => (
+                  <div key={idx} className={logStr.includes('Found Class') ? 'text-primary font-bold' : logStr.startsWith('Scan') ? 'text-emerald-400 font-bold' : 'text-slate-400'}>
+                    {logStr}
+                  </div>
+                ))
+              ) : (
+                <div className="text-slate-700 italic text-center py-12">Click "Trigger Reflection Scan" to see metadata discovery.</div>
+              )}
+            </div>
+          </div>
+          <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5">
+            <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+            <span>{log}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 49. .NET Stack vs Heap Demo (Episode 50)
+function StackHeapDemo() {
+  const [step, setStep] = useState(0); // 0: Start, 1: age declared, 2: user1 declared, 3: user2 = user1 reference copy, 4: method exits, 5: GC clean
+  const [stack, setStack] = useState([]);
+  const [heap, setHeap] = useState([]);
+  const [log, setLog] = useState('Click "Next Variable" to execute C# declarations and witness memory allocation.');
+
+  const handleNextStep = () => {
+    switch (step) {
+      case 0:
+        setStep(1);
+        setStack([{ name: 'age (int)', type: 'Value Type', val: '25' }]);
+        setLog('Value Type: int age = 25 is allocated directly inside the stack frame (Employee Desk).');
+        break;
+      case 1:
+        setStep(2);
+        setStack(prev => [...prev, { name: 'user1 (User)', type: 'Reference Type', val: 'Ref: #x204' }]);
+        setHeap([{ id: '#x204', content: '{ Name: "Venkat" }', refCount: 1 }]);
+        setLog('Reference Type: user1 object data is allocated on the Heap (Warehouse). Only the address pointer (#x204) is stored on the Stack.');
+        break;
+      case 2:
+        setStep(3);
+        setStack(prev => [...prev, { name: 'user2 (User)', type: 'Reference Type', val: 'Ref: #x204' }]);
+        setHeap(prev => prev.map(obj => obj.id === '#x204' ? { ...obj, refCount: 2 } : obj));
+        setLog('Reference Copy: user2 = user1 copies the reference address (#x204) on the Stack. Both point to the SAME object on the Heap!');
+        break;
+      case 3:
+        setStep(4);
+        setStack([]);
+        setHeap(prev => prev.map(obj => obj.id === '#x204' ? { ...obj, refCount: 0 } : obj));
+        setLog('Method Exits: The Stack frame is popped instantly! Local variables are destroyed, leaving the Heap object with 0 reference links.');
+        break;
+      case 4:
+        setStep(5);
+        setHeap([]);
+        setLog('Garbage Collection Sweep: The unreferenced Heap object is detected and cleaned from the Heap memory.');
+        break;
+      default:
+        break;
+    }
+  };
+
+  const handleReset = () => {
+    setStep(0);
+    setStack([]);
+    setHeap([]);
+    setLog('Memory space reset. Click Next Variable.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* controls */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[350px]">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">Memory Allocator Control</h4>
+            <div className="font-mono text-xs text-slate-400 bg-slate-950 p-4 rounded-lg border border-slate-900 mb-4 leading-relaxed">
+              <div className={`${step === 1 ? 'text-primary font-bold bg-primary/10 px-2 py-0.5 rounded border-l-2 border-primary' : 'px-2'}`}>int age = 25;</div>
+              <div className={`${step === 2 ? 'text-primary font-bold bg-primary/10 px-2 py-0.5 rounded border-l-2 border-primary' : 'px-2'}`}>User user1 = new User() {`{ Name = "Venkat" };`}</div>
+              <div className={`${step === 3 ? 'text-primary font-bold bg-primary/10 px-2 py-0.5 rounded border-l-2 border-primary' : 'px-2'}`}>User user2 = user1;</div>
+              <div className={`${step === 4 ? 'text-red-400 font-bold bg-red-950/10 px-2 py-0.5 rounded border-l-2 border-red-500' : 'px-2'}`}>{`// Method Execution Finished (Scope Popped)`}</div>
+            </div>
+            <div className="flex gap-2">
+              <button onClick={handleNextStep} disabled={step >= 5} className="px-4 py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg cursor-pointer transition disabled:opacity-40">
+                {step === 0 ? 'Start Allocation' : step >= 5 ? 'Finished' : 'Next Variable'}
+              </button>
+              {step > 0 && (
+                <button onClick={handleReset} className="px-3 py-2 bg-slate-900 border border-slate-800 text-slate-300 font-bold text-xs rounded-lg cursor-pointer hover:border-slate-700 transition">
+                  Reset Memory
+                </button>
+              )}
+            </div>
+          </div>
+          <div className="text-[10px] text-slate-500 leading-snug bg-slate-950 p-3 rounded-lg border border-slate-900 mt-4">
+            Value types directly sit inside Stack memory frames. Reference types reside in Heap space while their access token is tracked on the Stack frame.
+          </div>
+        </div>
+
+        {/* stack heap visualize */}
+        <div className="bg-[#0F172A] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[350px]">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-accent font-heading uppercase tracking-wider">Local Stack & Global Heap Layout</h4>
+            <div className="grid grid-cols-2 gap-4">
+              {/* Stack */}
+              <div className="bg-slate-950 border border-slate-900 p-3 rounded-lg min-h-[150px] flex flex-col justify-between">
+                <span className="text-[9px] text-slate-400 font-bold uppercase mb-2 text-center block">Stack Memory Desk</span>
+                <div className="space-y-1.5 flex-1">
+                  {stack.map((item, idx) => (
+                    <div key={idx} className="bg-slate-900 border border-slate-800 p-1.5 rounded text-[8px] font-mono text-slate-300 flex justify-between">
+                      <span className="text-sky-400">{item.name}</span>
+                      <span className="text-amber-400 font-bold">{item.val}</span>
+                    </div>
+                  ))}
+                  {stack.length === 0 && <div className="text-[9px] text-slate-700 text-center italic py-6">Stack frame is empty</div>}
+                </div>
+              </div>
+
+              {/* Heap */}
+              <div className="bg-slate-950 border border-slate-900 p-3 rounded-lg min-h-[150px] flex flex-col justify-between">
+                <span className="text-[9px] text-slate-400 font-bold uppercase mb-2 text-center block">Heap Memory Warehouse</span>
+                <div className="space-y-1.5 flex-1 flex flex-col justify-center">
+                  {heap.map((obj, idx) => (
+                    <div key={idx} className={`bg-slate-900 border p-2 rounded text-[8px] font-mono text-slate-300 space-y-1 relative ${obj.refCount > 0 ? 'border-slate-850' : 'border-red-500/30 bg-red-950/10'}`}>
+                      <span className="absolute top-1 right-1 bg-amber-500/10 text-amber-500 px-1 rounded text-[6px] font-bold">{obj.id}</span>
+                      <div className="text-purple-400 font-bold">User Object</div>
+                      <div className="text-[7px] text-slate-400">{obj.content}</div>
+                      <div className="text-[7px] text-amber-400 font-bold">References: {obj.refCount}</div>
+                    </div>
+                  ))}
+                  {heap.length === 0 && <div className="text-[9px] text-slate-700 text-center italic py-6">Heap is empty</div>}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+            <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+            <span>{log}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 50. .NET Garbage Collection Generations Demo (Episode 51)
+function GcGenerationsDemo() {
+  const [gen0, setGen0] = useState([]);
+  const [gen1, setGen1] = useState([]);
+  const [gen2, setGen2] = useState([]);
+  const [log, setLog] = useState('Create objects in Gen 0, mark them active/dead, and run GC Sweeps.');
+
+  const allocateObjects = () => {
+    if (gen0.length >= 4) {
+      setLog('Generation 0 space threshold full! Please trigger Garbage Collection to reclaim memory.');
+      return;
+    }
+    const newId = `#obj_${Math.floor(Math.random() * 900) + 100}`;
+    setGen0(prev => [...prev, { id: newId, active: true }]);
+    setLog(`Allocated object ${newId} in Generation 0 (Fresh zone).`);
+  };
+
+  const toggleObjectStatus = (id) => {
+    setGen0(prev => prev.map(o => o.id === id ? { ...o, active: !o.active } : o));
+    setGen1(prev => prev.map(o => o.id === id ? { ...o, active: !o.active } : o));
+    setGen2(prev => prev.map(o => o.id === id ? { ...o, active: !o.active } : o));
+    setLog(`Toggled status of ${id}. Unchecked objects are considered "Dead" and eligible for sweeping.`);
+  };
+
+  const triggerGcSweep = () => {
+    // Gen 0 sweep -> survivors promote to Gen 1
+    const gen0Survivors = gen0.filter(o => o.active);
+    const gen0DeadCount = gen0.length - gen0Survivors.length;
+
+    // Gen 1 sweep -> survivors promote to Gen 2
+    const gen1Survivors = gen1.filter(o => o.active);
+    const gen1DeadCount = gen1.length - gen1Survivors.length;
+
+    // Gen 2 sweep -> dead removed, survivors stay in Gen 2
+    const gen2Survivors = gen2.filter(o => o.active);
+    const gen2DeadCount = gen2.length - gen2Survivors.length;
+
+    setGen2(prev => [...prev, ...gen1Survivors]);
+    setGen1(gen0Survivors);
+    setGen0([]);
+
+    setLog(`GC Sweep completed! Reclaimed: ${gen0DeadCount + gen1DeadCount + gen2DeadCount} dead objects. Promoted survivors to older Generations.`);
+  };
+
+  const handleReset = () => {
+    setGen0([]);
+    setGen1([]);
+    setGen2([]);
+    setLog('Simulator reset.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {/* Controls */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[350px] md:col-span-1">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">GC Operations</h4>
+            <div className="space-y-2">
+              <button onClick={allocateObjects} className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer transition">
+                Allocate Object (Gen 0)
+              </button>
+              <button onClick={triggerGcSweep} className="w-full py-2 bg-emerald-500 text-slate-950 font-bold text-xs rounded-lg hover:bg-emerald-400 cursor-pointer transition">
+                Trigger GC Sweep
+              </button>
+              <button onClick={handleReset} className="w-full py-2 bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-300 font-bold text-xs rounded-lg cursor-pointer transition">
+                Reset Layout
+              </button>
+            </div>
+            <div className="text-[9px] text-slate-500 leading-normal bg-slate-950 p-3 rounded-lg border border-slate-900">
+              💡 **Tip:** Click on any object box in the zones on the right to toggle its status from **Active (Green)** to **Dead (Red)**. Then click "Trigger GC Sweep" to see memory promotion.
+            </div>
+          </div>
+        </div>
+
+        {/* Zones */}
+        <div className="bg-[#0F172A] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[350px] md:col-span-2">
+          <div className="space-y-3">
+            <h4 className="text-xs font-bold text-accent font-heading uppercase tracking-wider">Garbage Collection Generations</h4>
+            
+            <div className="space-y-2.5">
+              {/* Gen 0 */}
+              <div className="bg-slate-950/80 border border-emerald-500/10 p-2.5 rounded-lg">
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-[9px] font-bold text-emerald-400 uppercase">🟢 Generation 0 (Fresh Allocations)</span>
+                  <span className="text-[8px] text-slate-500">Fastest Collection</span>
+                </div>
+                <div className="flex gap-1.5 min-h-[40px] items-center">
+                  {gen0.map(o => (
+                    <button key={o.id} onClick={() => toggleObjectStatus(o.id)} className={`px-2 py-1.5 rounded text-[8px] font-mono border cursor-pointer font-bold transition ${o.active ? 'bg-emerald-950/30 border-emerald-500/40 text-emerald-400' : 'bg-red-950/30 border-red-500/40 text-red-400'}`}>
+                      {o.id}
+                    </button>
+                  ))}
+                  {gen0.length === 0 && <span className="text-[8px] text-slate-700 italic">No temporary objects</span>}
+                </div>
+              </div>
+
+              {/* Gen 1 */}
+              <div className="bg-slate-950/80 border border-amber-500/10 p-2.5 rounded-lg">
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-[9px] font-bold text-amber-400 uppercase">🟡 Generation 1 (Buffer Zone)</span>
+                  <span className="text-[8px] text-slate-500">Medium Collection</span>
+                </div>
+                <div className="flex gap-1.5 min-h-[40px] items-center">
+                  {gen1.map(o => (
+                    <button key={o.id} onClick={() => toggleObjectStatus(o.id)} className={`px-2 py-1.5 rounded text-[8px] font-mono border cursor-pointer font-bold transition ${o.active ? 'bg-emerald-950/30 border-emerald-500/40 text-emerald-400' : 'bg-red-950/30 border-red-500/40 text-red-400'}`}>
+                      {o.id}
+                    </button>
+                  ))}
+                  {gen1.length === 0 && <span className="text-[8px] text-slate-700 italic">Empty (No Gen 0 survivors)</span>}
+                </div>
+              </div>
+
+              {/* Gen 2 */}
+              <div className="bg-slate-950/80 border border-red-500/10 p-2.5 rounded-lg">
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-[9px] font-bold text-red-400 uppercase">🔴 Generation 2 (Long-Living Area)</span>
+                  <span className="text-[8px] text-slate-500">Infrequent Sweeps</span>
+                </div>
+                <div className="flex gap-1.5 min-h-[40px] items-center">
+                  {gen2.map(o => (
+                    <button key={o.id} onClick={() => toggleObjectStatus(o.id)} className={`px-2 py-1.5 rounded text-[8px] font-mono border cursor-pointer font-bold transition ${o.active ? 'bg-emerald-950/30 border-emerald-500/40 text-emerald-400' : 'bg-red-950/30 border-red-500/40 text-red-400'}`}>
+                      {o.id}
+                    </button>
+                  ))}
+                  {gen2.length === 0 && <span className="text-[8px] text-slate-700 italic">Empty (No long-living objects)</span>}
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+            <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+            <span>{log}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 51. C# Delegates Demo (Episode 52)
+function DelegatesDemo() {
+  const [targetMethod, setTargetMethod] = useState(null); // 'Success', 'Failed'
+  const [logs, setLogs] = useState([]);
+  const [log, setLog] = useState('Pair the Remote Control (Delegate) to a method to invoke it.');
+
+  const handlePair = (method) => {
+    setTargetMethod(method);
+    setLogs(prev => [...prev, `[Remote Pair] Assigned target reference to ${method}() method.`]);
+    setLog(`Delegate paired to ${method}() pointer address.`);
+  };
+
+  const handleInvoke = () => {
+    if (!targetMethod) {
+      setLog('🚨 Error: No method reference bound to delegate remote!');
+      return;
+    }
+    setLogs(prev => [...prev, `[Invoke] Remote button pressed. Resolving address and executing...`, `>>> Output: Payment ${targetMethod === 'Success' ? 'Successful! ✅' : 'Failed! ❌'}`]);
+    setLog(`Invoked ${targetMethod}() dynamically via pointer reference.`);
+  };
+
+  const handleReset = () => {
+    setTargetMethod(null);
+    setLogs([]);
+    setLog('Simulator reset.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Remote Control Panel */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[320px]">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">TV Remote Control (Delegate)</h4>
+            <div className="space-y-3">
+              <div className="flex gap-2">
+                <button onClick={() => handlePair('Success')} className={`flex-1 py-2 rounded text-[10px] font-bold cursor-pointer transition ${targetMethod === 'Success' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-900 border border-slate-800 text-slate-400'}`}>
+                  Pair to Success()
+                </button>
+                <button onClick={() => handlePair('Failed')} className={`flex-1 py-2 rounded text-[10px] font-bold cursor-pointer transition ${targetMethod === 'Failed' ? 'bg-red-500 text-slate-950' : 'bg-slate-900 border border-slate-800 text-slate-400'}`}>
+                  Pair to Failed()
+                </button>
+              </div>
+              <div className="bg-slate-950 p-4 rounded-lg border border-slate-900 space-y-2 font-mono text-[10px]">
+                <div className="flex justify-between"><span className="text-slate-500">Delegate Variable:</span> <span className="text-sky-400">PaymentHandler handler</span></div>
+                <div className="flex justify-between"><span className="text-slate-500">Target Address:</span> <span className="text-amber-400 font-bold">{targetMethod ? `${targetMethod}()` : 'null (Unassigned)'}</span></div>
+              </div>
+              <button onClick={handleInvoke} className="w-full py-2.5 bg-primary hover:bg-sky-400 text-slate-950 font-bold text-xs rounded-lg transition cursor-pointer">
+                Press Remote Button (Invoke)
+              </button>
+            </div>
+          </div>
+          {targetMethod && (
+            <button onClick={handleReset} className="mt-4 py-2 bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-350 text-[10px] font-bold rounded-lg transition cursor-pointer">
+              Reset Remote
+            </button>
+          )}
+        </div>
+
+        {/* Console Log */}
+        <div className="bg-[#0F172A] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[320px]">
+          <div>
+            <h4 className="text-xs font-bold text-accent font-heading uppercase tracking-wider mb-3">Delegate Execution Console</h4>
+            <div className="font-mono text-[9px] leading-relaxed text-slate-400 bg-slate-950 p-4 rounded-lg border border-slate-900 min-h-[160px] max-h-[180px] overflow-y-auto space-y-1.5">
+              {logs.map((logStr, idx) => (
+                <div key={idx} className={logStr.startsWith('>>>') ? 'text-primary font-bold' : logStr.startsWith('[Invoke]') ? 'text-amber-400' : 'text-slate-400'}>
+                  {logStr}
+                </div>
+              ))}
+              {logs.length === 0 && <span className="text-slate-700 italic">Remote is idle. Pair a method and press invoke.</span>}
+            </div>
+          </div>
+          <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+            <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+            <span>{log}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 52. C# Events Demo (Episode 53)
+function EventsDemo() {
+  const [subscribers, setSubscribers] = useState({
+    EmailTeam: true,
+    SmsTeam: false,
+    LoggerTeam: true
+  });
+  const [logs, setLogs] = useState([]);
+  const [log, setLog] = useState('Subscribe/unsubscribe teams to the bell event, then trigger Ring.');
+
+  const toggleSubscription = (team) => {
+    setSubscribers(prev => ({ ...prev, [team]: !prev[team] }));
+    setLog(`${subscribers[team] ? 'Unsubscribed' : 'Subscribed'} ${team} to EmergencyBell event.`);
+  };
+
+  const handleRing = () => {
+    setLogs(prev => [...prev, '[Publisher] Emergency Bell rung! Raising Click event...']);
+    let triggered = 0;
+    if (subscribers.EmailTeam) {
+      setLogs(prev => [...prev, '>>> [EmailTeam] Received event -> Sent alert email.']);
+      triggered++;
+    }
+    if (subscribers.SmsTeam) {
+      setLogs(prev => [...prev, '>>> [SmsTeam] Received event -> Sent alert SMS.']);
+      triggered++;
+    }
+    if (subscribers.LoggerTeam) {
+      setLogs(prev => [...prev, '>>> [LoggerTeam] Received event -> Saved log event.']);
+      triggered++;
+    }
+    if (triggered === 0) {
+      setLogs(prev => [...prev, '[System] Event broadcasted. No active subscribers to receive it.']);
+    }
+    setLog(`Event broadcasted to ${triggered} active subscribers.`);
+  };
+
+  const handleReset = () => {
+    setSubscribers({ EmailTeam: true, SmsTeam: false, LoggerTeam: true });
+    setLogs([]);
+    setLog('Reset complete.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* subscriber controller */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[320px]">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">Emergency Broadcast System</h4>
+            <div className="space-y-2">
+              {Object.keys(subscribers).map(team => (
+                <div key={team} className="flex justify-between items-center bg-slate-950 p-2.5 rounded-lg border border-slate-900 text-xs">
+                  <span className="font-mono text-slate-300 font-bold">{team}</span>
+                  <button onClick={() => toggleSubscription(team)} className={`px-2 py-1 text-[9px] font-bold rounded cursor-pointer transition ${subscribers[team] ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-slate-900 border border-slate-800 text-slate-500'}`}>
+                    {subscribers[team] ? 'Subscribed (+=' + ')' : 'Unsubscribed (-=' + ')'}
+                  </button>
+                </div>
+              ))}
+            </div>
+            <button onClick={handleRing} className="w-full py-2.5 bg-red-500 hover:bg-red-400 text-slate-950 font-bold text-xs rounded-lg transition cursor-pointer">
+              Ring Emergency Bell (Publish)
+            </button>
+          </div>
+          {logs.length > 0 && (
+            <button onClick={handleReset} className="mt-4 py-1.5 bg-slate-900 border border-slate-800 text-slate-400 text-[10px] rounded hover:text-slate-300 transition cursor-pointer">
+              Reset Subscribers
+            </button>
+          )}
+        </div>
+
+        {/* Logs */}
+        <div className="bg-[#0F172A] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[320px]">
+          <div>
+            <h4 className="text-xs font-bold text-accent font-heading uppercase tracking-wider mb-3">Event Broadcast Log</h4>
+            <div className="font-mono text-[9px] leading-relaxed text-slate-400 bg-slate-950 p-4 rounded-lg border border-slate-900 min-h-[160px] max-h-[180px] overflow-y-auto space-y-1.5">
+              {logs.map((logStr, idx) => (
+                <div key={idx} className={logStr.startsWith('>>>') ? 'text-emerald-400' : logStr.startsWith('[Publisher]') ? 'text-red-400 font-bold' : 'text-slate-400'}>
+                  {logStr}
+                </div>
+              ))}
+              {logs.length === 0 && <span className="text-slate-700 italic">No events broadcasted yet. Click Ring Emergency Bell.</span>}
+            </div>
+          </div>
+          <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+            <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+            <span>{log}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 53. C# async/await Demo (Episode 54)
+function AsyncAwaitDemo() {
+  const [status, setStatus] = useState('Idle'); // 'Idle', 'Paused', 'Finished'
+  const [counterWorker, setCounterWorker] = useState('Idle'); // 'Idle', 'Processing', 'Free'
+  const [logs, setLogs] = useState([]);
+  const [log, setLog] = useState('Start Request A to see async/await dynamic non-blocking execution.');
+
+  const handleStartRequest = () => {
+    setStatus('Paused');
+    setCounterWorker('Free');
+    setLogs([
+      '[Counter] Thread starts processing Request A...',
+      '[await] Encountered await Task.Delay(3s) -> releases Thread back to pool.',
+      '[Counter] Thread status: FREE. Awaiting callback signal on the side...'
+    ]);
+    setLog('Awaited: Counter Thread is released to pool and can take new requests.');
+
+    setTimeout(() => {
+      setStatus('Finished');
+      setCounterWorker('Processing');
+      setLogs(prev => [
+        ...prev,
+        '[Signal] Callback delay complete! Resuming Request A on available Thread.',
+        '>>> Output: Request A completed successfully! ✅'
+      ]);
+      setCounterWorker('Idle');
+      setLog('Request completed. Execution resumed.');
+    }, 3000);
+  };
+
+  const handleExtraRequest = () => {
+    setLogs(prev => [...prev, '[Counter] Thread processed concurrent background Request B instantly (0ms).']);
+    setLog('Concurrent: Thread served Request B because it was NOT blocked by Request A.');
+  };
+
+  const handleReset = () => {
+    setStatus('Idle');
+    setCounterWorker('Idle');
+    setLogs([]);
+    setLog('Simulator reset.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Controls */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[350px]">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">Ticket Counter Thread Controller</h4>
+            <div className="space-y-3">
+              <button onClick={handleStartRequest} disabled={status !== 'Idle'} className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 disabled:opacity-40 transition cursor-pointer">
+                Start Request A (Takes 3 seconds)
+              </button>
+              <button onClick={handleExtraRequest} disabled={status !== 'Paused'} className="w-full py-2 bg-emerald-500 text-slate-950 font-bold text-xs rounded-lg hover:bg-emerald-400 disabled:opacity-40 transition cursor-pointer">
+                Send Request B (Concurrent check)
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-3 mt-4 text-[10px] font-mono">
+              <div className="bg-slate-950 p-2.5 rounded-lg border border-slate-900">
+                <span className="text-slate-500 block">Request A State</span>
+                <span className={`font-bold ${status === 'Paused' ? 'text-amber-400' : status === 'Finished' ? 'text-emerald-400' : 'text-slate-400'}`}>{status}</span>
+              </div>
+              <div className="bg-slate-950 p-2.5 rounded-lg border border-slate-900">
+                <span className="text-slate-500 block">Counter Worker Thread</span>
+                <span className={`font-bold ${counterWorker === 'Free' ? 'text-emerald-400' : 'text-slate-400'}`}>{counterWorker}</span>
+              </div>
+            </div>
+          </div>
+          {status !== 'Idle' && (
+            <button onClick={handleReset} className="mt-4 py-2 bg-slate-900 border border-slate-800 text-slate-400 text-[10px] rounded hover:text-slate-350 transition cursor-pointer">
+              Reset Counter
+            </button>
+          )}
+        </div>
+
+        {/* Logs */}
+        <div className="bg-[#0F172A] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[350px]">
+          <div>
+            <h4 className="text-xs font-bold text-accent font-heading uppercase tracking-wider mb-3">Non-blocking Thread Logs</h4>
+            <div className="font-mono text-[9px] leading-relaxed text-slate-400 bg-slate-950 p-4 rounded-lg border border-slate-900 min-h-[185px] max-h-[200px] overflow-y-auto space-y-1.5">
+              {logs.map((logStr, idx) => (
+                <div key={idx} className={logStr.startsWith('>>>') ? 'text-primary font-bold' : logStr.includes('FREE') ? 'text-emerald-400 font-bold' : 'text-slate-400'}>
+                  {logStr}
+                </div>
+              ))}
+              {logs.length === 0 && <span className="text-slate-700 italic">Idle. Click Start Request A.</span>}
+            </div>
+          </div>
+          <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+            <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+            <span>{log}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 54. ThreadPool Background Scheduler Demo (Episode 55)
+function ThreadPoolDemo() {
+  const [threads, setThreads] = useState([
+    { id: 'Thread 1', task: 'Idle', completed: 0 },
+    { id: 'Thread 2', task: 'Idle', completed: 0 },
+    { id: 'Thread 3', task: 'Idle', completed: 0 },
+    { id: 'Thread 4', task: 'Idle', completed: 0 }
+  ]);
+  const [queueLength, setQueueLength] = useState(0);
+  const [totalCompleted, setTotalCompleted] = useState(0);
+  const [log, setLog] = useState('Click "Queue Background Task" to schedule background workloads.');
+
+  const taskQueueRef = useRef([]);
+
+  const scheduleTaskCompletion = (threadIdx, taskId) => {
+    setTimeout(() => {
+      // Complete task
+      setTotalCompleted(c => c + 1);
+      
+      setThreads(prevThreads => {
+        // Check queue using latest state reference
+        if (taskQueueRef.current.length > 0) {
+          const nextTask = taskQueueRef.current.shift();
+          setQueueLength(taskQueueRef.current.length);
+          setLog(`ThreadPool ${prevThreads[threadIdx].id} completed ${taskId} and picked up ${nextTask} from queue.`);
+          scheduleTaskCompletion(threadIdx, nextTask);
+          return prevThreads.map((t, idx) => idx === threadIdx ? { ...t, task: nextTask, completed: t.completed + 1 } : t);
+        } else {
+          setLog(`ThreadPool ${prevThreads[threadIdx].id} completed execution of ${taskId} and returned to pool.`);
+          return prevThreads.map((t, idx) => idx === threadIdx ? { ...t, task: 'Idle', completed: t.completed + 1 } : t);
+        }
+      });
+    }, 1500);
+  };
+
+  const handleQueueTask = () => {
+    const taskId = `Task_${Math.floor(Math.random() * 900) + 100}`;
+    
+    setThreads(prevThreads => {
+      // Check if any thread is Idle using latest state reference
+      const idleIdx = prevThreads.findIndex(t => t.task === 'Idle');
+      if (idleIdx !== -1) {
+        setLog(`ThreadPool assigned ${taskId} to ${prevThreads[idleIdx].id}.`);
+        scheduleTaskCompletion(idleIdx, taskId);
+        return prevThreads.map((t, idx) => idx === idleIdx ? { ...t, task: taskId } : t);
+      } else {
+        // Add to queue ref
+        taskQueueRef.current.push(taskId);
+        setQueueLength(taskQueueRef.current.length);
+        setLog(`All threads busy. Queued ${taskId} in ThreadPool scheduler.`);
+        return prevThreads;
+      }
+    });
+  };
+
+  const handleReset = () => {
+    taskQueueRef.current = [];
+    setQueueLength(0);
+    setThreads([
+      { id: 'Thread 1', task: 'Idle', completed: 0 },
+      { id: 'Thread 2', task: 'Idle', completed: 0 },
+      { id: 'Thread 3', task: 'Idle', completed: 0 },
+      { id: 'Thread 4', task: 'Idle', completed: 0 }
+    ]);
+    setTotalCompleted(0);
+    setLog('Simulator reset.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {/* Controls */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[350px] md:col-span-1">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">Scheduler Control</h4>
+            <button onClick={handleQueueTask} className="w-full py-2.5 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 transition cursor-pointer">
+              Queue Background Task (Task.Run)
+            </button>
+            <div className="space-y-1.5 font-mono text-[9px] bg-slate-950 p-3 rounded-lg border border-slate-900 text-slate-400">
+              <div>Total Tasks Completed: <span className="text-emerald-400 font-bold">{totalCompleted}</span></div>
+              <div>Currently in Queue: <span className="text-amber-400 font-bold">{queueLength}</span></div>
+            </div>
+            <button onClick={handleReset} className="w-full py-1.5 bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-355 text-[10px] rounded transition cursor-pointer">
+              Reset Statistics
+            </button>
+          </div>
+        </div>
+
+        {/* Worker Threads Display */}
+        <div className="bg-[#0F172A] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[350px] md:col-span-2">
+          <div className="space-y-3">
+            <h4 className="text-xs font-bold text-accent font-heading uppercase tracking-wider">ThreadPool Worker Threads</h4>
+            <div className="grid grid-cols-2 gap-3">
+              {threads.map(t => (
+                <div key={t.id} className={`p-3 rounded-lg border transition font-mono text-[10px] ${t.task !== 'Idle' ? 'bg-primary/5 border-primary/20 text-sky-400' : 'bg-slate-950 border-slate-900 text-slate-400'}`}>
+                  <div className="font-bold border-b border-slate-900 pb-1.5 mb-1.5 flex justify-between">
+                    <span>{t.id}</span>
+                    <span className={`text-[8px] px-1 rounded ${t.task !== 'Idle' ? 'bg-primary/10 text-primary' : 'bg-slate-900 text-slate-500'}`}>{t.task !== 'Idle' ? 'Working' : 'Idle'}</span>
+                  </div>
+                  <div>Task: <span className="font-bold">{t.task}</span></div>
+                  <div>Jobs Completed: <span className="text-slate-300 font-bold">{t.completed}</span></div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+            <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+            <span>{log}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 55. Dependency Injection Lifetime Inspector (Episode 56)
+function DependencyInjectionDemo() {
+  const [requests, setRequests] = useState([]);
+  const [log, setLog] = useState('Click "Send HTTP Request" to allocate DI scopes and observe instance IDs.');
+
+  // Create unique random address ids
+  const generateAddress = () => `#${Math.floor(Math.random() * 90000000 + 10000000).toString(16).toUpperCase()}`;
+
+  // Maintain singleton address across request cycles
+  const singletonAddressRef = useRef(null);
+
+  useEffect(() => {
+    singletonAddressRef.current = generateAddress();
+  }, []);
+
+  const handleSendRequest = () => {
+    const scopedAddress = generateAddress();
+    const reqIndex = requests.length + 1;
+    const newRequest = {
+      id: `HTTP Request ${reqIndex}`,
+      transient1: generateAddress(),
+      transient2: generateAddress(),
+      scoped1: scopedAddress,
+      scoped2: scopedAddress,
+      singleton: singletonAddressRef.current || '#WAITING'
+    };
+    setRequests(prev => [newRequest, ...prev].slice(0, 2)); // keep last 2 requests
+    setLog(`HTTP Request ${reqIndex} initialized a new request Scope. Singleton remains identical.`);
+  };
+
+  const handleReset = () => {
+    singletonAddressRef.current = generateAddress();
+    setRequests([]);
+    setLog('Simulator reset.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {/* controller */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[350px] md:col-span-1">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">DI Controller</h4>
+            <button onClick={handleSendRequest} className="w-full py-2.5 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 transition cursor-pointer">
+              Send HTTP Request
+            </button>
+            <div className="text-[8px] text-slate-500 leading-relaxed bg-slate-950 p-2.5 rounded-lg border border-slate-900">
+              🟢 **Transient:** Always yields unique addresses.<br/>
+              🔵 **Scoped:** Same address within one request scope, but different across scopes.<br/>
+              🟣 **Singleton:** Shares one global address forever.
+            </div>
+            <button onClick={handleReset} className="w-full py-1.5 bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-350 text-[10px] rounded transition cursor-pointer">
+              Reset Container
+            </button>
+          </div>
+        </div>
+
+        {/* Addresses visual layout */}
+        <div className="bg-[#0F172A] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[350px] md:col-span-2">
+          <div className="space-y-3">
+            <h4 className="text-xs font-bold text-accent font-heading uppercase tracking-wider">DI Scope Instantiation Inspector</h4>
+            <div className="space-y-2 max-h-[220px] overflow-y-auto">
+              {requests.map((req, idx) => (
+                <div key={idx} className="bg-slate-950 border border-slate-900 p-2.5 rounded-lg space-y-1.5 text-[9px] font-mono">
+                  <div className="font-bold text-slate-400 border-b border-slate-900 pb-1 flex justify-between">
+                    <span>{req.id} Scope</span>
+                    <span className="text-sky-400 text-[8px]">Resolved</span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    <div className="bg-slate-900 p-1.5 rounded text-center">
+                      <span className="text-slate-500 block uppercase text-[7px]">Transient (x2)</span>
+                      <span className="text-emerald-400 font-bold block">{req.transient1}</span>
+                      <span className="text-emerald-400 font-bold block">{req.transient2}</span>
+                    </div>
+                    <div className="bg-slate-900 p-1.5 rounded text-center">
+                      <span className="text-slate-500 block uppercase text-[7px]">Scoped (x2)</span>
+                      <span className="text-sky-400 font-bold block">{req.scoped1}</span>
+                      <span className="text-sky-400 font-bold block">{req.scoped2}</span>
+                    </div>
+                    <div className="bg-slate-900 p-1.5 rounded text-center flex flex-col justify-center">
+                      <span className="text-slate-500 block uppercase text-[7px]">Singleton</span>
+                      <span className="text-purple-400 font-bold block">{req.singleton}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+              {requests.length === 0 && <div className="text-[10px] text-slate-700 italic text-center py-12">No requests triggered yet. Click Send HTTP Request.</div>}
+            </div>
+          </div>
+          <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+            <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+            <span>{log}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const REQUEST_LIFECYCLE_STAGES = [
+  { name: 'Browser', role: 'Customer', descTe: 'Customer ordering website lo click chesadu.', descEn: 'Client initiates a GET request in browser.' },
+  { name: 'Kestrel Server', role: 'Reception', descTe: 'Receptionist order process chesi line up chesadu.', descEn: 'Kestrel web server receives raw connection.' },
+  { name: 'Middleware', role: 'Security', descTe: 'Security gate daggara safety check/authentication run avthundi.', descEn: 'Middleware filters auth/logs/https redirection.' },
+  { name: 'Routing', role: 'Waiter', descTe: 'Waiter request address read chesi route identify chesadu.', descEn: 'Routing parses URL and maps it to controller action.' },
+  { name: 'Controller', role: 'Chef', descTe: 'Chef recipe/order detail validation process starts.', descEn: 'Controller Action accepts request parameters.' },
+  { name: 'Service Layer', role: 'Kitchen', descTe: 'Kitchen lo actual process recipe execution runs.', descEn: 'Service component executes business logic.' },
+  { name: 'Database', role: 'Pantry', descTe: 'Pantry room storage daggara ingredients items fetch chesaru.', descEn: 'Repository fetches final data from Database.' }
+];
+
+const getStageIndex = (step) => {
+  if (step === -1) return -1;
+  if (step <= 6) return step; // forward journey
+  return 12 - step; // backward journey: 7->5, 8->4, 9->3, 10->2, 11->1, 12->0
+};
+
+// 56. ASP.NET Core Request Lifecycle Demo (Episode 57)
+function AspNetRequestLifecycleDemo() {
+  const [activeStep, setActiveStep] = useState(-1); // -1 = idle, 0-6 forward journey, 7-13 backward journey
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [log, setLog] = useState('Click "Place HTTP Request" to watch the restaurant order journey start.');
+
+  const handleNext = useCallback(() => {
+    setActiveStep(prev => {
+      const nextStep = prev + 1;
+      if (nextStep > 12) {
+        setIsPlaying(false);
+        setLog('Response received by Browser. Journey completed!');
+        return -1;
+      }
+      
+      // Update logs based on step
+      const isResponse = nextStep > 6;
+      const stageIdx = getStageIndex(nextStep);
+      const stage = REQUEST_LIFECYCLE_STAGES[stageIdx];
+      if (isResponse) {
+        setLog(`Response returning: Passing through ${stage.name} (${stage.role}) back to client.`);
+      } else {
+        setLog(`Request flowing: Reached ${stage.name} (${stage.role}) stage.`);
+      }
+      return nextStep;
+    });
+  }, []);
+
+  useEffect(() => {
+    let timer;
+    if (isPlaying) {
+      timer = setInterval(() => {
+        handleNext();
+      }, 1200);
+    }
+    return () => clearInterval(timer);
+  }, [isPlaying, handleNext]);
+
+  const handleStart = () => {
+    setActiveStep(0);
+    setIsPlaying(true);
+    setLog('Request initiated at Browser.');
+  };
+
+  const handleReset = () => {
+    setActiveStep(-1);
+    setIsPlaying(false);
+    setLog('Simulator reset.');
+  };
+
+  const currentStageIdx = getStageIndex(activeStep);
+  const isReturning = activeStep > 6;
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* controller */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[360px] md:col-span-1">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">Restaurant / HTTP Pipeline Control</h4>
+            <div className="space-y-2">
+              <button onClick={handleStart} disabled={activeStep !== -1} className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 disabled:opacity-40 transition cursor-pointer">
+                Place HTTP GET /users Request
+              </button>
+              <div className="flex gap-2">
+                <button onClick={handleNext} disabled={activeStep === -1 || isPlaying} className="flex-grow py-2 bg-slate-900 border border-slate-800 text-slate-300 font-bold text-xs rounded-lg hover:border-slate-700 disabled:opacity-40 transition cursor-pointer">
+                  Step Forward ➔
+                </button>
+                <button onClick={() => setIsPlaying(!isPlaying)} disabled={activeStep === -1} className={`px-4 py-2 text-xs font-bold rounded-lg cursor-pointer transition ${isPlaying ? 'bg-amber-500 text-slate-950' : 'bg-slate-900 border border-slate-800 text-slate-400 disabled:opacity-40'}`}>
+                  {isPlaying ? 'Pause' : 'Auto Play'}
+                </button>
+              </div>
+            </div>
+
+            {/* active description card */}
+            <div className="bg-slate-950 p-4 rounded-lg border border-slate-900 space-y-2 text-xs min-h-[140px] flex flex-col justify-center">
+              {currentStageIdx !== -1 ? (
+                <>
+                  <div className="flex justify-between items-center border-b border-slate-900 pb-1.5 mb-1.5">
+                    <span className="font-bold text-primary uppercase text-[10px]">
+                      {isReturning ? 'Returning Response 🠔' : 'Incoming Request ➔'}
+                    </span>
+                    <span className="text-[9px] text-slate-500 font-bold font-mono">Step {activeStep + 1}/13</span>
+                  </div>
+                  <div className="font-bold text-slate-350 text-[11px] mb-1">
+                    {REQUEST_LIFECYCLE_STAGES[currentStageIdx].name} ({REQUEST_LIFECYCLE_STAGES[currentStageIdx].role})
+                  </div>
+                  <p className="text-emerald-400 text-[10px] italic leading-snug">
+                    {REQUEST_LIFECYCLE_STAGES[currentStageIdx].descTe}
+                  </p>
+                  <p className="text-slate-400 text-[9px] leading-relaxed">
+                    {REQUEST_LIFECYCLE_STAGES[currentStageIdx].descEn}
+                  </p>
+                </>
+              ) : (
+                <div className="text-center italic text-slate-650 text-[10px]">
+                  No active request. Click Send Request to run.
+                </div>
+              )}
+            </div>
+          </div>
+          {activeStep !== -1 && (
+            <button onClick={handleReset} className="mt-4 py-1.5 bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-355 text-[10px] font-bold rounded transition cursor-pointer">
+              Reset Lifecycle
+            </button>
+          )}
+        </div>
+
+        {/* pipeline animation */}
+        <div className="bg-[#0F172A] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[360px] md:col-span-2">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-accent font-heading uppercase tracking-wider">ASP.NET HTTP Pipeline Journey</h4>
+            <div className="relative flex flex-col gap-2 font-mono text-[9px]">
+              {REQUEST_LIFECYCLE_STAGES.map((stage, idx) => {
+                const isActive = idx === currentStageIdx;
+                return (
+                  <div key={stage.name} className={`flex items-center justify-between p-2 rounded-lg border transition-all duration-350 ${isActive ? 'bg-primary/10 border-primary text-sky-400 font-bold scale-[1.01]' : 'bg-slate-950/80 border-slate-900 text-slate-500'}`}>
+                    <div className="flex items-center gap-2">
+                      <span className={`w-1.5 h-1.5 rounded-full ${isActive ? (isReturning ? 'bg-amber-400 animate-pulse' : 'bg-sky-400 animate-pulse') : 'bg-slate-800'}`} />
+                      <span>{stage.name}</span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className={`text-[8px] uppercase px-1 rounded ${isActive ? 'bg-primary/20 text-primary' : 'bg-slate-900 text-slate-600'}`}>{stage.role}</span>
+                      <span className="text-[8px] text-slate-700">{idx < 6 ? '↓' : ''}</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+          <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+            <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+            <span>{log}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 57. ASP.NET Core Kestrel Server Demo (Episode 58)
+function AspNetKestrelDemo() {
+  const [status, setStatus] = useState('stopped'); // 'stopped', 'starting', 'running'
+  const [port, setPort] = useState(5000);
+  const [logs, setLogs] = useState([]);
+  const [log, setLog] = useState('Click "Start Server (app.Run())" to activate Kestrel.');
+
+  const handleStart = () => {
+    setStatus('starting');
+    setLog('Initializing Kestrel server host configuration...');
+    setLogs([
+      `[${new Date().toLocaleTimeString()}] info: Microsoft.Hosting.Lifetime[0] Application starting...`,
+      `[${new Date().toLocaleTimeString()}] info: Microsoft.Hosting.Lifetime[0] Content root path: C:\\Projects\\code-kathalu`
+    ]);
+
+    setTimeout(() => {
+      setStatus('running');
+      setLogs(prev => [
+        ...prev,
+        `[${new Date().toLocaleTimeString()}] info: Microsoft.Hosting.Lifetime[14] Now listening on: http://localhost:${port}`,
+        `[${new Date().toLocaleTimeString()}] info: Microsoft.Hosting.Lifetime[14] Now listening on: https://localhost:${Number(port) + 1}`,
+        `[${new Date().toLocaleTimeString()}] info: Microsoft.Hosting.Lifetime[0] Application started. Press Ctrl+C to shut down.`
+      ]);
+      setLog(`Kestrel is listening at http://localhost:${port} and https://localhost:${Number(port) + 1}`);
+    }, 1200);
+  };
+
+  const handleSendRequest = () => {
+    if (status !== 'running') return;
+    
+    const time = new Date().toLocaleTimeString();
+    setLogs(prev => [
+      ...prev,
+      `[${time}] info: Microsoft.AspNetCore.Hosting.Diagnostics[1] Connection id "0HN0012AB" established.`,
+      `[${time}] info: Microsoft.AspNetCore.Hosting.Diagnostics[2] Request starting HTTP/1.1 GET /products - - -`
+    ]);
+    setLog('Kestrel parsed HTTP headers and forwarded request to Middleware pipeline.');
+
+    setTimeout(() => {
+      const endTime = new Date().toLocaleTimeString();
+      setLogs(prev => [
+        ...prev,
+        `[${endTime}] info: Microsoft.AspNetCore.Hosting.Diagnostics[3] Request finished HTTP/1.1 GET /products - 200 OK - 15.42ms`
+      ]);
+      setLog('Response compiled by application and sent back to browser by Kestrel.');
+    }, 1000);
+  };
+
+  const handleStop = () => {
+    setStatus('stopped');
+    setLogs(prev => [
+      ...prev,
+      `[${new Date().toLocaleTimeString()}] info: Microsoft.Hosting.Lifetime[0] Application is shutting down...`,
+      `[${new Date().toLocaleTimeString()}] info: Microsoft.Hosting.Lifetime[0] Kestrel server stopped.`
+    ]);
+    setLog('Kestrel server stopped.');
+  };
+
+  const handleClearLogs = () => {
+    setLogs([]);
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {/* controls */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[350px] md:col-span-1">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">Kestrel Server Manager</h4>
+            
+            {/* Port input */}
+            <div className="space-y-1.5">
+              <label className="text-[10px] text-slate-500 font-bold uppercase block">Port Configuration</label>
+              <input
+                type="number"
+                value={port}
+                disabled={status !== 'stopped'}
+                onChange={(e) => setPort(e.target.value)}
+                className="w-full px-2.5 py-1.5 bg-slate-950 border border-slate-900 rounded text-xs text-slate-300 outline-none focus:border-primary/50 disabled:opacity-40"
+              />
+            </div>
+
+            <div className="space-y-2">
+              {status === 'stopped' ? (
+                <button onClick={handleStart} className="w-full py-2 bg-emerald-500 text-slate-950 font-bold text-xs rounded-lg hover:bg-emerald-400 transition cursor-pointer">
+                  Start Server (app.Run())
+                </button>
+              ) : (
+                <button onClick={handleStop} className="w-full py-2 bg-red-500 text-slate-950 font-bold text-xs rounded-lg hover:bg-red-400 transition cursor-pointer">
+                  Stop Server (Ctrl+C)
+                </button>
+              )}
+
+              <button
+                onClick={handleSendRequest}
+                disabled={status !== 'running'}
+                className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 disabled:opacity-40 transition cursor-pointer"
+              >
+                Send GET /products Request
+              </button>
+            </div>
+
+            {/* status pill */}
+            <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 flex justify-between items-center text-xs">
+              <span className="text-slate-500 uppercase text-[9px] font-bold">Kestrel Status</span>
+              <span className={`px-2 py-0.5 rounded text-[9px] font-bold uppercase font-mono ${status === 'running' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : status === 'starting' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' : 'bg-slate-900 border border-slate-800 text-slate-500'}`}>
+                {status}
+              </span>
+            </div>
+          </div>
+
+          {logs.length > 0 && (
+            <button onClick={handleClearLogs} className="mt-4 py-1.5 bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-350 text-[10px] rounded transition cursor-pointer">
+              Clear Console Logs
+            </button>
+          )}
+        </div>
+
+        {/* Mock Terminal Console */}
+        <div className="bg-[#0F172A] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[350px] md:col-span-2">
+          <div className="space-y-3">
+            <h4 className="text-xs font-bold text-accent font-heading uppercase tracking-wider">Kestrel Server Console Output</h4>
+            <div className="font-mono text-[9px] leading-relaxed text-slate-300 bg-slate-950 p-4 rounded-lg border border-slate-900 min-h-[200px] max-h-[220px] overflow-y-auto space-y-1.5">
+              {logs.map((logStr, idx) => {
+                const isError = logStr.includes('fail') || logStr.includes('Error');
+                const isRequest = logStr.includes('Request starting') || logStr.includes('Request finished');
+                return (
+                  <div key={idx} className={isError ? 'text-red-400' : isRequest ? 'text-sky-400' : logStr.includes('Now listening') ? 'text-emerald-450 font-bold' : 'text-slate-400'}>
+                    {logStr}
+                  </div>
+                );
+              })}
+              {logs.length === 0 && <span className="text-slate-700 italic">Console is empty. Start the server to see logs.</span>}
+            </div>
+          </div>
+          <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+            <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+            <span>{log}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+// 59. ASP.NET Core Middleware Pipeline Demo (Episode 59)
+const MIDDLEWARE_STAGES = [
+  { id: 'browser', name: '📱 Browser', role: 'Client', emoji: '📱', color: 'text-purple-400', borderColor: 'border-purple-500/30', bgColor: 'bg-purple-950/20', descTe: 'Customer mobile nundi order place chesadu.', descEn: 'Customer places order from mobile.' },
+  { id: 'kestrel', name: '🚪 Kestrel', role: 'Gate', emoji: '🚪', color: 'text-sky-400', borderColor: 'border-sky-500/30', bgColor: 'bg-sky-950/20', descTe: 'Gate security customer ni welcome chesi lopalaki pampistundi.', descEn: 'Gate security welcomes and lets the customer in.' },
+  { id: 'auth', name: '🛡️ Authentication', role: 'Security Check', emoji: '🛡️', color: 'text-amber-400', borderColor: 'border-amber-500/30', bgColor: 'bg-amber-950/20', descTe: 'Customer identity verify chesthundi - evaru?', descEn: 'Verifies customer identity - who are you?', canBlock: true },
+  { id: 'authz', name: '🎟️ Authorization', role: 'VIP Verification', emoji: '🎟️', color: 'text-emerald-400', borderColor: 'border-emerald-500/30', bgColor: 'bg-emerald-950/20', descTe: 'Customer ki ee area access unda - permission check.', descEn: 'Checks if customer has access permission.', canBlock: true },
+  { id: 'logging', name: '🧾 Logging', role: 'Billing Check', emoji: '🧾', color: 'text-pink-400', borderColor: 'border-pink-500/30', bgColor: 'bg-pink-950/20', descTe: 'Order details ni log chesthundi - record maintain.', descEn: 'Logs order details - maintains records.' },
+  { id: 'routing', name: '🔀 Routing', role: 'Waiter', emoji: '🔀', color: 'text-orange-400', borderColor: 'border-orange-500/30', bgColor: 'bg-orange-950/20', descTe: 'Table number batti correct chef daggaraki pampisthundi.', descEn: 'Routes order to correct chef based on table number.' },
+  { id: 'controller', name: '👨‍🍳 Controller', role: 'Chef', emoji: '👨‍🍳', color: 'text-red-400', borderColor: 'border-red-500/30', bgColor: 'bg-red-950/20', descTe: 'Chef food prepare chesthadu - business logic execute.', descEn: 'Chef prepares food - executes business logic.' },
+];
+
+function AspNetMiddlewareDemo() {
+  const [activeStep, setActiveStep] = useState(-1);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [blockedMiddlewares, setBlockedMiddlewares] = useState({});
+  const [blockedAt, setBlockedAt] = useState(null);
+  const [log, setLog] = useState('Toggle middleware checkpoints and click "Send HTTP Request" to watch the pipeline in action.');
+  const [logs, setLogs] = useState([]);
+
+  const totalForward = MIDDLEWARE_STAGES.length; // 0..6 forward
+  const totalSteps = totalForward * 2 - 1; // 0..12 forward + backward
+
+  const getStageIndex = useCallback((step) => {
+    if (step === -1) return -1;
+    if (step < totalForward) return step;
+    return totalSteps - step;
+  }, [totalForward, totalSteps]);
+
+  const handleNext = useCallback(() => {
+    if (blockedAt !== null) return;
+
+    setActiveStep(prev => {
+      const nextStep = prev + 1;
+      if (nextStep > totalSteps) {
+        setIsPlaying(false);
+        setLog('✅ Response delivered to Browser. Full pipeline journey completed!');
+        setLogs(l => [...l, '✅ 200 OK - Response delivered to client.']);
+        return -1;
+      }
+
+      const isResponse = nextStep >= totalForward;
+      const stageIdx = isResponse ? (totalSteps - nextStep) : nextStep;
+      const stage = MIDDLEWARE_STAGES[stageIdx];
+
+      // Check if this forward middleware is blocked
+      if (!isResponse && stage.canBlock && blockedMiddlewares[stage.id]) {
+        setBlockedAt(stageIdx);
+        setIsPlaying(false);
+        setLog(`🛑 ${stage.name} blocked the request! Short-circuit: 401 Unauthorized.`);
+        setLogs(l => [...l, `🛑 ${stage.role}: BLOCKED - 401 Unauthorized returned.`]);
+        return nextStep;
+      }
+
+      if (isResponse) {
+        setLog(`⬅️ Response returning through ${stage.name} (${stage.role}).`);
+        setLogs(l => [...l, `⬅️ ${stage.role}: Response passing back...`]);
+      } else {
+        setLog(`➡️ Request reached ${stage.name} (${stage.role}).`);
+        setLogs(l => [...l, `➡️ ${stage.role}: ${stage.descEn}`]);
+      }
+      return nextStep;
+    });
+  }, [blockedAt, blockedMiddlewares, totalForward, totalSteps]);
+
+  useEffect(() => {
+    let timer;
+    if (isPlaying && blockedAt === null) {
+      timer = setInterval(() => {
+        handleNext();
+      }, 1000);
+    }
+    return () => clearInterval(timer);
+  }, [isPlaying, handleNext, blockedAt]);
+
+  const handleStart = () => {
+    setActiveStep(0);
+    setIsPlaying(true);
+    setBlockedAt(null);
+    setLog('📱 Browser: GET /users request sent...');
+    setLogs(['📱 Browser: GET /users request initiated.']);
+  };
+
+  const handleReset = () => {
+    setActiveStep(-1);
+    setIsPlaying(false);
+    setBlockedAt(null);
+    setLog('Simulator reset. Toggle checkpoints and try again.');
+    setLogs([]);
+  };
+
+  const toggleMiddleware = (id) => {
+    if (activeStep !== -1) return;
+    setBlockedMiddlewares(prev => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const currentStageIdx = getStageIndex(activeStep);
+  const isReturning = activeStep >= totalForward;
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Control Panel */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[360px] md:col-span-1">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">Middleware Pipeline Control</h4>
+
+            {/* Checkpoint toggles */}
+            <div className="space-y-2">
+              <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Toggle Checkpoints</span>
+              {MIDDLEWARE_STAGES.filter(s => s.canBlock).map(stage => (
+                <button
+                  key={stage.id}
+                  onClick={() => toggleMiddleware(stage.id)}
+                  disabled={activeStep !== -1}
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold transition border cursor-pointer ${
+                    blockedMiddlewares[stage.id]
+                      ? 'bg-red-950/30 border-red-500/40 text-red-400'
+                      : 'bg-emerald-950/20 border-emerald-500/30 text-emerald-400'
+                  } disabled:opacity-50`}
+                >
+                  <span>{stage.emoji} {stage.role}</span>
+                  <span className="text-[10px]">{blockedMiddlewares[stage.id] ? '🛑 BLOCKED' : '✅ PASS'}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="space-y-2 pt-2">
+              <button onClick={handleStart} disabled={activeStep !== -1} className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 disabled:opacity-40 transition cursor-pointer">
+                Send HTTP GET /users Request
+              </button>
+              <div className="flex gap-2">
+                <button onClick={handleNext} disabled={activeStep === -1 || isPlaying || blockedAt !== null} className="flex-grow py-2 bg-slate-900 border border-slate-800 text-slate-300 font-bold text-xs rounded-lg hover:border-slate-700 disabled:opacity-40 transition cursor-pointer">
+                  Step Forward ➔
+                </button>
+                <button onClick={handleReset} className="px-4 py-2 bg-slate-900 border border-slate-800 text-slate-400 font-bold text-xs rounded-lg hover:border-slate-700 transition cursor-pointer">
+                  Reset
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Info card */}
+          <div className="bg-slate-950 p-4 rounded-lg border border-slate-900 space-y-2 text-xs min-h-[100px] flex flex-col justify-center mt-4">
+            {currentStageIdx !== -1 && currentStageIdx < MIDDLEWARE_STAGES.length ? (
+              <>
+                <div className="flex justify-between items-center border-b border-slate-900 pb-1.5 mb-1.5">
+                  <span className="font-bold text-primary uppercase text-[10px]">
+                    {blockedAt !== null ? '🛑 Short-Circuited!' : isReturning ? '⬅️ Response Returning' : '➡️ Request Flowing'}
+                  </span>
+                  <span className="text-[9px] text-slate-500 font-bold font-mono">Step {activeStep + 1}/{totalSteps + 1}</span>
+                </div>
+                <div className={`font-bold text-[11px] mb-1 ${blockedAt !== null ? 'text-red-400' : 'text-slate-350'}`}>
+                  {MIDDLEWARE_STAGES[currentStageIdx].name} ({MIDDLEWARE_STAGES[currentStageIdx].role})
+                </div>
+                <p className="text-emerald-400 text-[10px] italic leading-snug">
+                  {MIDDLEWARE_STAGES[currentStageIdx].descTe}
+                </p>
+              </>
+            ) : (
+              <p className="text-slate-500 text-[10px] italic text-center">Waiting for request...</p>
+            )}
+          </div>
+        </div>
+
+        {/* Pipeline Visualization */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2">
+          <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">Middleware Pipeline Flow</h4>
+          <div className="space-y-1">
+            {MIDDLEWARE_STAGES.map((stage, idx) => {
+              const isActive = currentStageIdx === idx;
+              const isPassed = activeStep !== -1 && (
+                (activeStep < totalForward && idx < activeStep) ||
+                (activeStep >= totalForward && idx > (totalSteps - activeStep))
+              );
+              const isBlocked = blockedAt === idx;
+              const isBlockedCheckpoint = stage.canBlock && blockedMiddlewares[stage.id];
+
+              return (
+                <div key={stage.id}>
+                  {/* Stage card */}
+                  <div className={`flex items-center gap-3 p-3 rounded-lg border transition-all duration-500 ${
+                    isBlocked
+                      ? 'border-red-500/60 bg-red-950/30 shadow-lg shadow-red-500/10'
+                      : isActive
+                        ? `${stage.borderColor} ${stage.bgColor} shadow-lg ring-1 ring-${stage.color.replace('text-', '')}/30`
+                        : isPassed
+                          ? 'border-slate-800 bg-slate-900/40 opacity-60'
+                          : 'border-slate-900 bg-slate-950/40'
+                  }`}>
+                    <span className="text-xl">{stage.emoji}</span>
+                    <div className="flex-grow">
+                      <div className={`text-xs font-bold ${isActive ? stage.color : isBlocked ? 'text-red-400' : 'text-slate-400'}`}>
+                        {stage.name}
+                      </div>
+                      <div className="text-[10px] text-slate-500">{stage.role}</div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {isBlockedCheckpoint && !isActive && activeStep === -1 && (
+                        <span className="text-[9px] font-bold text-red-400 bg-red-950/40 px-2 py-0.5 rounded">WILL BLOCK</span>
+                      )}
+                      {isBlocked && (
+                        <span className="text-[9px] font-bold text-red-400 bg-red-950/40 px-2 py-0.5 rounded animate-pulse">🛑 BLOCKED</span>
+                      )}
+                      {isActive && !isBlocked && (
+                        <span className={`text-[9px] font-bold ${stage.color} animate-pulse`}>
+                          {isReturning ? '⬅️' : '➡️'} ACTIVE
+                        </span>
+                      )}
+                      {isPassed && !isActive && (
+                        <span className="text-[9px] text-slate-600">✓</span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Connector arrow */}
+                  {idx < MIDDLEWARE_STAGES.length - 1 && (
+                    <div className="flex justify-center py-0.5">
+                      <div className={`text-[10px] transition-all duration-300 ${
+                        isActive ? (isReturning ? 'text-amber-400' : 'text-primary') : 'text-slate-800'
+                      }`}>
+                        {isReturning && isActive ? '▲' : '▼'}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Console Logs */}
+      <div className="bg-[#0B0F19] border border-border rounded-xl p-5">
+        <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-3">Pipeline Console</h4>
+        <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 font-mono text-[11px] max-h-[200px] overflow-y-auto space-y-0.5">
+          {logs.map((logStr, idx) => {
+            const isError = logStr.includes('BLOCKED') || logStr.includes('🛑');
+            const isSuccess = logStr.includes('✅');
+            const isForward = logStr.includes('➡️');
+            return (
+              <div key={idx} className={isError ? 'text-red-400' : isSuccess ? 'text-emerald-400' : isForward ? 'text-sky-400' : 'text-amber-400'}>
+                {logStr}
+              </div>
+            );
+          })}
+          {logs.length === 0 && <span className="text-slate-700 italic">Console is empty. Send a request to see pipeline logs.</span>}
+        </div>
+        <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+          <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+          <span>{log}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+// 60. ASP.NET Core Routing Demo (Episode 60)
+const ROUTE_TABLE = [
+  { path: '/users', controller: 'UserController', action: 'Get()', emoji: '👤', kitchen: '👤 Users Kitchen', color: 'text-sky-400', borderColor: 'border-sky-500/30', bgColor: 'bg-sky-950/20' },
+  { path: '/orders', controller: 'OrderController', action: 'GetOrders()', emoji: '📦', kitchen: '📦 Orders Kitchen', color: 'text-amber-400', borderColor: 'border-amber-500/30', bgColor: 'bg-amber-950/20' },
+  { path: '/products', controller: 'ProductController', action: 'GetProducts()', emoji: '🛍️', kitchen: '🛍️ Products Kitchen', color: 'text-emerald-400', borderColor: 'border-emerald-500/30', bgColor: 'bg-emerald-950/20' },
+];
+
+const QUICK_URLS = ['/users', '/orders', '/products', '/unknown', '/ice-cream'];
+
+function AspNetRoutingDemo() {
+  const [urlInput, setUrlInput] = useState('');
+  const [routeResult, setRouteResult] = useState(null); // { match, controller, action, kitchen, emoji, color } or { match: false }
+  const [isRouting, setIsRouting] = useState(false);
+  const [logs, setLogs] = useState([]);
+  const [log, setLog] = useState('Type a URL path (e.g., /users) and press "Send Request" to watch the Smart Waiter route it.');
+
+  const handleRoute = useCallback(() => {
+    const path = urlInput.trim().toLowerCase();
+    if (!path) return;
+
+    setIsRouting(true);
+    setRouteResult(null);
+    setLog(`🧑‍🍽️ Smart Waiter analyzing: GET ${path} ...`);
+    setLogs(prev => [...prev, `➡️ Browser: GET ${path}`]);
+
+    // Simulate routing delay
+    setTimeout(() => {
+      setLogs(prev => [...prev, `🔀 Routing: Scanning route table for "${path}"...`]);
+
+      setTimeout(() => {
+        const match = ROUTE_TABLE.find(r => r.path === path);
+        if (match) {
+          setRouteResult({ match: true, ...match });
+          setLog(`✅ Route matched! ${path} → ${match.controller}.${match.action}`);
+          setLogs(prev => [...prev, `✅ Match found: ${match.controller}.${match.action}`, `👨‍🍳 ${match.kitchen}: Preparing response...`]);
+        } else {
+          setRouteResult({ match: false, path });
+          setLog(`❌ No route found for "${path}" — 404 Not Found!`);
+          setLogs(prev => [...prev, `❌ No matching route for "${path}"`, `🛑 Smart Waiter: "Sorry sir... Menu lo ee item ledu." → 404 Not Found`]);
+        }
+        setIsRouting(false);
+      }, 800);
+    }, 600);
+  }, [urlInput]);
+
+  const handleReset = () => {
+    setUrlInput('');
+    setRouteResult(null);
+    setIsRouting(false);
+    setLogs([]);
+    setLog('Simulator reset. Try a new URL path.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Browser & URL Input */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[360px] md:col-span-1">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">Browser Request</h4>
+
+            {/* URL bar */}
+            <div className="bg-slate-950 rounded-lg border border-slate-800 p-3 space-y-3">
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] text-emerald-400 font-bold font-mono bg-emerald-950/30 px-2 py-0.5 rounded">GET</span>
+                <div className="flex-grow flex items-center bg-slate-900 border border-slate-800 rounded-md px-2">
+                  <span className="text-[10px] text-slate-500 font-mono">https://localhost:5001</span>
+                  <input
+                    type="text"
+                    value={urlInput}
+                    onChange={(e) => setUrlInput(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && handleRoute()}
+                    placeholder="/users"
+                    className="bg-transparent text-xs text-white font-mono py-1.5 px-1 outline-none flex-grow w-16"
+                    disabled={isRouting}
+                  />
+                </div>
+              </div>
+              <button onClick={handleRoute} disabled={isRouting || !urlInput.trim()} className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 disabled:opacity-40 transition cursor-pointer">
+                {isRouting ? '🔀 Routing...' : 'Send Request'}
+              </button>
+            </div>
+
+            {/* Quick URL buttons */}
+            <div className="space-y-1.5">
+              <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Quick URLs</span>
+              <div className="flex flex-wrap gap-1.5">
+                {QUICK_URLS.map(url => (
+                  <button
+                    key={url}
+                    onClick={() => { setUrlInput(url); setRouteResult(null); }}
+                    disabled={isRouting}
+                    className="px-2.5 py-1 text-[10px] font-mono font-bold bg-slate-900 border border-slate-800 text-slate-400 rounded-md hover:border-slate-700 hover:text-white transition cursor-pointer disabled:opacity-40"
+                  >
+                    {url}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <button onClick={handleReset} className="w-full py-1.5 bg-slate-900 border border-slate-800 text-slate-400 font-bold text-[10px] rounded-lg hover:border-slate-700 transition cursor-pointer">
+              Reset Simulator
+            </button>
+          </div>
+
+          {/* Result card */}
+          <div className="bg-slate-950 p-4 rounded-lg border border-slate-900 space-y-2 text-xs min-h-[100px] flex flex-col justify-center mt-4">
+            {routeResult ? (
+              routeResult.match ? (
+                <>
+                  <div className="flex items-center gap-2 border-b border-slate-900 pb-1.5 mb-1.5">
+                    <span className="text-lg">{routeResult.emoji}</span>
+                    <span className="font-bold text-emerald-400 uppercase text-[10px]">✅ Route Matched</span>
+                  </div>
+                  <div className={`font-bold text-[11px] ${routeResult.color}`}>{routeResult.controller}</div>
+                  <div className="text-slate-400 text-[10px] font-mono">{routeResult.action}</div>
+                  <div className="text-[10px] text-slate-500 italic">{routeResult.kitchen}</div>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-center gap-2 border-b border-slate-900 pb-1.5 mb-1.5">
+                    <span className="text-lg">❌</span>
+                    <span className="font-bold text-red-400 uppercase text-[10px]">404 Not Found</span>
+                  </div>
+                  <div className="text-red-400 font-bold text-[11px]">No Controller Found</div>
+                  <div className="text-slate-500 text-[10px] italic">"Sorry sir... Menu lo ee item ledu."</div>
+                </>
+              )
+            ) : (
+              <p className="text-slate-500 text-[10px] italic text-center">
+                {isRouting ? '🧑‍🍽️ Smart Waiter scanning route table...' : 'Waiting for request...'}
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* Route Table & Kitchen Visualization */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2">
+          <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">🧑‍🍽️ Smart Waiter Route Table</h4>
+
+          {/* Route Table */}
+          <div className="space-y-2 mb-6">
+            {ROUTE_TABLE.map(route => {
+              const isMatched = routeResult?.match && routeResult.path === route.path;
+              return (
+                <div key={route.path} className={`flex items-center gap-3 p-3 rounded-lg border transition-all duration-500 ${
+                  isMatched
+                    ? `${route.borderColor} ${route.bgColor} shadow-lg ring-1 ring-opacity-30`
+                    : 'border-slate-900 bg-slate-950/40'
+                }`}>
+                  <span className="text-xl">{route.emoji}</span>
+                  <div className="flex-grow">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-mono font-bold text-emerald-400 bg-emerald-950/30 px-1.5 py-0.5 rounded">GET</span>
+                      <span className={`text-xs font-bold font-mono ${isMatched ? route.color : 'text-slate-400'}`}>{route.path}</span>
+                    </div>
+                    <div className="text-[10px] text-slate-500 mt-0.5">{route.controller}.{route.action}</div>
+                  </div>
+                  <div className="text-right">
+                    <div className={`text-[10px] font-bold ${isMatched ? route.color : 'text-slate-600'}`}>{route.kitchen}</div>
+                    {isMatched && (
+                      <span className={`text-[9px] font-bold ${route.color} animate-pulse`}>✅ MATCHED</span>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* 404 zone */}
+          {routeResult && !routeResult.match && (
+            <div className="border border-red-500/40 bg-red-950/20 rounded-lg p-4 text-center space-y-2">
+              <div className="text-2xl">🚫</div>
+              <div className="text-red-400 font-bold text-sm">404 Not Found</div>
+              <div className="text-[10px] text-slate-400">
+                GET {routeResult.path} → No matching route in table
+              </div>
+              <div className="text-[10px] text-red-400/70 italic">
+                🧑‍🍽️ "Sorry sir... Menu lo ee item ledu."
+              </div>
+            </div>
+          )}
+
+          {/* Visual Flow Diagram */}
+          <div className="mt-4 bg-slate-950/60 rounded-lg border border-slate-900 p-4">
+            <div className="text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-3">Routing Flow</div>
+            <div className="flex items-center justify-center gap-2 flex-wrap text-[10px] font-bold">
+              <span className={`px-2 py-1 rounded border ${routeResult ? 'border-purple-500/30 bg-purple-950/20 text-purple-400' : 'border-slate-800 text-slate-600'}`}>📱 Browser</span>
+              <span className="text-slate-700">→</span>
+              <span className={`px-2 py-1 rounded border ${routeResult ? 'border-sky-500/30 bg-sky-950/20 text-sky-400' : 'border-slate-800 text-slate-600'}`}>🚪 Kestrel</span>
+              <span className="text-slate-700">→</span>
+              <span className={`px-2 py-1 rounded border ${routeResult ? 'border-amber-500/30 bg-amber-950/20 text-amber-400' : 'border-slate-800 text-slate-600'}`}>🛡️ Middleware</span>
+              <span className="text-slate-700">→</span>
+              <span className={`px-2 py-1 rounded border ${isRouting ? 'border-orange-500/40 bg-orange-950/30 text-orange-400 animate-pulse' : routeResult ? 'border-orange-500/30 bg-orange-950/20 text-orange-400' : 'border-slate-800 text-slate-600'}`}>🔥 Routing</span>
+              <span className="text-slate-700">→</span>
+              {routeResult?.match ? (
+                <span className={`px-2 py-1 rounded border ${routeResult.borderColor} ${routeResult.bgColor} ${routeResult.color}`}>{routeResult.emoji} {routeResult.controller}</span>
+              ) : routeResult && !routeResult.match ? (
+                <span className="px-2 py-1 rounded border border-red-500/30 bg-red-950/20 text-red-400">❌ 404</span>
+              ) : (
+                <span className="px-2 py-1 rounded border border-slate-800 text-slate-600">❓ Controller</span>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Console Logs */}
+      <div className="bg-[#0B0F19] border border-border rounded-xl p-5">
+        <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-3">Routing Console</h4>
+        <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 font-mono text-[11px] max-h-[200px] overflow-y-auto space-y-0.5">
+          {logs.map((logStr, idx) => {
+            const isError = logStr.includes('❌') || logStr.includes('🛑');
+            const isSuccess = logStr.includes('✅') || logStr.includes('👨‍🍳');
+            const isForward = logStr.includes('➡️');
+            return (
+              <div key={idx} className={isError ? 'text-red-400' : isSuccess ? 'text-emerald-400' : isForward ? 'text-sky-400' : 'text-amber-400'}>
+                {logStr}
+              </div>
+            );
+          })}
+          {logs.length === 0 && <span className="text-slate-700 italic">Console is empty. Send a request to see routing logs.</span>}
+        </div>
+        <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+          <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+          <span>{log}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 61. ASP.NET Core Model Binding Demo (Episode 61)
+const BINDING_MODES = [
+  { id: 'json', label: 'JSON Body', method: 'POST', path: '/users', icon: '📦', color: 'text-purple-400', borderColor: 'border-purple-500/30', bgColor: 'bg-purple-950/20' },
+  { id: 'query', label: 'Query String', method: 'GET', path: '/users?id=10', icon: '🔍', color: 'text-sky-400', borderColor: 'border-sky-500/30', bgColor: 'bg-sky-950/20' },
+  { id: 'route', label: 'Route Param', method: 'GET', path: '/users/15', icon: '🛤️', color: 'text-amber-400', borderColor: 'border-amber-500/30', bgColor: 'bg-amber-950/20' },
+];
+
+function AspNetModelBindingDemo() {
+  const [activeMode, setActiveMode] = useState('json');
+  const [jsonName, setJsonName] = useState('Venkat');
+  const [jsonAge, setJsonAge] = useState('25');
+  const [queryId, setQueryId] = useState('10');
+  const [routeId, setRouteId] = useState('15');
+  const [bindingResult, setBindingResult] = useState(null);
+  const [isBinding, setIsBinding] = useState(false);
+  const [logs, setLogs] = useState([]);
+  const [log, setLog] = useState('Choose a binding mode, edit the data, and click "Send Request" to watch the Order Translator work.');
+
+  const handleBind = useCallback(() => {
+    setIsBinding(true);
+    setBindingResult(null);
+    const mode = BINDING_MODES.find(m => m.id === activeMode);
+    setLog(`📝 Order Translator processing ${mode.label}...`);
+    setLogs(prev => [...prev, `➡️ Browser: ${mode.method} ${mode.path}`]);
+
+    setTimeout(() => {
+      setLogs(prev => [...prev, `📝 Model Binder: Reading ${mode.label} data...`]);
+
+      setTimeout(() => {
+        if (activeMode === 'json') {
+          const errors = [];
+          if (!jsonName.trim()) errors.push('Name is required');
+          if (!jsonAge.trim()) errors.push('Age is required');
+          else if (isNaN(Number(jsonAge))) errors.push('Age must be a number');
+
+          if (errors.length > 0) {
+            setBindingResult({ success: false, errors, source: 'JSON Body' });
+            setLog(`⚠️ Validation errors detected! ModelState.IsValid = false`);
+            setLogs(prev => [...prev, `⚠️ Model Binder: Missing/invalid fields detected`, ...errors.map(e => `   ❌ ${e}`), `📋 ModelState.IsValid = false`]);
+          } else {
+            const obj = { Name: jsonName, Age: parseInt(jsonAge) };
+            setBindingResult({ success: true, csharpObj: obj, source: 'JSON Body', type: 'User', raw: `{ "name":"${jsonName}", "age":${jsonAge} }` });
+            setLog(`✅ Model Binder created User object from JSON!`);
+            setLogs(prev => [...prev, `✅ JSON → User { Name = "${jsonName}", Age = ${jsonAge} }`, `👨‍🍳 Controller: Received ready-made User object.`]);
+          }
+        } else if (activeMode === 'query') {
+          const val = queryId.trim();
+          if (!val || isNaN(Number(val))) {
+            setBindingResult({ success: false, errors: ['id must be a valid integer'], source: 'Query String' });
+            setLog(`⚠️ Query string binding failed!`);
+            setLogs(prev => [...prev, `❌ ?id=${val} → Cannot convert to int`]);
+          } else {
+            setBindingResult({ success: true, csharpObj: { id: parseInt(val) }, source: 'Query String', type: 'int', raw: `?id=${val}` });
+            setLog(`✅ Model Binder extracted id=${val} from query string!`);
+            setLogs(prev => [...prev, `✅ ?id=${val} → int id = ${val}`, `👨‍🍳 Controller: Get(int id) called with id=${val}`]);
+          }
+        } else if (activeMode === 'route') {
+          const val = routeId.trim();
+          if (!val || isNaN(Number(val))) {
+            setBindingResult({ success: false, errors: ['id must be a valid integer'], source: 'Route Parameter' });
+            setLog(`⚠️ Route parameter binding failed!`);
+            setLogs(prev => [...prev, `❌ /users/${val} → Cannot extract int from route`]);
+          } else {
+            setBindingResult({ success: true, csharpObj: { id: parseInt(val) }, source: 'Route Parameter', type: 'int', raw: `/users/${val}` });
+            setLog(`✅ Model Binder extracted id=${val} from route!`);
+            setLogs(prev => [...prev, `✅ /users/${val} → int id = ${val}`, `👨‍🍳 Controller: GetById(int id) called with id=${val}`]);
+          }
+        }
+        setIsBinding(false);
+      }, 800);
+    }, 600);
+  }, [activeMode, jsonName, jsonAge, queryId, routeId]);
+
+  const handleReset = () => {
+    setBindingResult(null);
+    setIsBinding(false);
+    setLogs([]);
+    setLog('Simulator reset. Try a different binding mode.');
+  };
+
+  const currentMode = BINDING_MODES.find(m => m.id === activeMode);
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Input Panel */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[400px] md:col-span-1">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">Customer Order (HTTP Request)</h4>
+
+            {/* Binding mode tabs */}
+            <div className="flex gap-1.5">
+              {BINDING_MODES.map(mode => (
+                <button
+                  key={mode.id}
+                  onClick={() => { setActiveMode(mode.id); setBindingResult(null); }}
+                  disabled={isBinding}
+                  className={`flex-grow px-2 py-1.5 text-[10px] font-bold rounded-lg border transition cursor-pointer ${
+                    activeMode === mode.id
+                      ? `${mode.borderColor} ${mode.bgColor} ${mode.color}`
+                      : 'border-slate-800 text-slate-500 hover:border-slate-700'
+                  } disabled:opacity-40`}
+                >
+                  {mode.icon} {mode.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Data input area */}
+            <div className="bg-slate-950 rounded-lg border border-slate-800 p-3 space-y-3">
+              <div className="flex items-center gap-2 mb-2">
+                <span className={`text-[10px] font-bold font-mono px-2 py-0.5 rounded ${activeMode === 'json' ? 'text-purple-400 bg-purple-950/30' : 'text-emerald-400 bg-emerald-950/30'}`}>
+                  {currentMode.method}
+                </span>
+                <span className="text-[10px] text-slate-500 font-mono">{currentMode.path}</span>
+              </div>
+
+              {activeMode === 'json' && (
+                <div className="space-y-2">
+                  <div className="text-[10px] text-slate-500 font-mono">{'{'}</div>
+                  <div className="flex items-center gap-2 pl-4">
+                    <span className="text-[10px] text-purple-400 font-mono">"name":</span>
+                    <input type="text" value={jsonName} onChange={e => setJsonName(e.target.value)} className="bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs text-white font-mono flex-grow outline-none focus:border-slate-700" disabled={isBinding} />
+                  </div>
+                  <div className="flex items-center gap-2 pl-4">
+                    <span className="text-[10px] text-purple-400 font-mono">"age":</span>
+                    <input type="text" value={jsonAge} onChange={e => setJsonAge(e.target.value)} className="bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs text-white font-mono flex-grow outline-none focus:border-slate-700" disabled={isBinding} />
+                  </div>
+                  <div className="text-[10px] text-slate-500 font-mono">{'}'}</div>
+                </div>
+              )}
+              {activeMode === 'query' && (
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] text-sky-400 font-mono">?id=</span>
+                  <input type="text" value={queryId} onChange={e => setQueryId(e.target.value)} className="bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs text-white font-mono flex-grow outline-none focus:border-slate-700" disabled={isBinding} />
+                </div>
+              )}
+              {activeMode === 'route' && (
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] text-amber-400 font-mono">/users/</span>
+                  <input type="text" value={routeId} onChange={e => setRouteId(e.target.value)} className="bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs text-white font-mono flex-grow outline-none focus:border-slate-700" disabled={isBinding} />
+                </div>
+              )}
+            </div>
+
+            <button onClick={handleBind} disabled={isBinding} className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 disabled:opacity-40 transition cursor-pointer">
+              {isBinding ? '📝 Translating...' : 'Send Request'}
+            </button>
+            <button onClick={handleReset} className="w-full py-1.5 bg-slate-900 border border-slate-800 text-slate-400 font-bold text-[10px] rounded-lg hover:border-slate-700 transition cursor-pointer">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        {/* Translation Visualization */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2">
+          <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">📝 Order Translator (Model Binder)</h4>
+
+          {/* Translation Flow */}
+          <div className="space-y-4">
+            {/* Customer Language */}
+            <div className={`p-4 rounded-lg border transition-all duration-500 ${
+              bindingResult || isBinding ? `${currentMode.borderColor} ${currentMode.bgColor}` : 'border-slate-900 bg-slate-950/40'
+            }`}>
+              <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2">📋 Customer Order (Raw HTTP Data)</div>
+              {bindingResult ? (
+                <div className="font-mono text-xs text-slate-300">
+                  <span className={`font-bold ${currentMode.color}`}>{currentMode.method}</span>{' '}
+                  <span className="text-slate-400">{currentMode.path}</span>
+                  {activeMode === 'json' && (
+                    <pre className="text-[11px] text-slate-400 mt-2 whitespace-pre-wrap">{bindingResult.success ? bindingResult.raw : `{ "name":"${jsonName}"${jsonAge ? `, "age":${jsonAge}` : ''} }`}</pre>
+                  )}
+                </div>
+              ) : (
+                <div className="text-[10px] text-slate-600 italic">Waiting for request...</div>
+              )}
+            </div>
+
+            {/* Arrow */}
+            <div className="flex justify-center">
+              <div className={`text-lg transition-all duration-300 ${isBinding ? 'text-amber-400 animate-bounce' : bindingResult ? 'text-emerald-400' : 'text-slate-800'}`}>
+                {isBinding ? '⏳' : '▼'}
+              </div>
+            </div>
+
+            {/* Model Binder */}
+            <div className={`p-4 rounded-lg border transition-all duration-500 ${
+              isBinding ? 'border-amber-500/40 bg-amber-950/20 animate-pulse' : bindingResult ? (bindingResult.success ? 'border-emerald-500/30 bg-emerald-950/20' : 'border-red-500/30 bg-red-950/20') : 'border-slate-900 bg-slate-950/40'
+            }`}>
+              <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2">📝 Model Binder</div>
+              {isBinding && <div className="text-amber-400 text-xs animate-pulse">Translating customer order to chef language...</div>}
+              {bindingResult && !isBinding && (
+                bindingResult.success ? (
+                  <div className="text-emerald-400 text-xs font-bold">✅ Translation successful! Source: {bindingResult.source}</div>
+                ) : (
+                  <div className="space-y-1">
+                    <div className="text-red-400 text-xs font-bold">⚠️ Validation Errors (ModelState.IsValid = false)</div>
+                    {bindingResult.errors.map((err, i) => (
+                      <div key={i} className="text-red-400/80 text-[10px] pl-2">❌ {err}</div>
+                    ))}
+                    <div className="text-[10px] text-slate-500 italic mt-1">No crash! Controller handles validation gracefully.</div>
+                  </div>
+                )
+              )}
+              {!isBinding && !bindingResult && <div className="text-slate-600 text-[10px] italic">Idle — waiting for data to translate.</div>}
+            </div>
+
+            {/* Arrow */}
+            <div className="flex justify-center">
+              <div className={`text-lg transition-all duration-300 ${bindingResult?.success ? 'text-emerald-400' : 'text-slate-800'}`}>▼</div>
+            </div>
+
+            {/* Chef Language */}
+            <div className={`p-4 rounded-lg border transition-all duration-500 ${
+              bindingResult?.success ? 'border-emerald-500/30 bg-emerald-950/20' : 'border-slate-900 bg-slate-950/40'
+            }`}>
+              <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2">👨‍🍳 Chef Friendly Slip (C# Object)</div>
+              {bindingResult?.success ? (
+                <div className="font-mono text-xs space-y-1">
+                  <div className="text-emerald-400 font-bold">{bindingResult.type} object</div>
+                  {Object.entries(bindingResult.csharpObj).map(([key, val]) => (
+                    <div key={key} className="text-slate-300 pl-2">
+                      <span className="text-sky-400">{key}</span> = <span className="text-amber-400">{typeof val === 'string' ? `"${val}"` : val}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-slate-600 text-[10px] italic">
+                  {bindingResult && !bindingResult.success ? 'Object not created due to validation errors.' : 'Waiting for translation...'}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Console Logs */}
+      <div className="bg-[#0B0F19] border border-border rounded-xl p-5">
+        <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-3">Model Binding Console</h4>
+        <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 font-mono text-[11px] max-h-[200px] overflow-y-auto space-y-0.5">
+          {logs.map((logStr, idx) => {
+            const isError = logStr.includes('❌') || logStr.includes('⚠️');
+            const isSuccess = logStr.includes('✅') || logStr.includes('👨‍🍳');
+            const isForward = logStr.includes('➡️');
+            return (
+              <div key={idx} className={isError ? 'text-red-400' : isSuccess ? 'text-emerald-400' : isForward ? 'text-sky-400' : 'text-amber-400'}>
+                {logStr}
+              </div>
+            );
+          })}
+          {logs.length === 0 && <span className="text-slate-700 italic">Console is empty. Send a request to see model binding in action.</span>}
+        </div>
+        <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+          <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+          <span>{log}</span>
         </div>
       </div>
     </div>

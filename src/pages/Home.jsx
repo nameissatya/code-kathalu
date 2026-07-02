@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { BookOpen, Code2, Play, Lightbulb, ArrowRight, Flame, Terminal, Globe } from 'lucide-react';
+import { BookOpen, Code2, Play, Lightbulb, ArrowRight, Flame, Terminal, Globe, Cpu, Server } from 'lucide-react';
 import { episodes } from '../data/episodes';
 
 function Home() {
@@ -33,6 +33,24 @@ function Home() {
       count: episodes.filter(e => e.language === 'JavaScript').length,
       icon: Flame,
       accent: '#fbbf24',
+      status: 'Active'
+    },
+    {
+      id: 'dotnet',
+      name: '.NET Internals',
+      desc: 'Understand the CLR, IL code, compilation, Garbage Collection, and .NET memory management.',
+      count: episodes.filter(e => e.language === '.NET Internals').length,
+      icon: Cpu,
+      accent: '#ec4899',
+      status: 'Active'
+    },
+    {
+      id: 'aspnet',
+      name: 'ASP.NET Core',
+      desc: 'Master the request lifecycle, Kestrel server, middlewares, dependency injection, and MVC patterns.',
+      count: episodes.filter(e => e.language === 'ASP.NET Core').length,
+      icon: Server,
+      accent: '#a855f7',
       status: 'Active'
     },
     {
