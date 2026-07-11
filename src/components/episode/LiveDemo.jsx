@@ -130,6 +130,34 @@ function LiveDemo({ type }) {
       return <AspNetRoutingDemo />;
     case 'aspnet-model-binding-demo':
       return <AspNetModelBindingDemo />;
+    case 'aspnet-controller-demo':
+      return <AspNetControllerDemo />;
+    case 'aspnet-service-demo':
+      return <AspNetServiceDemo />;
+    case 'aspnet-repository-demo':
+      return <AspNetRepositoryDemo />;
+    case 'aspnet-efcore-demo':
+      return <AspNetEfCoreDemo />;
+    case 'aspnet-filters-demo':
+      return <AspNetFiltersDemo />;
+    case 'aspnet-auth-demo':
+      return <AspNetAuthDemo />;
+    case 'aspnet-lifecycle-demo':
+      return <AspNetLifecycleDemo />;
+    case 'aspnet-project-structure-demo':
+      return <AspNetProjectStructureDemo />;
+    case 'aspnet-dependency-injection-demo':
+      return <AspNetDependencyInjectionDemo />;
+    case 'aspnet-service-lifetimes-demo':
+      return <AspNetServiceLifetimesDemo />;
+    case 'aspnet-appsettings-config-demo':
+      return <AspNetAppSettingsConfigDemo />;
+    case 'aspnet-program-cs-demo':
+      return <AspNetProgramCsDemo />;
+    case 'aspnet-exception-handling-demo':
+      return <AspNetExceptionHandlingDemo />;
+    case 'aspnet-logging-demo':
+      return <AspNetLoggingDemo />;
     default:
       return null;
   }
@@ -8146,5 +8174,3071 @@ function AspNetModelBindingDemo() {
   );
 }
 
+// 62. ASP.NET Core Controllers Demo (Episode 62)
+function AspNetControllerDemo() {
+  const [architecture, setArchitecture] = useState('thin'); // 'fat' or 'thin'
+  const [activeStep, setActiveStep] = useState(-1); // -1 = idle
+  const [isSimulating, setIsSimulating] = useState(false);
+  const [logs, setLogs] = useState([]);
+  const [log, setLog] = useState('Select an architecture style and click "Simulate Request" to analyze Controller behaviour.');
+
+  const stepsFat = [
+    { name: '📱 Browser Request', desc: 'POST /users request sent with JSON payload.' },
+    { name: '👨‍🍳 Fat Controller (All-in-one)', desc: 'Controller opens SQL connection, writes INSERT query, parses JSON, and handles calculations.' },
+    { name: '💾 Database', desc: 'SQL command runs directly from Controller. Return response.' }
+  ];
+
+  const stepsThin = [
+    { name: '📱 Browser Request', desc: 'POST /users request sent.' },
+    { name: '👨‍🍳 Thin Controller', desc: 'Receives request, delegates instantly to UserService.' },
+    { name: '🥘 UserService', desc: 'Executes validations, applies business rules, and computes values.' },
+    { name: '📦 UserRepository', desc: 'Retrieves store parameters and runs db operations.' },
+    { name: '💾 Database', desc: 'Data persisted successfully.' }
+  ];
+
+  const currentSteps = architecture === 'fat' ? stepsFat : stepsThin;
+
+  const handleSimulate = () => {
+    setIsSimulating(true);
+    setActiveStep(0);
+    setLogs([]);
+    const firstStep = currentSteps[0];
+    setLog(`Simulating: ${firstStep.name}`);
+    setLogs([`➡️ Request initiated: ${firstStep.desc}`]);
+  };
+
+  useEffect(() => {
+    if (activeStep === -1 || !isSimulating) return;
+
+    const timer = setTimeout(() => {
+      const nextStep = activeStep + 1;
+      if (nextStep >= currentSteps.length) {
+        setIsSimulating(false);
+        if (architecture === 'fat') {
+          setLog('⚠️ Simulation finished. Controller worked but it is bloated and violates Separation of Concerns.');
+          setLogs(prev => [...prev, '⚠️ WARNING: SQL queries & business rules inside Controller. Hard to test, maintain, or reuse.']);
+        } else {
+          setLog('✅ Simulation finished. Controller remained thin and clean by delegating all tasks.');
+          setLogs(prev => [...prev, '✅ SUCCESS: Controller only coordinates. Perfect Separation of Concerns!']);
+        }
+      } else {
+        setActiveStep(nextStep);
+        const stepDetails = currentSteps[nextStep];
+        setLog(`Active: ${stepDetails.name}`);
+        setLogs(prev => [...prev, `➡️ ${stepDetails.name}: ${stepDetails.desc}`]);
+      }
+    }, 1200);
+
+    return () => clearTimeout(timer);
+  }, [activeStep, isSimulating, architecture, currentSteps]);
+
+  const handleReset = () => {
+    setActiveStep(-1);
+    setIsSimulating(false);
+    setLogs([]);
+    setLog('Simulator reset. Select architecture and run again.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Settings Panel */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[380px] md:col-span-1">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">Controller Settings</h4>
+
+            <div className="space-y-2">
+              <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Choose Architecture</span>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={() => { setArchitecture('fat'); handleReset(); }}
+                  disabled={isSimulating}
+                  className={`py-2 text-xs font-bold rounded-lg border transition cursor-pointer ${
+                    architecture === 'fat'
+                      ? 'bg-red-950/30 border-red-500/40 text-red-400'
+                      : 'border-slate-800 text-slate-500 hover:border-slate-700'
+                  }`}
+                >
+                  🏨 Fat Controller
+                </button>
+                <button
+                  onClick={() => { setArchitecture('thin'); handleReset(); }}
+                  disabled={isSimulating}
+                  className={`py-2 text-xs font-bold rounded-lg border transition cursor-pointer ${
+                    architecture === 'thin'
+                      ? 'bg-emerald-950/30 border-emerald-500/40 text-emerald-450'
+                      : 'border-slate-800 text-slate-500 hover:border-slate-700'
+                  }`}
+                >
+                  ⚡ Thin Controller
+                </button>
+              </div>
+            </div>
+
+            <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 space-y-1">
+              <span className="text-[10px] text-slate-500 font-bold uppercase">Code Preview</span>
+              <pre className="text-[10px] text-slate-400 font-mono overflow-x-auto whitespace-pre">
+                {architecture === 'fat' ? (
+                  `[HttpPost]\npublic IActionResult Create(UserDto dto)\n{\n    // ❌ Direct DB & Logic\n    using var conn = new SqlConnection(...);\n    conn.Execute("INSERT INTO Users...");\n    CalculateTax(dto);\n    return Ok();\n}`
+                ) : (
+                  `[HttpPost]\npublic IActionResult Create(UserDto dto)\n{\n    // ✅ Delegates to Service\n    _userService.Create(dto);\n    return Ok();\n}`
+                )}
+              </pre>
+            </div>
+
+            <button
+              onClick={handleSimulate}
+              disabled={isSimulating}
+              className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 transition cursor-pointer disabled:opacity-40"
+            >
+              Simulate Request
+            </button>
+          </div>
+
+          <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 text-xs min-h-[80px] flex items-center justify-center mt-3">
+            <span className="text-slate-400 text-[10px] leading-relaxed text-center">
+              {architecture === 'fat'
+                ? 'Fat Controller does routing, validation, business calculations, SQL queries, and DB persistence all in one place.'
+                : 'Thin Controller coordinates only: receives HTTP Request, calls Service, and returns HTTP Response.'}
+            </span>
+          </div>
+        </div>
+
+        {/* Visualizer */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 flex flex-col justify-between">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">Request Execution Flow</h4>
+            <div className="space-y-3">
+              {currentSteps.map((step, idx) => {
+                const isActive = activeStep === idx;
+                const isPassed = activeStep > idx;
+                return (
+                  <div key={idx}>
+                    <div className={`p-3 rounded-lg border transition-all duration-350 flex items-center justify-between ${
+                      isActive
+                        ? 'border-primary bg-sky-950/20 shadow-md ring-1 ring-primary/20'
+                        : isPassed
+                          ? 'border-slate-800 bg-slate-900/20 opacity-60'
+                          : 'border-slate-900 bg-slate-950/20'
+                    }`}>
+                      <div className="flex items-center gap-3">
+                        <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
+                          isActive ? 'bg-primary text-slate-950' : isPassed ? 'bg-slate-800 text-slate-500' : 'bg-slate-900 text-slate-650'
+                        }`}>
+                          {idx + 1}
+                        </span>
+                        <div>
+                          <div className={`text-xs font-bold ${isActive ? 'text-primary' : 'text-slate-400'}`}>{step.name}</div>
+                          <div className="text-[10px] text-slate-500">{step.desc}</div>
+                        </div>
+                      </div>
+                      {isActive && (
+                        <span className="text-[9px] font-mono font-bold text-primary animate-pulse">EXECUTING</span>
+                      )}
+                    </div>
+                    {idx < currentSteps.length - 1 && (
+                      <div className="flex justify-center my-0.5">
+                        <span className={`text-[10px] ${isActive ? 'text-primary animate-pulse' : 'text-slate-800'}`}>▼</span>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Console logs */}
+          <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 font-mono text-[11px] max-h-[150px] overflow-y-auto mt-4">
+            {logs.map((logStr, i) => (
+              <div key={i} className={logStr.includes('WARNING') ? 'text-red-400' : logStr.includes('SUCCESS') ? 'text-emerald-400' : 'text-sky-400'}>
+                {logStr}
+              </div>
+            ))}
+            {logs.length === 0 && <span className="text-slate-700 italic">No activity logs. Start the simulator.</span>}
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 63. ASP.NET Core Service Layer Demo (Episode 63)
+function AspNetServiceDemo() {
+  const [activeStep, setActiveStep] = useState(-1);
+  const [orderItem, setOrderItem] = useState('Chicken Biryani');
+  const [quantity, setQuantity] = useState('2');
+  const [couponCode, setCouponCode] = useState('CK50');
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [logs, setLogs] = useState([]);
+  const [log, setLog] = useState('Fill out order details and click "Submit Order" to route through the Service Layer.');
+
+  const serviceSteps = [
+    { title: '📱 Client', role: 'Browser Request', icon: '📱', color: 'text-purple-400', descTe: 'Customer Order request ni initiate chesadu.', descEn: 'Customer initiates the order request.' },
+    { title: '👨‍🍳 Controller', role: 'Order Coordinator', icon: '👨‍🍳', color: 'text-sky-400', descTe: 'Head Chef Order object ni validation check chesi Service Layer ki assign chesthadu.', descEn: 'Head Chef validates order object parameters and delegates to Service Layer.' },
+    { title: '🥘 Service', role: 'Business Logic Hub', icon: '🥘', color: 'text-amber-400', descTe: 'Stock check, Coupons calculation, and GST calculation parallel ga handle chesthundi.', descEn: 'Performs stock checks, discount code calculations, and GST calculations.' },
+    { title: '📦 Repository', role: 'Warehouse Store Room', icon: '📦', color: 'text-pink-400', descTe: 'Ingredients Database records save chesthundi - actual direct SQL queries separation.', descEn: 'Queries repository wrapper to check raw ingredients and save database records.' },
+    { title: '💾 Database', descTe: 'Data table update valid schema match record successful.', descEn: 'Successfully inserts order entry record to Database.', icon: '💾', color: 'text-emerald-450' }
+  ];
+
+  const handleStartOrder = () => {
+    setIsProcessing(true);
+    setActiveStep(0);
+    setLogs([`📱 Client: Placing order for ${quantity}x ${orderItem} with coupon "${couponCode}"`]);
+    setLog('Simulator started: Request flowing through layered design...');
+  };
+
+  useEffect(() => {
+    if (activeStep === -1 || !isProcessing) return;
+
+    const timer = setTimeout(() => {
+      const nextStep = activeStep + 1;
+      if (nextStep >= serviceSteps.length) {
+        setIsProcessing(false);
+        setLog('Order processed successfully by the Service Layer!');
+        setLogs(prev => [...prev, '✅ 200 OK - Order Saved. Biryani delivered successfully to customer!']);
+      } else {
+        setActiveStep(nextStep);
+        const step = serviceSteps[nextStep];
+        setLog(`Active Layer: ${step.title} (${step.role || 'Storage'})`);
+
+        let stepLog = `➡️ ${step.title}: ${step.descEn}`;
+        if (step.title === '🥘 Service') {
+          const discountVal = couponCode === 'CK50' ? '50% discount' : 'No discount';
+          stepLog = `🥘 OrderService: [Stock Check: OK] -> [Discount Calculation: ${discountVal}] -> [GST 18%: Added]`;
+        } else if (step.title === '📦 Repository') {
+          stepLog = `📦 OrderRepository: Executing INSERT INTO Orders schema for item "${orderItem}"`;
+        }
+
+        setLogs(prev => [...prev, stepLog]);
+      }
+    }, 1200);
+
+    return () => clearTimeout(timer);
+  }, [activeStep, isProcessing, orderItem, quantity, couponCode]);
+
+  const handleReset = () => {
+    setActiveStep(-1);
+    setIsProcessing(false);
+    setLogs([]);
+    setLog('Simulator reset. Modify order parameters to try again.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Order form */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[380px] md:col-span-1">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">Restaurant Order Input</h4>
+            
+            <div className="space-y-3 bg-slate-950 p-4 rounded-lg border border-slate-800">
+              <div className="space-y-1">
+                <label className="text-[10px] text-slate-500 font-bold uppercase">Select Dish</label>
+                <select
+                  value={orderItem}
+                  onChange={(e) => setOrderItem(e.target.value)}
+                  disabled={isProcessing}
+                  className="w-full bg-slate-900 border border-slate-800 text-xs text-white rounded p-1.5 outline-none focus:border-slate-700 cursor-pointer"
+                >
+                  <option value="Chicken Biryani">🍗 Chicken Biryani</option>
+                  <option value="Double Cheese Burger">🍔 Cheese Burger</option>
+                  <option value="Paneer Noodles">🍜 Paneer Noodles</option>
+                </select>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[10px] text-slate-500 font-bold uppercase">Quantity</label>
+                <input
+                  type="number"
+                  min="1"
+                  max="10"
+                  value={quantity}
+                  onChange={(e) => setQuantity(e.target.value)}
+                  disabled={isProcessing}
+                  className="w-full bg-slate-900 border border-slate-800 text-xs text-white rounded p-1.5 outline-none focus:border-slate-700 font-mono"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[10px] text-slate-500 font-bold uppercase">Coupon Code</label>
+                <input
+                  type="text"
+                  value={couponCode}
+                  onChange={(e) => setCouponCode(e.target.value)}
+                  disabled={isProcessing}
+                  className="w-full bg-slate-900 border border-slate-800 text-xs text-white rounded p-1.5 outline-none focus:border-slate-700 font-mono uppercase"
+                  placeholder="CK50"
+                />
+              </div>
+            </div>
+
+            <button
+              onClick={handleStartOrder}
+              disabled={isProcessing || !quantity}
+              className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 transition cursor-pointer disabled:opacity-40"
+            >
+              {isProcessing ? '🍳 Preparing order...' : 'Place Order'}
+            </button>
+            <button
+              onClick={handleReset}
+              className="w-full py-1.5 bg-slate-900 border border-slate-800 text-slate-400 font-bold text-[10px] rounded-lg hover:border-slate-700 transition cursor-pointer"
+            >
+              Reset Simulator
+            </button>
+          </div>
+          
+          <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 text-xs min-h-[85px] mt-4 flex items-center">
+            {activeStep !== -1 && activeStep < serviceSteps.length ? (
+              <div className="space-y-1 w-full">
+                <div className="flex justify-between items-center border-b border-slate-900 pb-1 mb-1">
+                  <span className="text-[10px] font-bold text-primary">LAYER INFO</span>
+                  <span className="text-[9px] text-slate-500 font-bold font-mono">Step {activeStep+1}/5</span>
+                </div>
+                <p className="text-emerald-450 text-[10px] italic leading-snug">
+                  {serviceSteps[activeStep].descTe}
+                </p>
+              </div>
+            ) : (
+              <span className="text-slate-500 text-[10px] italic text-center w-full">Waiting to process order...</span>
+            )}
+          </div>
+        </div>
+
+        {/* Visualizer pipeline */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 flex flex-col justify-between">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">Master Kitchen Pipeline</h4>
+            <div className="space-y-3">
+              {serviceSteps.map((step, idx) => {
+                const isActive = activeStep === idx;
+                const isPassed = activeStep > idx;
+                return (
+                  <div key={idx}>
+                    <div className={`p-3 rounded-lg border transition-all duration-300 flex items-center justify-between ${
+                      isActive
+                        ? 'border-primary bg-sky-950/20 shadow-md ring-1 ring-primary/20'
+                        : isPassed
+                          ? 'border-slate-850 bg-slate-900/20 opacity-60'
+                          : 'border-slate-900 bg-slate-950/20'
+                    }`}>
+                      <div className="flex items-center gap-3">
+                        <span className="text-xl">{step.icon}</span>
+                        <div>
+                          <div className={`text-xs font-bold ${isActive ? step.color : 'text-slate-400'}`}>{step.title}</div>
+                          <div className="text-[10px] text-slate-500">{step.role || 'Persistence Layer'}</div>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        {isActive && (
+                          <span className={`text-[9px] font-bold ${step.color} animate-pulse`}>🍳 COOKING...</span>
+                        )}
+                        {isPassed && (
+                          <span className="text-[9px] text-slate-650">✓ READY</span>
+                        )}
+                      </div>
+                    </div>
+                    {idx < serviceSteps.length - 1 && (
+                      <div className="flex justify-center my-0.5">
+                        <span className={`text-[10px] ${isActive ? 'text-primary' : 'text-slate-800'}`}>▼</span>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Console Output */}
+          <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 font-mono text-[11px] max-h-[140px] overflow-y-auto mt-4 space-y-0.5">
+            {logs.map((logStr, i) => {
+              const isSuccess = logStr.includes('✅') || logStr.includes('OrderService') || logStr.includes('Client');
+              return (
+                <div key={i} className={isSuccess ? 'text-emerald-450' : 'text-sky-400'}>
+                  {logStr}
+                </div>
+              );
+            })}
+            {logs.length === 0 && <span className="text-slate-700 italic">No active cooking log. Place an order to start.</span>}
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 64. ASP.NET Core Repository Pattern Demo (Episode 64)
+function AspNetRepositoryDemo() {
+  const [dbTech, setDbTech] = useState('sql'); // 'sql' or 'mongo'
+  const [activeStep, setActiveStep] = useState(-1); // -1 = idle
+  const [isFetching, setIsFetching] = useState(false);
+  const [logs, setLogs] = useState([]);
+  const [log, setLog] = useState('Select a Database technology (SQL vs Mongo) and click "Fetch Data" to watch the Repository handle the translation.');
+
+  const steps = [
+    { title: '🥘 Service (Kitchen)', desc: 'Asks Store Manager: "I need User data". Service doesn\'t know SQL or MongoDB.' },
+    { title: '📦 Repository (Store Manager)', desc: 'Decides how to fetch based on selected warehouse.' },
+    { title: '🏬 Database (Warehouse)', desc: 'Selected warehouse receives matching native query and returns raw data.' },
+    { title: '🥬 Data (Ingredients)', desc: 'Repository maps raw DB rows/documents into strongly-typed C# objects and delivers to Service.' }
+  ];
+
+  const handleFetch = () => {
+    setIsFetching(true);
+    setActiveStep(0);
+    setLogs([`🥘 Service: Calling _repository.GetAll() to fetch data...`]);
+    setLog('Fetching data from the Repository...');
+  };
+
+  useEffect(() => {
+    if (activeStep === -1 || !isFetching) return;
+
+    const timer = setTimeout(() => {
+      const nextStep = activeStep + 1;
+      if (nextStep >= steps.length) {
+        setIsFetching(false);
+        setLog('✅ Data fetched successfully! Service layer code remained 100% unchanged.');
+        setLogs(prev => [...prev, '✅ Success: Strongly-typed C# User objects returned to Service layer.']);
+      } else {
+        setActiveStep(nextStep);
+        const step = steps[nextStep];
+        setLog(`Active: ${step.title}`);
+
+        let stepLog = `➡️ ${step.title}: ${step.desc}`;
+        if (step.title === '📦 Repository (Store Manager)') {
+          stepLog = dbTech === 'sql'
+            ? `📦 Repository: translating to Entity Framework Context ➔ _context.Users.ToList()`
+            : `📦 Repository: translating to MongoDB Driver Context ➔ _mongoCollection.Find().ToList()`;
+        } else if (step.title === '🏬 Database (Warehouse)') {
+          stepLog = dbTech === 'sql'
+            ? `🏬 Database (SQL Server): Executing native SQL query: "SELECT * FROM Users"`
+            : `🏬 Database (MongoDB): Executing native BSON query: "{ find: 'users' }"`;
+        }
+
+        setLogs(prev => [...prev, stepLog]);
+      }
+    }, 1200);
+
+    return () => clearTimeout(timer);
+  }, [activeStep, isFetching, dbTech]);
+
+  const handleReset = () => {
+    setActiveStep(-1);
+    setIsFetching(false);
+    setLogs([]);
+    setLog('Simulator reset. Switch Database and test again.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Settings Panel */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[380px] md:col-span-1">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">Repository Settings</h4>
+
+            <div className="space-y-2">
+              <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Select Database Technology</span>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={() => { setDbTech('sql'); handleReset(); }}
+                  disabled={isFetching}
+                  className={`py-2 text-xs font-bold rounded-lg border transition cursor-pointer ${
+                    dbTech === 'sql'
+                      ? 'bg-sky-950/30 border-sky-500/40 text-sky-400'
+                      : 'border-slate-800 text-slate-500 hover:border-slate-700'
+                  }`}
+                >
+                  🌐 SQL Server Database
+                </button>
+                <button
+                  onClick={() => { setDbTech('mongo'); handleReset(); }}
+                  disabled={isFetching}
+                  className={`py-2 text-xs font-bold rounded-lg border transition cursor-pointer ${
+                    dbTech === 'mongo'
+                      ? 'bg-amber-950/30 border-amber-500/40 text-amber-400'
+                      : 'border-slate-800 text-slate-500 hover:border-slate-700'
+                  }`}
+                >
+                  🍃 MongoDB Database
+                </button>
+              </div>
+            </div>
+
+            {/* Code Previews */}
+            <div className="space-y-2">
+              <div className="bg-slate-950 p-2.5 rounded-lg border border-slate-900 space-y-1">
+                <span className="text-[9px] text-slate-550 font-bold uppercase block">Service Code (Always Unchanged)</span>
+                <code className="text-[9px] text-emerald-450 font-mono block">
+                  return _repository.GetAll();
+                </code>
+              </div>
+
+              <div className="bg-slate-950 p-2.5 rounded-lg border border-slate-900 space-y-1">
+                <span className="text-[9px] text-slate-550 font-bold uppercase block">Repository Query (Changes Internally)</span>
+                <code className="text-[9px] text-slate-400 font-mono block whitespace-pre">
+                  {dbTech === 'sql'
+                    ? `public IEnumerable<User> GetAll()\n{\n    return _context.Users.ToList();\n}`
+                    : `public IEnumerable<User> GetAll()\n{\n    return _collection.Find(_ => true).ToList();\n}`}
+                </code>
+              </div>
+            </div>
+
+            <button
+              onClick={handleFetch}
+              disabled={isFetching}
+              className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 transition cursor-pointer disabled:opacity-40"
+            >
+              Fetch Data
+            </button>
+          </div>
+
+          <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 text-xs min-h-[85px] mt-4 flex items-center">
+            <span className="text-slate-450 text-[10px] leading-relaxed text-center w-full">
+              {dbTech === 'sql'
+                ? 'SQL Server query fetches data using Entity Framework context. Results mapped from relational SQL rows.'
+                : 'MongoDB query fetches data using Mongo Driver. Results mapped from BSON/JSON document models.'}
+            </span>
+          </div>
+        </div>
+
+        {/* Visualizer Flow */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 flex flex-col justify-between">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">Store Manager Flow Diagram</h4>
+            <div className="space-y-3">
+              {steps.map((step, idx) => {
+                const isActive = activeStep === idx;
+                const isPassed = activeStep > idx;
+
+                let icon = '🥘';
+                let color = 'text-primary';
+                if (idx === 1) { icon = '📦'; color = 'text-amber-450'; }
+                else if (idx === 2) { icon = '🏬'; color = 'text-sky-400'; }
+                else if (idx === 3) { icon = '🥬'; color = 'text-emerald-450'; }
+
+                return (
+                  <div key={idx}>
+                    <div className={`p-3 rounded-lg border transition-all duration-300 flex items-center justify-between ${
+                      isActive
+                        ? 'border-primary bg-sky-950/20 shadow-md ring-1 ring-primary/20'
+                        : isPassed
+                          ? 'border-slate-850 bg-slate-900/20 opacity-60'
+                          : 'border-slate-900 bg-slate-950/20'
+                    }`}>
+                      <div className="flex items-center gap-3">
+                        <span className="text-xl">{icon}</span>
+                        <div>
+                          <div className={`text-xs font-bold ${isActive ? color : 'text-slate-400'}`}>{step.title}</div>
+                          <div className="text-[10px] text-slate-500">
+                            {idx === 1 && isActive
+                              ? (dbTech === 'sql' ? 'SqlUserRepository matching SqlServer context' : 'MongoUserRepository matching MongoDb collection')
+                              : step.desc}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        {isActive && (
+                          <span className={`text-[9px] font-bold ${color} animate-pulse`}>🔄 RUNNING</span>
+                        )}
+                        {isPassed && (
+                          <span className="text-[9px] text-slate-650 font-bold">✓ DONE</span>
+                        )}
+                      </div>
+                    </div>
+                    {idx < steps.length - 1 && (
+                      <div className="flex justify-center my-0.5">
+                        <span className={`text-[10px] ${isActive ? 'text-primary' : 'text-slate-800'}`}>▼</span>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Console Output */}
+          <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 font-mono text-[11px] max-h-[140px] overflow-y-auto mt-4 space-y-0.5">
+            {logs.map((logStr, i) => (
+              <div key={i} className={logStr.includes('✅') || logStr.includes('Service') ? 'text-emerald-450' : 'text-sky-400'}>
+                {logStr}
+              </div>
+            ))}
+            {logs.length === 0 && <span className="text-slate-700 italic">Console is empty. Click "Fetch Data" to run.</span>}
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 65. ASP.NET Core Entity Framework Core Demo (Episode 65)
+const EF_OPERATIONS = [
+  { id: 'find', label: 'Find by ID', code: '_context.Users.Find(1);', sql: 'SELECT * FROM Users WHERE Id = 1;', desc: 'Fetches a single user record by its primary key.' },
+  { id: 'query', label: 'Filter Query', code: '_context.Users.Where(u => u.Age > 18).ToList();', sql: 'SELECT * FROM Users WHERE Age > 18;', desc: 'Queries users table filtering by Age column.' },
+  { id: 'insert', label: 'Add (Insert)', code: '_context.Users.Add(user);\n_context.SaveChanges();', sql: 'INSERT INTO Users (Name, Age) VALUES (\'Venkat\', 25);', desc: 'Adds a new row to the database table.' },
+  { id: 'update', label: 'Update', code: 'user.Name = "Venkat";\n_context.SaveChanges();', sql: 'UPDATE Users SET Name = \'Venkat\' WHERE Id = 1;', desc: 'Change Tracker detects modification and generates UPDATE SQL.' },
+  { id: 'delete', label: 'Delete', code: '_context.Users.Remove(user);\n_context.SaveChanges();', sql: 'DELETE FROM Users WHERE Id = 1;', desc: 'Removes the matched entity row from the table.' },
+];
+
+function AspNetEfCoreDemo() {
+  const [activeOp, setActiveOp] = useState('query');
+  const [activeStep, setActiveStep] = useState(-1);
+  const [isTranslating, setIsTranslating] = useState(false);
+  const [logs, setLogs] = useState([]);
+  const [log, setLog] = useState('Select an EF Core operation and click "Translate C# to SQL" to watch the ORM translation.');
+
+  const op = EF_OPERATIONS.find(o => o.id === activeOp);
+
+  const steps = [
+    { title: '💻 C# LINQ Expression', desc: 'Developer writes clean C# code without SQL.' },
+    { title: '🧑‍💼 EF Core ORM Translator', desc: 'Translates expression trees / Change Tracker states into SQL syntax.' },
+    { title: '🏬 Database Warehouse', desc: 'Database engine runs the native SQL statement.' },
+    { title: '🥬 Mapped C# Entities', desc: 'EF Core maps relational rows back to C# User objects.' }
+  ];
+
+  const handleTranslate = () => {
+    setIsTranslating(true);
+    setActiveStep(0);
+    setLogs([`💻 C# Code: Executing EF Core command:\n${op.code}`]);
+    setLog('EF Core analyzing LINQ expression tree...');
+  };
+
+  useEffect(() => {
+    if (activeStep === -1 || !isTranslating) return;
+
+    const timer = setTimeout(() => {
+      const nextStep = activeStep + 1;
+      if (nextStep >= steps.length) {
+        setIsTranslating(false);
+        setLog('✅ C# completely translated to native SQL and result mapped back!');
+        setLogs(prev => [...prev, '✅ Success: Data successfully converted and returned as C# objects.']);
+      } else {
+        setActiveStep(nextStep);
+        const step = steps[nextStep];
+        setLog(`Active: ${step.title}`);
+
+        let stepLog = `➡️ ${step.title}: ${step.desc}`;
+        if (step.title === '🧑‍💼 EF Core ORM Translator') {
+          stepLog = activeOp === 'update'
+            ? `🧑‍💼 EF Core: Change Tracker detected (Name: "Old" ➔ "Venkat"). Generating UPDATE statement.`
+            : `🧑‍💼 EF Core: Generated SQL statement:\n   ${op.sql}`;
+        } else if (step.title === '🏬 Database Warehouse') {
+          stepLog = `🏬 SQL Database: Executed query ➔ ${op.sql}`;
+        }
+
+        setLogs(prev => [...prev, stepLog]);
+      }
+    }, 1200);
+
+    return () => clearTimeout(timer);
+  }, [activeStep, isTranslating, activeOp]);
+
+  const handleReset = () => {
+    setActiveStep(-1);
+    setIsTranslating(false);
+    setLogs([]);
+    setLog('Simulator reset. Select an operation to try again.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Operations Selector */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[380px] md:col-span-1">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">EF Core Actions</h4>
+
+            <div className="space-y-1.5">
+              <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Select Operation</span>
+              <div className="flex flex-col gap-1.5">
+                {EF_OPERATIONS.map(item => (
+                  <button
+                    key={item.id}
+                    onClick={() => { setActiveOp(item.id); handleReset(); }}
+                    disabled={isTranslating}
+                    className={`text-left px-3 py-2 text-xs font-bold rounded-lg border transition cursor-pointer ${
+                      activeOp === item.id
+                        ? 'bg-primary/20 border-primary text-primary'
+                        : 'border-slate-800 text-slate-400 hover:border-slate-700'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <button
+              onClick={handleTranslate}
+              disabled={isTranslating}
+              className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 transition cursor-pointer disabled:opacity-40"
+            >
+              Translate C# to SQL
+            </button>
+          </div>
+
+          <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 text-xs min-h-[75px] mt-4 flex items-center">
+            <span className="text-slate-450 text-[10px] leading-relaxed text-center w-full">
+              {op.desc}
+            </span>
+          </div>
+        </div>
+
+        {/* Visualizer Flow */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 flex flex-col justify-between">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">Translator Process Flow</h4>
+            <div className="space-y-3">
+              {steps.map((step, idx) => {
+                const isActive = activeStep === idx;
+                const isPassed = activeStep > idx;
+
+                let icon = '💻';
+                let color = 'text-primary';
+                if (idx === 1) { icon = '🧑‍💼'; color = 'text-amber-450'; }
+                else if (idx === 2) { icon = '🏬'; color = 'text-sky-400'; }
+                else if (idx === 3) { icon = '🥬'; color = 'text-emerald-450'; }
+
+                return (
+                  <div key={idx}>
+                    <div className={`p-3 rounded-lg border transition-all duration-300 flex items-center justify-between ${
+                      isActive
+                        ? 'border-primary bg-sky-950/20 shadow-md ring-1 ring-primary/20'
+                        : isPassed
+                          ? 'border-slate-850 bg-slate-900/20 opacity-60'
+                          : 'border-slate-900 bg-slate-950/20'
+                    }`}>
+                      <div className="flex items-center gap-3">
+                        <span className="text-xl">{icon}</span>
+                        <div>
+                          <div className={`text-xs font-bold ${isActive ? color : 'text-slate-400'}`}>{step.title}</div>
+                          <div className="text-[10px] text-slate-500">
+                            {idx === 1 && isActive
+                              ? `Translating: ${op.label}`
+                              : step.desc}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        {isActive && (
+                          <span className={`text-[9px] font-bold ${color} animate-pulse`}>🔄 TRANSLATING</span>
+                        )}
+                        {isPassed && (
+                          <span className="text-[9px] text-slate-650 font-bold">✓ DONE</span>
+                        )}
+                      </div>
+                    </div>
+                    {idx < steps.length - 1 && (
+                      <div className="flex justify-center my-0.5">
+                        <span className={`text-[10px] ${isActive ? 'text-primary' : 'text-slate-800'}`}>▼</span>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Console logs */}
+          <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 font-mono text-[10px] max-h-[140px] overflow-y-auto mt-4 whitespace-pre-wrap space-y-0.5">
+            {logs.map((logStr, i) => (
+              <div key={i} className={logStr.includes('✅') || logStr.includes('C# Code') ? 'text-emerald-450' : 'text-sky-400'}>
+                {logStr}
+              </div>
+            ))}
+            {logs.length === 0 && <span className="text-slate-700 italic">Console is empty. Click button to translate queries.</span>}
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 66. ASP.NET Core Filters Demo (Episode 66)
+function AspNetFiltersDemo() {
+  const [role, setRole] = useState('user'); // 'admin', 'user', 'guest'
+  const [dish, setDish] = useState('burger'); // 'burger', 'peanuts'
+  const [authFilterEnabled, setAuthFilterEnabled] = useState(true);
+  const [actionFilterEnabled, setActionFilterEnabled] = useState(true);
+  const [exceptionFilterEnabled, setExceptionFilterEnabled] = useState(true);
+
+  const [activeStep, setActiveStep] = useState(-1); // -1 = idle
+  const [isSimulating, setIsSimulating] = useState(false);
+  const [logs, setLogs] = useState([]);
+  const [log, setLog] = useState('Configure filter toggles and click "Order Food" to inspect request filtering.');
+
+  const filterSteps = [
+    { id: 'auth', title: '🟢 Authorization Filter', desc: 'Checks user role and access permissions before routing.' },
+    { id: 'pre-action', title: '🟡 Action Filter (Before)', desc: 'Inspects raw plate order details and checks allergies.' },
+    { id: 'controller', title: '👨‍🍳 Controller (Chef)', desc: 'Chef prepares the food (executes Action method).' },
+    { id: 'post-action', title: '🟡 Action Filter (After)', desc: 'Verifies final plate presentation, cleanliness, and garnishing.' },
+    { id: 'exception', title: '🟣 Exception Filter', desc: 'Catches unhandled cooking crashes and returns clean errors.' }
+  ];
+
+  const handleSimulate = () => {
+    setIsSimulating(true);
+    setActiveStep(0);
+    setLogs([`📱 Browser: Sending order for ${dish === 'burger' ? '🍔 Burger' : '🥜 Peanuts Salad'} (Role: ${role.toUpperCase()})`]);
+    setLog('Simulator started: Request passing through filters...');
+  };
+
+  useEffect(() => {
+    if (activeStep === -1 || !isSimulating) return;
+
+    const timer = setTimeout(() => {
+      let nextStep = activeStep + 1;
+      const currentStepId = filterSteps[activeStep].id;
+
+      // 1. Authorization Filter Evaluation
+      if (currentStepId === 'auth') {
+        if (authFilterEnabled && role === 'guest') {
+          setIsSimulating(false);
+          setLog('❌ Request Rejected! Authorization Filter blocked the guest.');
+          setLogs(prev => [...prev, '🛡️ Authorization Filter: [FAILED] - Guest role is not authorized.', '🚫 401 Unauthorized - Request short-circuited before reaching Controller.']);
+          return;
+        } else {
+          setLogs(prev => [...prev, '🛡️ Authorization Filter: [PASSED] - Valid permissions.']);
+        }
+      }
+
+      // 2. Pre-Action Filter Evaluation
+      if (currentStepId === 'pre-action') {
+        if (actionFilterEnabled && dish === 'peanuts' && role === 'user') {
+          setIsSimulating(false);
+          setLog('❌ Request Rejected! Action Filter detected Peanut allergy.');
+          setLogs(prev => [...prev, '🧹 Action Filter (Before): [FAILED] - Allergy Alert! Customer requested no peanuts.', '🚫 400 Bad Request - Request short-circuited before cooking.']);
+          return;
+        } else {
+          setLogs(prev => [...prev, '🧹 Action Filter (Before): [PASSED] - Plate specs checked.']);
+        }
+      }
+
+      // 3. Controller Execution Evaluation (Chef)
+      if (currentStepId === 'controller') {
+        if (dish === 'peanuts') {
+          // Chef throws allergy crash
+          if (exceptionFilterEnabled) {
+            setActiveStep(4); // Jump to Exception Filter
+            setLogs(prev => [...prev, '💥 Controller (Chef): CRASH! Kitchen ran out of premium salad ingredients!', '🟣 Exception Filter: [TRIGGERED] - Intercepted unhandled exception from Controller.']);
+            setLog('💥 Exception detected! Exception Filter handling error...');
+            return;
+          } else {
+            setIsSimulating(false);
+            setLog('❌ App Crashed! No Exception Filter to handle the error.');
+            setLogs(prev => [...prev, '💥 Controller (Chef): CRASH! Kitchen ran out of premium salad ingredients!', '🚨 HTTP 500 - Server Hard Crash (No Exception Filter registered!)']);
+            return;
+          }
+        } else {
+          setLogs(prev => [...prev, '👨‍🍳 Controller (Chef): Cooking completed. Delicious Burger ready.']);
+        }
+      }
+
+      // 4. Post-Action Filter Evaluation
+      if (currentStepId === 'post-action') {
+        setLogs(prev => [...prev, '🧹 Action Filter (After): [PASSED] - Plate cleanliness & garnishing verified.']);
+      }
+
+      // Complete validation
+      if (nextStep >= filterSteps.length || (currentStepId === 'exception')) {
+        setIsSimulating(false);
+        if (activeStep === 4 && exceptionFilterEnabled) {
+          setLog('✅ Exception Filter safely handled the crash. Clean response returned.');
+          setLogs(prev => [...prev, '✅ 500 Internal Server Error (Custom Error Page returned safely).']);
+        } else {
+          setLog('✅ Success! Request inspected and served successfully.');
+          setLogs(prev => [...prev, '✅ 200 OK - Food delivered to customer plate.']);
+        }
+      } else {
+        setActiveStep(nextStep);
+        setLog(`Active: ${filterSteps[nextStep].title}`);
+      }
+    }, 1200);
+
+    return () => clearTimeout(timer);
+  }, [activeStep, isSimulating, role, dish, authFilterEnabled, actionFilterEnabled, exceptionFilterEnabled]);
+
+  const handleReset = () => {
+    setActiveStep(-1);
+    setIsSimulating(false);
+    setLogs([]);
+    setLog('Simulator reset. Configure filters and place order.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Settings Panel */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[380px] md:col-span-1">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">Quality Inspection Settings</h4>
+
+            {/* Inputs */}
+            <div className="space-y-3 bg-slate-950 p-3 rounded-lg border border-slate-800">
+              <div className="space-y-1">
+                <label className="text-[9px] text-slate-500 font-bold uppercase">Customer Role</label>
+                <select
+                  value={role}
+                  onChange={(e) => setRole(e.target.value)}
+                  disabled={isSimulating}
+                  className="w-full bg-slate-900 border border-slate-800 text-xs text-white rounded p-1 outline-none cursor-pointer"
+                >
+                  <option value="admin">👑 VIP Admin Customer</option>
+                  <option value="user">Registered User Member</option>
+                  <option value="guest">🚪 Unauthenticated Guest</option>
+                </select>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[9px] text-slate-500 font-bold uppercase">Select Dish</label>
+                <select
+                  value={dish}
+                  onChange={(e) => setDish(e.target.value)}
+                  disabled={isSimulating}
+                  className="w-full bg-slate-900 border border-slate-800 text-xs text-white rounded p-1 outline-none cursor-pointer"
+                >
+                  <option value="burger">🍔 Delicious Burger</option>
+                  <option value="peanuts">🥜 Peanuts Salad (Allergy Risk)</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Toggles */}
+            <div className="space-y-2 bg-slate-950 p-3 rounded-lg border border-slate-800">
+              <span className="text-[9px] text-slate-500 font-bold uppercase block mb-1">Registered Filters</span>
+              
+              <label className="flex items-center justify-between text-xs text-slate-300 cursor-pointer">
+                <span>🟢 Authorization Filter</span>
+                <input
+                  type="checkbox"
+                  checked={authFilterEnabled}
+                  onChange={(e) => setAuthFilterEnabled(e.target.checked)}
+                  disabled={isSimulating}
+                  className="rounded bg-slate-900 border-slate-800 text-primary cursor-pointer"
+                />
+              </label>
+
+              <label className="flex items-center justify-between text-xs text-slate-300 cursor-pointer">
+                <span>🟡 Action Filter (Allergy Check)</span>
+                <input
+                  type="checkbox"
+                  checked={actionFilterEnabled}
+                  onChange={(e) => setActionFilterEnabled(e.target.checked)}
+                  disabled={isSimulating}
+                  className="rounded bg-slate-900 border-slate-800 text-primary cursor-pointer"
+                />
+              </label>
+
+              <label className="flex items-center justify-between text-xs text-slate-300 cursor-pointer">
+                <span>🟣 Exception Filter</span>
+                <input
+                  type="checkbox"
+                  checked={exceptionFilterEnabled}
+                  onChange={(e) => setExceptionFilterEnabled(e.target.checked)}
+                  disabled={isSimulating}
+                  className="rounded bg-slate-900 border-slate-800 text-primary cursor-pointer"
+                />
+              </label>
+            </div>
+
+            <button
+              onClick={handleSimulate}
+              disabled={isSimulating}
+              className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 transition cursor-pointer disabled:opacity-40"
+            >
+              Order Food
+            </button>
+            <button
+              onClick={handleReset}
+              className="w-full py-1 bg-slate-900 border border-slate-800 text-slate-400 font-bold text-[10px] rounded-lg hover:border-slate-700 transition cursor-pointer"
+            >
+              Reset Simulator
+            </button>
+          </div>
+        </div>
+
+        {/* Visualizer Flow */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 flex flex-col justify-between">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">Inspection Pipeline</h4>
+            <div className="space-y-2">
+              {filterSteps.map((step, idx) => {
+                const isActive = activeStep === idx;
+                const isPassed = activeStep > idx && activeStep !== -1;
+                const isFailed = !isSimulating && activeStep === idx && activeStep !== -1;
+
+                return (
+                  <div key={idx}>
+                    <div className={`p-2.5 rounded-lg border transition-all duration-300 flex items-center justify-between ${
+                      isActive
+                        ? 'border-primary bg-sky-950/20 shadow-md ring-1 ring-primary/20'
+                        : isPassed
+                          ? 'border-slate-850 bg-slate-900/20 opacity-60'
+                          : isFailed
+                            ? 'border-red-500/40 bg-red-950/20'
+                            : 'border-slate-900 bg-slate-950/20'
+                    }`}>
+                      <div className="flex items-center gap-3">
+                        <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
+                          isActive ? 'bg-primary text-slate-950' : isFailed ? 'bg-red-500 text-white' : 'bg-slate-800 text-slate-500'
+                        }`}>
+                          {idx + 1}
+                        </span>
+                        <div>
+                          <div className={`text-xs font-bold ${isActive ? 'text-primary' : isFailed ? 'text-red-400' : 'text-slate-400'}`}>{step.title}</div>
+                          <div className="text-[10px] text-slate-500">{step.desc}</div>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        {isActive && (
+                          <span className="text-[9px] font-bold text-primary animate-pulse">INSPECTING</span>
+                        )}
+                        {isPassed && (
+                          <span className="text-[9px] text-slate-650 font-bold">✓ PASSED</span>
+                        )}
+                        {isFailed && (
+                          <span className="text-[9px] text-red-400 font-bold">❌ BLOCKED</span>
+                        )}
+                      </div>
+                    </div>
+                    {idx < filterSteps.length - 1 && (
+                      <div className="flex justify-center my-0.5">
+                        <span className={`text-[10px] ${isActive ? 'text-primary' : 'text-slate-800'}`}>▼</span>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Console logs */}
+          <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 font-mono text-[10px] max-h-[140px] overflow-y-auto mt-4 whitespace-pre-wrap space-y-0.5">
+            {logs.map((logStr, i) => {
+              const isError = logStr.includes('FAILED') || logStr.includes('CRASH') || logStr.includes('Rejected');
+              const isSuccess = logStr.includes('PASSED') || logStr.includes('delivered') || logStr.includes('safely');
+              return (
+                <div key={i} className={isError ? 'text-red-400' : isSuccess ? 'text-emerald-450' : 'text-sky-400'}>
+                  {logStr}
+                </div>
+              );
+            })}
+            {logs.length === 0 && <span className="text-slate-700 italic">Console is empty. Place order to begin inspection.</span>}
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 67. ASP.NET Core Authentication & Authorization Demo (Episode 67)
+function AspNetAuthDemo() {
+  const [identity, setIdentity] = useState('guest'); // 'guest', 'user', 'admin'
+  const [target, setTarget] = useState('regular'); // 'regular', 'vip'
+  const [activeStep, setActiveStep] = useState(-1); // -1 = idle
+  const [isRequesting, setIsRequesting] = useState(false);
+  const [logs, setLogs] = useState([]);
+  const [log, setLog] = useState('Select an identity and dining area, then click "Request Access".');
+
+  const steps = [
+    { title: '📱 Client (Browser)', desc: 'Client attaches JWT Bearer token and triggers request.' },
+    { title: '🪪 Authentication Middleware', desc: 'Checks token validity: Who are you?' },
+    { title: '⭐ Authorization Middleware', desc: 'Checks role permissions: Can you enter this area?' },
+    { title: '🚪 Controller (Dining Area)', desc: 'Provides target resource data if all checks passed.' }
+  ];
+
+  const handleRequest = () => {
+    setIsRequesting(true);
+    setActiveStep(0);
+    setLogs([`📱 Browser: Requesting access to ${target === 'vip' ? '🌟 VIP Dining Cabin' : '🏢 Regular Dining Hall'}...`]);
+    setLog('Request sent. Executing middleware checks...');
+  };
+
+  useEffect(() => {
+    if (activeStep === -1 || !isRequesting) return;
+
+    const timer = setTimeout(() => {
+      const nextStep = activeStep + 1;
+      const currentStepTitle = steps[activeStep].title;
+
+      // 1. Authentication Check
+      if (currentStepTitle === '🪪 Authentication Middleware') {
+        if (identity === 'guest') {
+          setIsRequesting(false);
+          setLog('❌ Authentication Failed! No card found.');
+          setLogs(prev => [...prev, '🪪 Authentication: [FAILED] - Token is missing or invalid.', '🚫 401 Unauthorized - Access denied. Please login first.']);
+          return;
+        } else {
+          setLogs(prev => [...prev, `🪪 Authentication: [PASSED] - Verified identity: ${identity === 'admin' ? 'Platinum Admin VIP' : 'Gold User Member'}`]);
+        }
+      }
+
+      // 2. Authorization Check
+      if (currentStepTitle === '⭐ Authorization Middleware') {
+        if (target === 'vip' && identity !== 'admin') {
+          setIsRequesting(false);
+          setLog('❌ Authorization Failed! VIP access denied.');
+          setLogs(prev => [...prev, '⭐ Authorization: [FAILED] - Checked roles. Missing required "Admin" role claim.', '🚫 403 Forbidden - Regular members cannot enter VIP dining cabins.']);
+          return;
+        } else {
+          setLogs(prev => [...prev, '⭐ Authorization: [PASSED] - Role and access policies verified.']);
+        }
+      }
+
+      if (nextStep >= steps.length) {
+        setIsRequesting(false);
+        setLog('✅ Access Allowed! Served target dining resources successfully.');
+        setLogs(prev => [...prev, `✅ 200 OK - Welcome to the ${target === 'vip' ? 'VIP Cabin' : 'Regular Hall'}!`]);
+      } else {
+        setActiveStep(nextStep);
+        setLog(`Active: ${steps[nextStep].title}`);
+      }
+    }, 1200);
+
+    return () => clearTimeout(timer);
+  }, [activeStep, isRequesting, identity, target]);
+
+  const handleReset = () => {
+    setActiveStep(-1);
+    setIsRequesting(false);
+    setLogs([]);
+    setLog('Simulator reset. Select settings to run again.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Settings Panel */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[380px] md:col-span-1">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">Restaurant Gatekeeper</h4>
+
+            {/* Identity */}
+            <div className="space-y-1.5">
+              <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">1. Choose Customer Identity</span>
+              <div className="flex flex-col gap-1.5">
+                <button
+                  onClick={() => { setIdentity('guest'); handleReset(); }}
+                  disabled={isRequesting}
+                  className={`text-left px-3 py-1.5 text-xs font-bold rounded-lg border transition cursor-pointer ${
+                    identity === 'guest'
+                      ? 'bg-red-950/30 border-red-500/40 text-red-400'
+                      : 'border-slate-800 text-slate-450 hover:border-slate-700'
+                  }`}
+                >
+                  🚪 Anonymous Guest (No Card)
+                </button>
+                <button
+                  onClick={() => { setIdentity('user'); handleReset(); }}
+                  disabled={isRequesting}
+                  className={`text-left px-3 py-1.5 text-xs font-bold rounded-lg border transition cursor-pointer ${
+                    identity === 'user'
+                      ? 'bg-amber-950/30 border-amber-500/40 text-amber-455'
+                      : 'border-slate-800 text-slate-450 hover:border-slate-700'
+                  }`}
+                >
+                  🪪 Gold Member (Regular User)
+                </button>
+                <button
+                  onClick={() => { setIdentity('admin'); handleReset(); }}
+                  disabled={isRequesting}
+                  className={`text-left px-3 py-1.5 text-xs font-bold rounded-lg border transition cursor-pointer ${
+                    identity === 'admin'
+                      ? 'bg-emerald-950/30 border-emerald-500/40 text-emerald-450'
+                      : 'border-slate-800 text-slate-450 hover:border-slate-700'
+                  }`}
+                >
+                  👑 Platinum VIP (Admin Role)
+                </button>
+              </div>
+            </div>
+
+            {/* Target Area */}
+            <div className="space-y-1.5">
+              <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">2. Target Destination</span>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={() => { setTarget('regular'); handleReset(); }}
+                  disabled={isRequesting}
+                  className={`py-1.5 text-xs font-bold rounded-lg border transition cursor-pointer ${
+                    target === 'regular'
+                      ? 'bg-sky-950/30 border-sky-500/40 text-sky-400'
+                      : 'border-slate-800 text-slate-500 hover:border-slate-700'
+                  }`}
+                >
+                  🏢 Regular Dining
+                </button>
+                <button
+                  onClick={() => { setTarget('vip'); handleReset(); }}
+                  disabled={isRequesting}
+                  className={`py-1.5 text-xs font-bold rounded-lg border transition cursor-pointer ${
+                    target === 'vip'
+                      ? 'bg-purple-950/30 border-purple-500/40 text-purple-400'
+                      : 'border-slate-800 text-slate-500 hover:border-slate-700'
+                  }`}
+                >
+                  🌟 VIP Cabin
+                </button>
+              </div>
+            </div>
+
+            <button
+              onClick={handleRequest}
+              disabled={isRequesting}
+              className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 transition cursor-pointer disabled:opacity-40"
+            >
+              Request Access
+            </button>
+          </div>
+
+          <div className="bg-slate-950 p-2.5 rounded-lg border border-slate-900 text-[10px] text-slate-450 leading-relaxed text-center mt-4 min-h-[55px] flex items-center">
+            {target === 'vip'
+              ? 'VIP Dining Cabin requires custom Authorization check: User role claim must be equal to "Admin".'
+              : 'Regular Dining Hall requires simple Authentication check: user identity must be verified.'}
+          </div>
+        </div>
+
+        {/* Visualizer Flow */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 flex flex-col justify-between">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">Middleware Security Pipeline</h4>
+            <div className="space-y-3">
+              {steps.map((step, idx) => {
+                const isActive = activeStep === idx;
+                const isPassed = activeStep > idx && activeStep !== -1;
+                const isFailed = !isRequesting && activeStep === idx && activeStep !== -1;
+
+                return (
+                  <div key={idx}>
+                    <div className={`p-3 rounded-lg border transition-all duration-300 flex items-center justify-between ${
+                      isActive
+                        ? 'border-primary bg-sky-950/20 shadow-md ring-1 ring-primary/20'
+                        : isPassed
+                          ? 'border-slate-850 bg-slate-900/20 opacity-60'
+                          : isFailed
+                            ? 'border-red-500/40 bg-red-950/20'
+                            : 'border-slate-900 bg-slate-950/20'
+                    }`}>
+                      <div className="flex items-center gap-3">
+                        <span className="text-xl">
+                          {idx === 0 ? '📱' : idx === 1 ? '🪪' : idx === 2 ? '⭐' : '🚪'}
+                        </span>
+                        <div>
+                          <div className={`text-xs font-bold ${isActive ? 'text-primary' : isFailed ? 'text-red-400' : 'text-slate-400'}`}>{step.title}</div>
+                          <div className="text-[10px] text-slate-500">{step.desc}</div>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        {isActive && (
+                          <span className="text-[9px] font-bold text-primary animate-pulse">CHECKING...</span>
+                        )}
+                        {isPassed && (
+                          <span className="text-[9px] text-slate-650 font-bold">✓ PASSED</span>
+                        )}
+                        {isFailed && (
+                          <span className="text-[9px] text-red-400 font-bold">❌ BLOCKED</span>
+                        )}
+                      </div>
+                    </div>
+                    {idx < steps.length - 1 && (
+                      <div className="flex justify-center my-0.5">
+                        <span className={`text-[10px] ${isActive ? 'text-primary' : 'text-slate-800'}`}>▼</span>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Console logs */}
+          <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 font-mono text-[10px] max-h-[140px] overflow-y-auto mt-4 space-y-0.5">
+            {logs.map((logStr, i) => {
+              const isError = logStr.includes('FAILED') || logStr.includes('Forbidden') || logStr.includes('denied');
+              const isSuccess = logStr.includes('PASSED') || logStr.includes('Welcome') || logStr.includes('Access Allowed');
+              return (
+                <div key={i} className={isError ? 'text-red-400' : isSuccess ? 'text-emerald-450' : 'text-sky-400'}>
+                  {logStr}
+                </div>
+              );
+            })}
+            {logs.length === 0 && <span className="text-slate-700 italic">Console is empty. Request access to begin middleware execution.</span>}
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 68. ASP.NET Core Request & Response Lifecycle Demo (Episode 68)
+function AspNetLifecycleDemo() {
+  const [activeStep, setActiveStep] = useState(-1); // -1 = idle
+  const [isSimulating, setIsSimulating] = useState(false);
+  const [logs, setLogs] = useState([]);
+  const [log, setLog] = useState('Click "Start Request Movie" to trigger GET /menu and watch it travel through ASP.NET Core.');
+
+  const lifecycleSteps = [
+    { title: '📱 Browser Request', icon: '📱', desc: 'Customer clicks GET /menu. Request sent over the internet.' },
+    { title: '🚪 Kestrel Gatekeeper', icon: '🚪', desc: 'Kestrel web server receives raw HTTP request bytes.' },
+    { title: '🛡️ Middleware Checkpoints', icon: '🛡️', desc: 'Logging, Authentication & Authorization validations run.' },
+    { title: '🧑‍🍽️ Waiter Routing', icon: '🧑‍🍽️', desc: 'Routing identifies the target MenuController.' },
+    { title: '📝 Model Binding Translator', icon: '📝', desc: 'Converts HTTP request parameters into a .NET model.' },
+    { title: '👨‍🍳 Head Chef Controller', icon: '👨‍🍳', desc: 'Controller receives request and delegates to Service Layer.' },
+    { title: '🥘 Master Kitchen Service', icon: '🥘', desc: 'Applies business rules: Stock Check, Discounts, and Taxes.' },
+    { title: '📦 Store Room Repository', icon: '📦', desc: 'Fetches raw data using Repository interface.' },
+    { title: '🧑‍💼 EF Core ORM Translator', icon: '🧑‍💼', desc: 'Translates C# query into raw SELECT SQL command.' },
+    { title: '🏬 Database Warehouse', icon: '🏬', desc: 'Executes SQL and returns database records.' },
+    { title: '🔄 Return Mapping', icon: '🔄', desc: 'EF maps rows to C# objects: DB ➔ Repository ➔ Service ➔ Controller.' },
+    { title: '🍽️ Food Served (Outbound)', icon: '🍽️', desc: 'Response travels back: Controller ➔ Filters ➔ Middlewares ➔ Kestrel ➔ Browser.' }
+  ];
+
+  const handleStartMovie = () => {
+    setIsSimulating(true);
+    setActiveStep(0);
+    setLogs(['📱 Client: Initiated GET /menu request...']);
+    setLog('Simulator started: Request hitting the restaurant gate...');
+  };
+
+  useEffect(() => {
+    if (activeStep === -1 || !isSimulating) return;
+
+    const timer = setTimeout(() => {
+      const nextStep = activeStep + 1;
+      if (nextStep >= lifecycleSteps.length) {
+        setIsSimulating(false);
+        setLog('🎉 Movie finished! Browser rendered the 🍔 Menu successfully.');
+        setLogs(prev => [...prev, '🎉 SUCCESS: 200 OK - Menu successfully displayed on customer mobile screen!']);
+      } else {
+        setActiveStep(nextStep);
+        const step = lifecycleSteps[nextStep];
+        setLog(`Active Stage: ${step.title}`);
+
+        let stepLog = `➡️ ${step.title}: ${step.desc}`;
+        if (step.title === '🛡️ Middleware Checkpoints') {
+          stepLog = '🛡️ Middleware: Logging request details ➔ Authenticating user ➔ Access granted.';
+        } else if (step.title === '🏬 Database Warehouse') {
+          stepLog = '🏬 Database: Executing "SELECT * FROM Menu" ➔ 4 records found.';
+        } else if (step.title === '🔄 Return Mapping') {
+          stepLog = '🔄 Mapping: SQL rows converted back to List<MenuItem> C# objects.';
+        }
+
+        setLogs(prev => [...prev, stepLog]);
+      }
+    }, 1200);
+
+    return () => clearTimeout(timer);
+  }, [activeStep, isSimulating]);
+
+  const handleReset = () => {
+    setActiveStep(-1);
+    setIsSimulating(false);
+    setLogs([]);
+    setLog('Simulator reset. Click button to restart the movie.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Settings & Preview */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[380px] md:col-span-1">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">Movie Controls</h4>
+
+            <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 space-y-2">
+              <span className="text-[10px] text-slate-500 font-bold uppercase">Customer Device</span>
+              
+              {activeStep === lifecycleSteps.length - 1 && !isSimulating ? (
+                <div className="bg-slate-900 p-2.5 rounded border border-emerald-500/30 text-center space-y-1.5 animate-fadeIn">
+                  <div className="text-xs font-bold text-emerald-450">😋 Restaurant Menu</div>
+                  <div className="text-[9px] text-slate-400 space-y-0.5">
+                    <div>🍗 Chicken Biryani - $12</div>
+                    <div>🍔 Cheese Burger - $8</div>
+                    <div>🍜 Paneer Noodles - $10</div>
+                  </div>
+                </div>
+              ) : (
+                <div className="bg-slate-900/50 p-4 rounded border border-slate-800 text-center text-[10px] text-slate-650 italic">
+                  {isSimulating ? '⌛ Loading menu data...' : 'Device Screen is Idle'}
+                </div>
+              )}
+            </div>
+
+            <button
+              onClick={handleStartMovie}
+              disabled={isSimulating}
+              className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 transition cursor-pointer disabled:opacity-40"
+            >
+              Start Request Movie
+            </button>
+            <button
+              onClick={handleReset}
+              className="w-full py-1 bg-slate-900 border border-slate-800 text-slate-400 font-bold text-[10px] rounded-lg hover:border-slate-700 transition cursor-pointer"
+            >
+              Reset Movie
+            </button>
+          </div>
+
+          <div className="bg-slate-950 p-2.5 rounded-lg border border-slate-900 text-[10px] text-slate-450 leading-relaxed mt-4">
+            See the entire request-response loop: <strong>Browser ➔ Kestrel ➔ Middleware ➔ Routing ➔ Model Binding ➔ Controller ➔ Service ➔ Repository ➔ EF Core ➔ DB</strong>, and then tracing back.
+          </div>
+        </div>
+
+        {/* Visualizer flow */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 flex flex-col justify-between">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">Request Journey Pipeline</h4>
+            <div className="grid grid-cols-2 gap-2">
+              {lifecycleSteps.map((step, idx) => {
+                const isActive = activeStep === idx;
+                const isPassed = activeStep > idx && activeStep !== -1;
+
+                return (
+                  <div
+                    key={idx}
+                    className={`p-2 rounded-lg border transition-all duration-300 flex items-center justify-between ${
+                      isActive
+                        ? 'border-primary bg-sky-950/20 shadow-md ring-1 ring-primary/20 scale-[1.02]'
+                        : isPassed
+                          ? 'border-slate-850 bg-slate-900/20 opacity-60'
+                          : 'border-slate-900 bg-slate-950/20'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="text-base">{step.icon}</span>
+                      <div>
+                        <div className={`text-[10px] font-bold ${isActive ? 'text-primary' : 'text-slate-400'}`}>{step.title}</div>
+                        <div className="text-[8px] text-slate-500 truncate max-w-[170px]">{step.desc}</div>
+                      </div>
+                    </div>
+                    {isActive && (
+                      <span className="w-1.5 h-1.5 bg-primary rounded-full animate-ping shrink-0" />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Console Output */}
+          <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 font-mono text-[9px] max-h-[140px] overflow-y-auto mt-4 space-y-0.5">
+            {logs.map((logStr, i) => (
+              <div key={i} className={logStr.includes('SUCCESS') || logStr.includes('Browser') ? 'text-emerald-450' : 'text-sky-405'}>
+                {logStr}
+              </div>
+            ))}
+            {logs.length === 0 && <span className="text-slate-700 italic">No logs. Click "Start Request Movie" to begin.</span>}
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 69. ASP.NET Core Project Structure Demo (Episode 69)
+const DIRECTORIES = [
+  {
+    name: 'Controllers',
+    icon: '🚪',
+    descTe: 'Customer requests ni direct ga receive chesi request status coordinate chesthayi.',
+    descEn: 'Receives HTTP requests, validates parameters, and returns HTTP responses.',
+    filename: 'UserController.cs',
+    code: '[ApiController]\n[Route("api/users")]\npublic class UserController : ControllerBase\n{\n    private readonly IUserService _service;\n    \n    [HttpPost]\n    public IActionResult Create(CreateUserDto dto)\n    {\n        var result = _service.CreateUser(dto);\n        return Ok(result);\n    }\n}'
+  },
+  {
+    name: 'Services',
+    icon: '🍳',
+    descTe: 'Actual business calculation rules, coupons, and logic ikkade design avuthayi.',
+    descEn: 'Houses core business logic, validation rules, tax calculations, and rules processing.',
+    filename: 'UserService.cs',
+    code: 'public class UserService : IUserService\n{\n    private readonly IUserRepository _repository;\n    \n    public UserResponseDto CreateUser(CreateUserDto dto)\n    {\n        // Apply business calculations\n        return _repository.SaveUser(dto);\n    }\n}'
+  },
+  {
+    name: 'Repositories',
+    icon: '📦',
+    descTe: 'Database warehouse details coordinate chesthu queries run chesthayi.',
+    descEn: 'Abstracts data access logic. Contains direct database context or driver operations.',
+    filename: 'UserRepository.cs',
+    code: 'public class UserRepository : IUserRepository\n{\n    private readonly AppDbContext _context;\n    \n    public UserResponseDto SaveUser(CreateUserDto dto)\n    {\n        _context.Users.Add(dto.ToEntity());\n        _context.SaveChanges();\n        return dto.ToResponse();\n    }\n}'
+  },
+  {
+    name: 'Models',
+    icon: '📄',
+    descTe: 'Database table parameters mapping schema records representing structure entities.',
+    descEn: 'Defines database schema shapes and core business entities.',
+    filename: 'User.cs',
+    code: 'public class User\n{\n    public int Id { get; set; }\n    public string Name { get; set; }\n    public int Age { get; set; }\n}'
+  },
+  {
+    name: 'DTOs',
+    icon: '📦',
+    descTe: 'Browser dynamic parameters carry elements mapping input-output models.',
+    descEn: 'Data Transfer Objects used to shape ingress inputs and egress API payloads.',
+    filename: 'CreateUserDto.cs',
+    code: 'public class CreateUserDto\n{\n    [Required]\n    public string Name { get; set; }\n    public int Age { get; set; }\n}'
+  },
+  {
+    name: 'Interfaces',
+    icon: '🧩',
+    descTe: 'Contracts defining operations without implementation, supporting DI decoupling.',
+    descEn: 'Defines code contracts for decoupling and testing operations via DI containers.',
+    filename: 'IUserService.cs',
+    code: 'public interface IUserService\n{\n    UserResponseDto CreateUser(CreateUserDto dto);\n}'
+  },
+  {
+    name: 'Data',
+    icon: '🗄️',
+    descTe: 'AppDbContext connections, configurations, database migrations setup.',
+    descEn: 'Houses DbContext options, configuration settings, and migration histories.',
+    filename: 'AppDbContext.cs',
+    code: 'public class AppDbContext : DbContext\n{\n    public AppDbContext(DbContextOptions options) : base(options) {}\n    public DbSet<User> Users { get; set; }\n}'
+  }
+];
+
+function AspNetProjectStructureDemo() {
+  const [styleMode, setStyleMode] = useState('order'); // 'order' or 'chaos'
+  const [activeDir, setActiveDir] = useState('Controllers');
+  const [log, setLog] = useState('Explore the interactive restaurant folders to see how folders organize C# source files.');
+
+  const dir = DIRECTORIES.find(d => d.name === activeDir);
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Selector Toggle */}
+      <div className="flex justify-between items-center bg-[#0B0F19] border border-border p-4 rounded-xl">
+        <div>
+          <h4 className="text-xs font-bold text-primary uppercase font-heading tracking-wider">Project Architecture Layout</h4>
+          <span className="text-[10px] text-slate-500">Toggle between professional layered folders vs chaotic layout.</span>
+        </div>
+        <div className="flex gap-2">
+          <button
+            onClick={() => { setStyleMode('chaos'); setLog('⚠️ Chaos Mode: Anarchy! Bill records are in the kitchen, keys on dining tables, food on the floor.'); }}
+            className={`px-3 py-1.5 text-xs font-bold rounded-lg border transition cursor-pointer ${
+              styleMode === 'chaos'
+                ? 'bg-red-950/30 border-red-500/40 text-red-400'
+                : 'border-slate-800 text-slate-550 hover:border-slate-700'
+            }`}
+          >
+            ⚠️ Chaotic Chaos
+          </button>
+          <button
+            onClick={() => { setStyleMode('order'); setLog('✅ Order Mode: Separation of concerns. Every layer is organized in its own room.'); }}
+            className={`px-3 py-1.5 text-xs font-bold rounded-lg border transition cursor-pointer ${
+              styleMode === 'order'
+                ? 'bg-emerald-950/30 border-emerald-500/40 text-emerald-450'
+                : 'border-slate-800 text-slate-550 hover:border-slate-700'
+            }`}
+          >
+            ✅ Structured Order
+          </button>
+        </div>
+      </div>
+
+      {styleMode === 'order' ? (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* File Explorer Tree */}
+          <div className="bg-[#0B0F19] border border-border rounded-xl p-5 min-h-[380px] md:col-span-1 flex flex-col justify-between">
+            <div className="space-y-4">
+              <span className="text-[10px] text-slate-550 font-bold uppercase tracking-wider block">Solution Directory Explorer</span>
+              <div className="space-y-1">
+                {DIRECTORIES.map(item => (
+                  <button
+                    key={item.name}
+                    onClick={() => { setActiveDir(item.name); setLog(`Viewing ${item.name} responsibility...`); }}
+                    className={`w-full text-left px-3 py-2 text-xs font-bold rounded-lg border transition-all duration-200 flex items-center gap-2.5 cursor-pointer ${
+                      activeDir === item.name
+                        ? 'bg-primary/20 border-primary text-primary scale-[1.02]'
+                        : 'border-transparent text-slate-400 hover:border-slate-800/80 hover:bg-slate-900/40'
+                    }`}
+                  >
+                    <span>{item.icon}</span>
+                    <span>{item.name}/</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="bg-slate-950 p-2.5 rounded-lg border border-slate-900 text-[10px] text-slate-450 leading-relaxed text-center">
+              Click folders to inspect corresponding C# implementation files.
+            </div>
+          </div>
+
+          {/* Details Panel */}
+          <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 flex flex-col justify-between">
+            <div className="space-y-4">
+              <div className="flex justify-between items-center border-b border-slate-900 pb-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-xl">{dir.icon}</span>
+                  <div>
+                    <h4 className="text-xs font-bold text-white font-heading">{dir.name} Folder</h4>
+                    <span className="text-[9px] text-slate-500 font-mono">Location: MyProject/{dir.name}/{dir.filename}</span>
+                  </div>
+                </div>
+                <span className="text-[9px] bg-slate-900 border border-slate-850 px-2 py-0.5 rounded text-emerald-450 font-mono">C# Source File</span>
+              </div>
+
+              {/* Telugu and English details */}
+              <div className="space-y-2">
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  <strong>Responsibility:</strong> {dir.descEn}
+                </p>
+                <div className="bg-sky-950/20 border border-primary/20 p-3 rounded-lg text-emerald-450 italic text-[11px] leading-relaxed">
+                  💡 {dir.descTe}
+                </div>
+              </div>
+
+              {/* Code preview block */}
+              <div className="space-y-1">
+                <span className="text-[9px] text-slate-550 font-bold uppercase tracking-wider block">File Preview ({dir.filename})</span>
+                <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 overflow-x-auto">
+                  <pre className="text-[10px] text-slate-400 font-mono whitespace-pre leading-relaxed">
+                    {dir.code}
+                  </pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : (
+        /* Chaos visual mode */
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 min-h-[380px] flex flex-col justify-between">
+          <div>
+            <h4 className="text-xs font-bold text-red-400 font-heading uppercase tracking-wider mb-2">MyProject/ (CHAOS LAYOUT)</h4>
+            <p className="text-[10px] text-slate-550 mb-6">
+              When developers put everything in the root folder, the app violates Separation of Concerns. Files are cluttered and hard to trace.
+            </p>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="p-3 bg-red-950/20 border border-red-500/20 rounded-lg text-center space-y-1">
+                <span className="text-2xl block">🍅</span>
+                <div className="text-[10px] font-bold text-slate-400">Vegetables</div>
+                <span className="text-[8px] text-red-400 font-mono block">Kitchen Floor</span>
+              </div>
+              <div className="p-3 bg-red-950/20 border border-red-500/20 rounded-lg text-center space-y-1">
+                <span className="text-2xl block">🥩</span>
+                <div className="text-[10px] font-bold text-slate-400">Chicken</div>
+                <span className="text-[8px] text-red-400 font-mono block">Reception Counter</span>
+              </div>
+              <div className="p-3 bg-red-950/20 border border-red-500/20 rounded-lg text-center space-y-1">
+                <span className="text-2xl block">🥤</span>
+                <div className="text-[10px] font-bold text-slate-400">Juice Bottles</div>
+                <span className="text-[8px] text-red-400 font-mono block">Manager Office</span>
+              </div>
+              <div className="p-3 bg-red-950/20 border border-red-500/20 rounded-lg text-center space-y-1">
+                <span className="text-2xl block">📄</span>
+                <div className="text-[10px] font-bold text-slate-400">UserBills.cs</div>
+                <span className="text-[8px] text-red-400 font-mono block">Cooking Area</span>
+              </div>
+            </div>
+
+            <div className="mt-6 bg-slate-950 p-4 rounded-lg border border-slate-900 space-y-2">
+              <span className="text-[10px] text-red-450 font-bold uppercase block">Why is this bad?</span>
+              <ul className="list-disc list-inside text-[10px] text-slate-450 space-y-1 leading-relaxed">
+                <li>If the database scheme or SQL connection keys change, developers must search the entire workspace.</li>
+                <li>Multiple developers editing files in one directory causes extreme merge conflicts.</li>
+                <li>Hard to scale to 100+ endpoints or test layers independently.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Info panel */}
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 70. ASP.NET Core Dependency Injection Demo (Episode 70)
+function AspNetDependencyInjectionDemo() {
+  const [strategy, setStrategy] = useState('di'); // 'manual' or 'di'
+  const [impl, setImpl] = useState('standard'); // 'standard' or 'premium'
+  const [isSimulating, setIsSimulating] = useState(false);
+  const [activeStep, setActiveStep] = useState(-1);
+  const [logs, setLogs] = useState([]);
+  const [log, setLog] = useState('Select an instantiation strategy and click "Place Order" to analyze the DI container.');
+
+  const steps = [
+    { title: '📱 Request Ingress', desc: 'Customer places an order for 🍔 Burger.' },
+    { title: '🛡️ Controller Action', desc: 'UserController receives the request and seeks the UserService.' },
+    { title: '👩‍💼 Dependency Resolver', desc: 'Resolves dependencies: Constructor mapping vs Manual instantiation.' },
+    { title: '🍳 Service Execution', desc: 'The resolved service cooks the food and delivers the response.' }
+  ];
+
+  const handleSimulate = () => {
+    setIsSimulating(true);
+    setActiveStep(0);
+    setLogs([`📱 Client: Placing order...`]);
+    setLog('Simulating request execution...');
+  };
+
+  useEffect(() => {
+    if (activeStep === -1 || !isSimulating) return;
+
+    const timer = setTimeout(() => {
+      const nextStep = activeStep + 1;
+      const currentStepTitle = steps[activeStep].title;
+
+      // 1. Controller step
+      if (currentStepTitle === '🛡️ Controller Action') {
+        if (strategy === 'manual') {
+          setLogs(prev => [...prev, '🛡️ Controller: Explicitly calling new UserService() inside code.']);
+        } else {
+          setLogs(prev => [...prev, '🛡️ Controller: Requesting IUserService constructor parameter. No "new" calls.']);
+        }
+      }
+
+      // 2. Dependency Resolver step
+      if (currentStepTitle === '👩‍💼 Dependency Resolver') {
+        if (strategy === 'manual') {
+          setLogs(prev => [...prev, '⚠️ Warning: Explicit instantiation. Created duplicate concrete instance in memory.']);
+        } else {
+          const serviceClass = impl === 'premium' ? 'PremiumUserService' : 'UserService';
+          setLogs(prev => [...prev, `👩‍💼 DI Container: Successfully injected registered binding ➔ ${serviceClass}`]);
+        }
+      }
+
+      // 3. Service Execution step
+      if (currentStepTitle === '🍳 Service Execution') {
+        const desc = impl === 'premium' ? 'Premium (10% Discount applied automatically)' : 'Standard (Full Price)';
+        setLogs(prev => [...prev, `🍳 Service: Executed calculations using ${desc} mode.`]);
+      }
+
+      if (nextStep >= steps.length) {
+        setIsSimulating(false);
+        if (strategy === 'manual') {
+          setLog('⚠️ Simulation finished. Manual instantiations make it extremely difficult to swap services.');
+          setLogs(prev => [...prev, '⚠️ Failure: Hard coupling! Changing implementation requires modifying every single controller file.']);
+        } else {
+          setLog('✅ Simulation finished! Dependency Injection successfully decoupled components.');
+          setLogs(prev => [...prev, '✅ Success: Zero Controller code changes required to change implementation!']);
+        }
+      } else {
+        setActiveStep(nextStep);
+        setLog(`Active: ${steps[nextStep].title}`);
+      }
+    }, 1200);
+
+    return () => clearTimeout(timer);
+  }, [activeStep, isSimulating, strategy, impl]);
+
+  const handleReset = () => {
+    setActiveStep(-1);
+    setIsSimulating(false);
+    setLogs([]);
+    setLog('Simulator reset. Switch settings and try again.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Settings Panel */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[380px] md:col-span-1">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">DI Settings</h4>
+
+            {/* Strategy Select */}
+            <div className="space-y-1.5">
+              <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Instantiation Strategy</span>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={() => { setStrategy('manual'); handleReset(); }}
+                  disabled={isSimulating}
+                  className={`py-2 text-[10px] font-bold rounded-lg border transition cursor-pointer ${
+                    strategy === 'manual'
+                      ? 'bg-red-950/30 border-red-500/40 text-red-400'
+                      : 'border-slate-800 text-slate-500 hover:border-slate-700'
+                  }`}
+                >
+                  ❌ Manual (new)
+                </button>
+                <button
+                  onClick={() => { setStrategy('di'); handleReset(); }}
+                  disabled={isSimulating}
+                  className={`py-2 text-[10px] font-bold rounded-lg border transition cursor-pointer ${
+                    strategy === 'di'
+                      ? 'bg-emerald-950/30 border-emerald-500/40 text-emerald-450'
+                      : 'border-slate-800 text-slate-500 hover:border-slate-700'
+                  }`}
+                >
+                  ⚡ DI (HR Container)
+                </button>
+              </div>
+            </div>
+
+            {/* Implementation Select */}
+            <div className="space-y-1.5">
+              <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Active Implementation</span>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={() => { setImpl('standard'); handleReset(); }}
+                  disabled={isSimulating}
+                  className={`py-2 text-[10px] font-bold rounded-lg border transition cursor-pointer ${
+                    impl === 'standard'
+                      ? 'bg-sky-950/30 border-sky-500/40 text-sky-400'
+                      : 'border-slate-800 text-slate-550 hover:border-slate-700'
+                  }`}
+                >
+                  🍽️ Standard
+                </button>
+                <button
+                  onClick={() => { setImpl('premium'); handleReset(); }}
+                  disabled={isSimulating}
+                  className={`py-2 text-[10px] font-bold rounded-lg border transition cursor-pointer ${
+                    impl === 'premium'
+                      ? 'bg-purple-950/30 border-purple-500/40 text-purple-400'
+                      : 'border-slate-800 text-slate-550 hover:border-slate-700'
+                  }`}
+                >
+                  ⭐ Premium
+                </button>
+              </div>
+            </div>
+
+            {/* Code Previews */}
+            <div className="bg-slate-950 p-2.5 rounded-lg border border-slate-900 space-y-1 text-[9px] font-mono leading-relaxed">
+              <span className="text-slate-550 font-bold uppercase block text-[8px]">Controller Constructor</span>
+              <pre className="text-slate-400 whitespace-pre overflow-x-auto">
+                {strategy === 'manual'
+                  ? `public UserController()\n{\n    // ❌ Hard-coded instantiations\n    _service = new UserService();\n}`
+                  : `public UserController(IUserService service)\n{\n    // ✅ Automatically injected by DI\n    _service = service;\n}`}
+              </pre>
+            </div>
+
+            <button
+              onClick={handleSimulate}
+              disabled={isSimulating}
+              className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 transition cursor-pointer disabled:opacity-40"
+            >
+              Place Order
+            </button>
+          </div>
+
+          <div className="bg-slate-950 p-2.5 rounded-lg border border-slate-900 text-[10px] text-slate-450 leading-relaxed text-center mt-4">
+            {strategy === 'manual'
+              ? 'Without DI, the controller is tightly coupled to the standard UserService. Upgrading requires code edits.'
+              : 'With DI, the controller depends on IUserService interface. Switching bindings requires single line update in Program.cs.'}
+          </div>
+        </div>
+
+        {/* Visualizer Flow */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 flex flex-col justify-between">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">Object Instantiation Pipeline</h4>
+            <div className="space-y-3">
+              {steps.map((step, idx) => {
+                const isActive = activeStep === idx;
+                const isPassed = activeStep > idx && activeStep !== -1;
+                const isFailed = !isSimulating && activeStep === idx && activeStep !== -1 && strategy === 'manual';
+
+                return (
+                  <div key={idx}>
+                    <div className={`p-3 rounded-lg border transition-all duration-300 flex items-center justify-between ${
+                      isActive
+                        ? 'border-primary bg-sky-950/20 shadow-md ring-1 ring-primary/20'
+                        : isPassed
+                          ? 'border-slate-850 bg-slate-900/20 opacity-60'
+                          : isFailed
+                            ? 'border-red-500/40 bg-red-950/20'
+                            : 'border-slate-900 bg-slate-950/20'
+                    }`}>
+                      <div className="flex items-center gap-3">
+                        <span className="text-xl">
+                          {idx === 0 ? '📱' : idx === 1 ? '🛡️' : idx === 2 ? '👩‍💼' : '🍳'}
+                        </span>
+                        <div>
+                          <div className={`text-xs font-bold ${isActive ? 'text-primary' : isFailed ? 'text-red-405' : 'text-slate-400'}`}>{step.title}</div>
+                          <div className="text-[10px] text-slate-500">{step.desc}</div>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        {isActive && (
+                          <span className="text-[9px] font-bold text-primary animate-pulse">RESOLVING</span>
+                        )}
+                        {isPassed && (
+                          <span className="text-[9px] text-slate-650 font-bold">✓ DONE</span>
+                        )}
+                        {isFailed && (
+                          <span className="text-[9px] text-red-400 font-bold">⚠️ COUPLED</span>
+                        )}
+                      </div>
+                    </div>
+                    {idx < steps.length - 1 && (
+                      <div className="flex justify-center my-0.5">
+                        <span className={`text-[10px] ${isActive ? 'text-primary animate-pulse' : 'text-slate-800'}`}>▼</span>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Console logs */}
+          <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 font-mono text-[10px] max-h-[140px] overflow-y-auto mt-4 space-y-0.5">
+            {logs.map((logStr, i) => {
+              const isError = logStr.includes('Warning') || logStr.includes('Failure');
+              const isSuccess = logStr.includes('Success') || logStr.includes('injected');
+              return (
+                <div key={i} className={isError ? 'text-red-400' : isSuccess ? 'text-emerald-450' : 'text-sky-405'}>
+                  {logStr}
+                </div>
+              );
+            })}
+            {logs.length === 0 && <span className="text-slate-700 italic">Console is empty. Place an order to begin simulation.</span>}
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 71. ASP.NET Core Service Lifetimes Demo (Episode 71)
+function AspNetServiceLifetimesDemo() {
+  const [requestCount, setRequestCount] = useState(0);
+  const [singletonId] = useState('SG-9823-XYZ');
+  const [scopedId, setScopedId] = useState(null);
+  const [transientId1, setTransientId1] = useState(null);
+  const [transientId2, setTransientId2] = useState(null);
+  const [isSimulating, setIsSimulating] = useState(false);
+  const [activeStep, setActiveStep] = useState(-1);
+  const [logs, setLogs] = useState([]);
+  const [log, setLog] = useState('Click "Send Request" to watch instances resolve with Singleton, Scoped, and Transient lifetimes.');
+
+  const steps = [
+    { title: '👴 Singleton (Permanent)', desc: 'One instance created once and shared for all requests.' },
+    { title: '👨 Scoped (Shift)', desc: 'One instance created per request. Shared within the request.' },
+    { title: '👦 Transient (Temporary)', desc: 'A fresh instance is created every single time it is requested.' }
+  ];
+
+  const handleSendRequest = () => {
+    setIsSimulating(true);
+    setActiveStep(0);
+    const newReqId = requestCount + 1;
+    setRequestCount(newReqId);
+
+    // Generate simulated instance IDs
+    const newScoped = `SC-SCOPE-REQ${newReqId}`;
+    const newTransient1 = `TR-TRANS-A${newReqId}-1`;
+    const newTransient2 = `TR-TRANS-B${newReqId}-2`;
+
+    setScopedId(newScoped);
+    setTransientId1(newTransient1);
+    setTransientId2(newTransient2);
+
+    setLogs([
+      `📱 Client: Dispatching HTTP Request #${newReqId}...`,
+      `👴 Singleton: Reusing instance ➔ ${singletonId}`
+    ]);
+    setLog(`Processing Request #${newReqId}...`);
+  };
+
+  useEffect(() => {
+    if (activeStep === -1 || !isSimulating) return;
+
+    const timer = setTimeout(() => {
+      const nextStep = activeStep + 1;
+      const currentStepTitle = steps[activeStep].title;
+
+      if (currentStepTitle.includes('Scoped')) {
+        setLogs(prev => [
+          ...prev,
+          `👨 Scoped: Class A resolved ➔ ${scopedId}`,
+          `👨 Scoped: Class B resolved ➔ ${scopedId} (Same instance within Request #${requestCount})`
+        ]);
+      }
+
+      if (currentStepTitle.includes('Transient')) {
+        setLogs(prev => [
+          ...prev,
+          `👦 Transient: Class A resolved ➔ ${transientId1}`,
+          `👦 Transient: Class B resolved ➔ ${transientId2} (Different instances created for same request)`
+        ]);
+      }
+
+      if (nextStep >= steps.length) {
+        setIsSimulating(false);
+        setLog(`✅ Request #${requestCount} complete! All dependencies successfully disposed (except Singleton).`);
+        setLogs(prev => [...prev, `✅ Request #${requestCount} pipeline finished. Scoped and Transient resources disposed.`]);
+      } else {
+        setActiveStep(nextStep);
+        setLog(`Resolving: ${steps[nextStep].title}`);
+      }
+    }, 1200);
+
+    return () => clearTimeout(timer);
+  }, [activeStep, isSimulating, requestCount, scopedId, transientId1, transientId2]);
+
+  const handleReset = () => {
+    setActiveStep(-1);
+    setIsSimulating(false);
+    setRequestCount(0);
+    setScopedId(null);
+    setTransientId1(null);
+    setTransientId2(null);
+    setLogs([]);
+    setLog('Simulator reset. Click "Send Request" to begin.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Controls Panel */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[380px] md:col-span-1">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">Lifetimes Board</h4>
+
+            <div className="space-y-2.5">
+              <span className="text-[10px] text-slate-550 font-bold uppercase tracking-wider block">Request Context</span>
+              <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 space-y-1.5 text-xs">
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Active Requests:</span>
+                  <span className="text-white font-bold">{requestCount}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Current Scope:</span>
+                  <span className="text-emerald-450 font-mono font-bold">{scopedId || 'None'}</span>
+                </div>
+              </div>
+            </div>
+
+            <button
+              onClick={handleSendRequest}
+              disabled={isSimulating}
+              className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 transition cursor-pointer disabled:opacity-40"
+            >
+              Send Request
+            </button>
+            <button
+              onClick={handleReset}
+              className="w-full py-1 bg-slate-900 border border-slate-800 text-slate-450 font-bold text-[10px] rounded-lg hover:border-slate-700 transition cursor-pointer"
+            >
+              Reset Board
+            </button>
+          </div>
+
+          <div className="bg-slate-950 p-2.5 rounded-lg border border-slate-900 text-[10px] text-slate-450 leading-relaxed text-center">
+            Watch Singleton remain constant while Scoped changes per request, and Transient changes every request call.
+          </div>
+        </div>
+
+        {/* Visualizer Flow */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 flex flex-col justify-between">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">Service Resolution Lifespans</h4>
+            <div className="space-y-3">
+              {steps.map((step, idx) => {
+                const isActive = activeStep === idx;
+                const isPassed = activeStep > idx && activeStep !== -1;
+                let activeIdValue = 'Not Resolved';
+
+                if (idx === 0) activeIdValue = singletonId;
+                else if (idx === 1) activeIdValue = scopedId || 'Not Resolved';
+                else if (idx === 2) activeIdValue = transientId1 ? `${transientId1} \n& ${transientId2}` : 'Not Resolved';
+
+                return (
+                  <div key={idx} className={`p-3 rounded-lg border transition-all duration-300 flex items-center justify-between ${
+                    isActive
+                      ? 'border-primary bg-sky-950/20 shadow-md ring-1 ring-primary/20'
+                      : isPassed
+                        ? 'border-slate-850 bg-slate-900/20 opacity-60'
+                        : 'border-slate-900 bg-slate-950/20'
+                  }`}>
+                    <div className="flex items-center gap-3">
+                      <span className="text-xl">
+                        {idx === 0 ? '👵' : idx === 1 ? '👨' : '👦'}
+                      </span>
+                      <div>
+                        <div className={`text-xs font-bold ${isActive ? 'text-primary' : 'text-slate-400'}`}>{step.title}</div>
+                        <div className="text-[10px] text-slate-550 leading-relaxed max-w-[220px]">{step.desc}</div>
+                      </div>
+                    </div>
+                    <div className="text-right font-mono text-[9px] whitespace-pre text-slate-400">
+                      {activeIdValue}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Console logs */}
+          <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 font-mono text-[9px] max-h-[140px] overflow-y-auto mt-4 space-y-0.5">
+            {logs.map((logStr, i) => {
+              const isSingleton = logStr.includes('Singleton');
+              const isScoped = logStr.includes('Scoped');
+              const isTransient = logStr.includes('Transient');
+              return (
+                <div key={i} className={isSingleton ? 'text-amber-450' : isScoped ? 'text-sky-405' : isTransient ? 'text-purple-400' : 'text-emerald-450'}>
+                  {logStr}
+                </div>
+              );
+            })}
+            {logs.length === 0 && <span className="text-slate-700 italic">Console is empty. Click Send Request to resolve service lifespans.</span>}
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 72. ASP.NET Core Configurations Demo (Episode 72)
+function AspNetAppSettingsConfigDemo() {
+  const [env, setEnv] = useState('Development'); // 'Development', 'Production'
+  const [dbServer, setDbServer] = useState('localhost\\SQLEXPRESS');
+  const [jwtSecret, setJwtSecret] = useState('SuperLocalSecretKey123');
+  const [smtpPass, setSmtpPass] = useState('dev_pass_abc');
+  const [logs, setLogs] = useState([]);
+  const [log, setLog] = useState('Modify JSON parameters and trigger "Load Config" to see how C# reads values.');
+  const [isSimulating, setIsSimulating] = useState(false);
+  const [activeStep, setActiveStep] = useState(-1);
+
+  const steps = [
+    { title: '📖 Load appsettings.json', desc: 'Reads base configurations and default values.' },
+    { title: '📖 Override Environment settings', desc: `Loads appsettings.${env}.json overrides.` },
+    { title: '⚙️ Initialize builder.Configuration', desc: 'Registers configuration providers into DI container.' },
+    { title: '🛡️ Audit Security Risks', desc: 'Validates passwords and secrets protection rules.' }
+  ];
+
+  const handleLoad = () => {
+    setIsSimulating(true);
+    setActiveStep(0);
+    setLogs([`⚙️ Bootstrapping: Loading configuration providers (Env: ${env.toUpperCase()})`]);
+    setLog('Reading environment-specific configurations...');
+  };
+
+  useEffect(() => {
+    if (activeStep === -1 || !isSimulating) return;
+
+    const timer = setTimeout(() => {
+      const nextStep = activeStep + 1;
+      const currentStepTitle = steps[activeStep].title;
+
+      if (currentStepTitle.includes('Override')) {
+        setLogs(prev => [
+          ...prev,
+          `📖 Overriding: Loaded appsettings.${env}.json successfully.`,
+          `📍 Active Server ➔ ${env === 'Production' ? 'prod-sql-cluster.database.windows.net' : dbServer}`
+        ]);
+      }
+
+      if (currentStepTitle.includes('builder.Configuration')) {
+        setLogs(prev => [
+          ...prev,
+          `⚙️ Configuration: Resolved "Jwt:Secret" ➔ "${jwtSecret.substring(0, 5)}***"`,
+          `⚙️ Configuration: Resolved "Email:Password" ➔ "${smtpPass.substring(0, 3)}***"`
+        ]);
+      }
+
+      if (currentStepTitle.includes('Audit Security')) {
+        if (env === 'Production' && (smtpPass !== 'ENV_VARIABLE' && !smtpPass.includes('Vault'))) {
+          setLogs(prev => [
+            ...prev,
+            '🚨 SECURITY AUDIT: [FAIL] - Raw credentials detected in Production appsettings.json!',
+            '⚠️ WARNING: Locker passwords must not be committed. Replace with Environment Variables or Secret Vaults!'
+          ]);
+        } else {
+          setLogs(prev => [...prev, '🛡️ Security Audit: [PASSED] - No raw production keys exposed.']);
+        }
+      }
+
+      if (nextStep >= steps.length) {
+        setIsSimulating(false);
+        setLog('✅ Configuration loaded successfully. App ready to start.');
+      } else {
+        setActiveStep(nextStep);
+        setLog(`Active: ${steps[nextStep].title}`);
+      }
+    }, 1200);
+
+    return () => clearTimeout(timer);
+  }, [activeStep, isSimulating, env, dbServer, jwtSecret, smtpPass]);
+
+  const handleReset = () => {
+    setActiveStep(-1);
+    setIsSimulating(false);
+    setLogs([]);
+    setLog('Simulator reset. Edit properties and click Load Configuration.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Editor Settings Panel */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[380px] md:col-span-1">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">Rule Book Editor</h4>
+
+            {/* Env Selector */}
+            <div className="space-y-1">
+              <label className="text-[9px] text-slate-500 font-bold uppercase">Environment</label>
+              <select
+                value={env}
+                onChange={(e) => { setEnv(e.target.value); handleReset(); }}
+                disabled={isSimulating}
+                className="w-full bg-slate-900 border border-slate-800 text-xs text-white rounded p-1 outline-none cursor-pointer"
+              >
+                <option value="Development">💻 Development</option>
+                <option value="Production">🚀 Production</option>
+              </select>
+            </div>
+
+            {/* DB Server String */}
+            <div className="space-y-1">
+              <label className="text-[9px] text-slate-500 font-bold uppercase">DB Server Address</label>
+              <input
+                type="text"
+                value={dbServer}
+                onChange={(e) => setDbServer(e.target.value)}
+                disabled={isSimulating || env === 'Production'}
+                className="w-full bg-slate-900 border border-slate-800 text-xs text-white rounded p-1.5 outline-none font-mono"
+              />
+            </div>
+
+            {/* JWT Secret String */}
+            <div className="space-y-1">
+              <label className="text-[9px] text-slate-500 font-bold uppercase">JWT Token Secret</label>
+              <input
+                type="text"
+                value={jwtSecret}
+                onChange={(e) => setJwtSecret(e.target.value)}
+                disabled={isSimulating}
+                className="w-full bg-slate-900 border border-slate-800 text-xs text-white rounded p-1.5 outline-none font-mono"
+              />
+            </div>
+
+            {/* Email pass string */}
+            <div className="space-y-1">
+              <div className="flex justify-between">
+                <label className="text-[9px] text-slate-500 font-bold uppercase">Email Pass (Secret)</label>
+                {env === 'Production' && smtpPass !== 'ENV_VARIABLE' && (
+                  <span className="text-[8px] text-red-400 font-bold animate-pulse">EXPOSED</span>
+                )}
+              </div>
+              <input
+                type="text"
+                value={smtpPass}
+                onChange={(e) => setSmtpPass(e.target.value)}
+                disabled={isSimulating}
+                className="w-full bg-slate-900 border border-slate-800 text-xs text-white rounded p-1.5 outline-none font-mono"
+              />
+              <span className="text-[7.5px] text-slate-550 leading-none block mt-0.5">
+                Type <code className="text-emerald-450 font-bold">ENV_VARIABLE</code> to simulate secure deployment.
+              </span>
+            </div>
+
+            <button
+              onClick={handleLoad}
+              disabled={isSimulating}
+              className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 transition cursor-pointer disabled:opacity-40"
+            >
+              Load Configuration
+            </button>
+          </div>
+        </div>
+
+        {/* Visualizer Flow & Output */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 flex flex-col justify-between">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">appsettings.json Override Pipeline</h4>
+            <div className="space-y-3">
+              {steps.map((step, idx) => {
+                const isActive = activeStep === idx;
+                const isPassed = activeStep > idx && activeStep !== -1;
+                const isFailed = !isSimulating && activeStep === 3 && env === 'Production' && smtpPass !== 'ENV_VARIABLE';
+
+                return (
+                  <div key={idx} className={`p-3 rounded-lg border transition-all duration-300 flex items-center justify-between ${
+                    isActive
+                      ? 'border-primary bg-sky-950/20 shadow-md ring-1 ring-primary/20'
+                      : isFailed
+                        ? 'border-red-500/40 bg-red-950/20'
+                        : isPassed
+                          ? 'border-slate-850 bg-slate-900/20 opacity-60'
+                          : 'border-slate-900 bg-slate-950/20'
+                  }`}>
+                    <div className="flex items-center gap-3">
+                      <span className="text-base">{idx === 0 || idx === 1 ? '📖' : idx === 2 ? '⚙️' : '🛡️'}</span>
+                      <div>
+                        <div className={`text-xs font-bold ${isActive ? 'text-primary' : isFailed ? 'text-red-405' : 'text-slate-400'}`}>{step.title}</div>
+                        <div className="text-[10px] text-slate-550 leading-relaxed">{step.desc}</div>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      {isActive && (
+                        <span className="text-[9px] font-bold text-primary animate-pulse">PARSING</span>
+                      )}
+                      {isPassed && !isFailed && (
+                        <span className="text-[9px] text-slate-650 font-bold">✓ LOADED</span>
+                      )}
+                      {isFailed && (
+                        <span className="text-[9px] text-red-400 font-bold">⚠️ RISK</span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Console logs */}
+          <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 font-mono text-[9.5px] max-h-[140px] overflow-y-auto mt-4 space-y-0.5">
+            {logs.map((logStr, i) => {
+              const isError = logStr.includes('WARNING') || logStr.includes('FAIL');
+              const isSuccess = logStr.includes('Audit') || logStr.includes('loaded') || logStr.includes('SUCCESS');
+              return (
+                <div key={i} className={isError ? 'text-red-400 font-bold' : isSuccess ? 'text-emerald-450' : 'text-sky-405'}>
+                  {logStr}
+                </div>
+              );
+            })}
+            {logs.length === 0 && <span className="text-slate-700 italic">Console is empty. Load Configuration to review parameters.</span>}
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 73. ASP.NET Core Program.cs Demo (Episode 73)
+function AspNetProgramCsDemo() {
+  const [isSimulating, setIsSimulating] = useState(false);
+  const [activeStep, setActiveStep] = useState(-1);
+  const [phase, setPhase] = useState('idle'); // 'idle', 'builder', 'build', 'middleware', 'run', 'done'
+  const [logs, setLogs] = useState([]);
+  const [log, setLog] = useState('Click "Start Application" to simulate the Program.cs bootstrap sequence.');
+
+  // Middleware ordering (correct vs wrong)
+  const [middlewareOrder, setMiddlewareOrder] = useState('correct'); // 'correct' or 'wrong'
+
+  const steps = [
+    { icon: '📖', title: 'Read Configuration', code: 'WebApplication.CreateBuilder(args)', desc: 'Load appsettings.json into builder.Configuration.' },
+    { icon: '👨‍💼', title: 'Register Services (DI)', code: 'builder.Services.Add*()', desc: 'Register controllers, DbContext, and scoped services.' },
+    { icon: '🏗️', title: 'Build Application', code: 'builder.Build()', desc: 'Finalize service collection. No more registrations allowed.' },
+    { icon: '🛡️', title: 'Configure Middleware', code: middlewareOrder === 'correct' ? 'UseAuth → UseAuthz → Map' : 'MapControllers → UseAuth ⚠️', desc: middlewareOrder === 'correct' ? 'Authentication → Authorization → Routing (Correct order).' : 'Routes before Security! Customers bypass auth checks.' },
+    { icon: '🚪', title: 'Start Kestrel', code: 'app.Run()', desc: 'Bind ports and begin accepting HTTP requests.' }
+  ];
+
+  const handleStart = () => {
+    setIsSimulating(true);
+    setActiveStep(0);
+    setPhase('builder');
+    setLogs([`🎛️ Control Room: Initiating Program.cs startup sequence...`]);
+    setLog('Phase: WebApplicationBuilder — Blueprint phase active.');
+  };
+
+  useEffect(() => {
+    if (activeStep === -1 || !isSimulating) return;
+
+    const timer = setTimeout(() => {
+      const nextStep = activeStep + 1;
+      const step = steps[activeStep];
+
+      // Log current step
+      setLogs(prev => [...prev, `${step.icon} ${step.title}: ${step.code}`]);
+
+      // Phase transitions
+      if (activeStep === 0) {
+        setPhase('builder');
+        setLogs(prev => [...prev, '📖 Configuration: Loaded appsettings.json + appsettings.Development.json']);
+      }
+      if (activeStep === 1) {
+        setLogs(prev => [...prev, '👨‍💼 DI Container: Registered AddControllers, AddDbContext, AddScoped bindings.']);
+      }
+      if (activeStep === 2) {
+        setPhase('build');
+        setLogs(prev => [...prev, '🏗️ Build: Service collection locked. WebApplication instance created.']);
+      }
+      if (activeStep === 3) {
+        setPhase('middleware');
+        if (middlewareOrder === 'wrong') {
+          setLogs(prev => [...prev, '🚨 WARNING: MapControllers registered BEFORE UseAuthentication!', '⚠️ Security bypass! Unauthenticated requests can reach controller actions.']);
+        } else {
+          setLogs(prev => [...prev, '🛡️ Pipeline: UseAuthentication → UseAuthorization → MapControllers (Correct sequence)']);
+        }
+      }
+      if (activeStep === 4) {
+        setPhase('run');
+      }
+
+      if (nextStep >= steps.length) {
+        setIsSimulating(false);
+        if (middlewareOrder === 'wrong') {
+          setPhase('done');
+          setLog('⚠️ Application started with SECURITY VULNERABILITY. Middleware order is incorrect!');
+          setLogs(prev => [...prev, '🚨 Kestrel: Listening on http://localhost:5000 — INSECURE PIPELINE!']);
+        } else {
+          setPhase('done');
+          setLog('✅ Application started successfully! Kestrel is listening for requests.');
+          setLogs(prev => [...prev, '✅ Kestrel: Listening on http://localhost:5000 — All systems operational.']);
+        }
+      } else {
+        setActiveStep(nextStep);
+        setLog(`Executing: ${steps[nextStep].title}`);
+      }
+    }, 1400);
+
+    return () => clearTimeout(timer);
+  }, [activeStep, isSimulating, middlewareOrder]);
+
+  const handleReset = () => {
+    setActiveStep(-1);
+    setIsSimulating(false);
+    setPhase('idle');
+    setLogs([]);
+    setLog('Simulator reset. Choose middleware order and click Start Application.');
+  };
+
+  const getPhaseLabel = () => {
+    switch (phase) {
+      case 'idle': return { text: 'IDLE', color: 'text-slate-500' };
+      case 'builder': return { text: 'BUILDER PHASE', color: 'text-amber-400' };
+      case 'build': return { text: 'BUILD PHASE', color: 'text-sky-400' };
+      case 'middleware': return { text: 'MIDDLEWARE PHASE', color: 'text-purple-400' };
+      case 'run': return { text: 'RUNNING', color: 'text-emerald-400' };
+      case 'done': return middlewareOrder === 'wrong'
+        ? { text: 'INSECURE', color: 'text-red-400' }
+        : { text: 'OPERATIONAL', color: 'text-emerald-400' };
+      default: return { text: 'IDLE', color: 'text-slate-500' };
+    }
+  };
+
+  const phaseInfo = getPhaseLabel();
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Controls Panel */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[380px] md:col-span-1">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">Control Room</h4>
+
+            {/* Phase Status */}
+            <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 space-y-1.5">
+              <span className="text-[9px] text-slate-550 font-bold uppercase block">Application Phase</span>
+              <div className={`text-sm font-bold font-mono ${phaseInfo.color} animate-pulse`}>
+                {phaseInfo.text}
+              </div>
+            </div>
+
+            {/* Middleware Order Toggle */}
+            <div className="space-y-1.5">
+              <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Middleware Order</span>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={() => { setMiddlewareOrder('correct'); handleReset(); }}
+                  disabled={isSimulating}
+                  className={`py-2 text-[10px] font-bold rounded-lg border transition cursor-pointer ${
+                    middlewareOrder === 'correct'
+                      ? 'bg-emerald-950/30 border-emerald-500/40 text-emerald-450'
+                      : 'border-slate-800 text-slate-500 hover:border-slate-700'
+                  }`}
+                >
+                  ✅ Correct
+                </button>
+                <button
+                  onClick={() => { setMiddlewareOrder('wrong'); handleReset(); }}
+                  disabled={isSimulating}
+                  className={`py-2 text-[10px] font-bold rounded-lg border transition cursor-pointer ${
+                    middlewareOrder === 'wrong'
+                      ? 'bg-red-950/30 border-red-500/40 text-red-400'
+                      : 'border-slate-800 text-slate-500 hover:border-slate-700'
+                  }`}
+                >
+                  ❌ Wrong Order
+                </button>
+              </div>
+            </div>
+
+            {/* Code Preview */}
+            <div className="bg-slate-950 p-2.5 rounded-lg border border-slate-900 space-y-1 text-[9px] font-mono leading-relaxed">
+              <span className="text-slate-550 font-bold uppercase block text-[8px]">Pipeline Order</span>
+              <pre className="text-slate-400 whitespace-pre overflow-x-auto">
+                {middlewareOrder === 'correct'
+                  ? `app.UseAuthentication();\napp.UseAuthorization();\napp.MapControllers();\napp.Run();`
+                  : `app.MapControllers(); // ⚠️\napp.UseAuthentication();\napp.UseAuthorization();\napp.Run();`}
+              </pre>
+            </div>
+
+            <button
+              onClick={handleStart}
+              disabled={isSimulating}
+              className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 transition cursor-pointer disabled:opacity-40"
+            >
+              Start Application
+            </button>
+            <button
+              onClick={handleReset}
+              className="w-full py-1 bg-slate-900 border border-slate-800 text-slate-450 font-bold text-[10px] rounded-lg hover:border-slate-700 transition cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+
+        {/* Visualizer Flow */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 flex flex-col justify-between">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">Program.cs Bootstrap Sequence</h4>
+            <div className="space-y-2">
+              {steps.map((step, idx) => {
+                const isActive = activeStep === idx;
+                const isPassed = activeStep > idx && activeStep !== -1;
+                const isFailed = idx === 3 && middlewareOrder === 'wrong' && (isPassed || (phase === 'done' && !isSimulating));
+
+                return (
+                  <div key={idx}>
+                    <div className={`p-3 rounded-lg border transition-all duration-300 flex items-center justify-between ${
+                      isActive
+                        ? 'border-primary bg-sky-950/20 shadow-md ring-1 ring-primary/20'
+                        : isFailed
+                          ? 'border-red-500/40 bg-red-950/20'
+                          : isPassed
+                            ? 'border-slate-850 bg-slate-900/20 opacity-60'
+                            : 'border-slate-900 bg-slate-950/20'
+                    }`}>
+                      <div className="flex items-center gap-3">
+                        <span className="text-lg">{step.icon}</span>
+                        <div>
+                          <div className={`text-xs font-bold ${isActive ? 'text-primary' : isFailed ? 'text-red-400' : 'text-slate-400'}`}>{step.title}</div>
+                          <div className="text-[10px] text-slate-550 leading-relaxed">{step.desc}</div>
+                          <code className="text-[8px] text-slate-600 font-mono">{step.code}</code>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        {isActive && <span className="text-[9px] font-bold text-primary animate-pulse">EXECUTING</span>}
+                        {isPassed && !isFailed && <span className="text-[9px] text-slate-650 font-bold">✓ DONE</span>}
+                        {isFailed && <span className="text-[9px] text-red-400 font-bold">⚠️ WRONG</span>}
+                      </div>
+                    </div>
+                    {idx < steps.length - 1 && (
+                      <div className="flex justify-center my-0.5">
+                        <span className={`text-[10px] ${isActive ? 'text-primary animate-pulse' : 'text-slate-800'}`}>▼</span>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Console logs */}
+          <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 font-mono text-[9px] max-h-[140px] overflow-y-auto mt-4 space-y-0.5">
+            {logs.map((logStr, i) => {
+              const isError = logStr.includes('WARNING') || logStr.includes('INSECURE') || logStr.includes('bypass');
+              const isSuccess = logStr.includes('operational') || logStr.includes('Correct') || logStr.includes('Loaded');
+              return (
+                <div key={i} className={isError ? 'text-red-400 font-bold' : isSuccess ? 'text-emerald-450' : 'text-sky-405'}>
+                  {logStr}
+                </div>
+              );
+            })}
+            {logs.length === 0 && <span className="text-slate-700 italic">Console is empty. Click Start Application to begin.</span>}
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 74. ASP.NET Core Global Exception Handling Demo (Episode 74)
+function AspNetExceptionHandlingDemo() {
+  const [hasMiddleware, setHasMiddleware] = useState(true);
+  const [exceptionType, setExceptionType] = useState('database'); // 'database', 'nullref', 'unauthorized'
+  const [isSimulating, setIsSimulating] = useState(false);
+  const [activeStep, setActiveStep] = useState(-1);
+  const [logs, setLogs] = useState([]);
+  const [log, setLog] = useState('Select an exception type and toggle middleware to see how errors are handled.');
+  const [response, setResponse] = useState(null);
+
+  const exceptionLabels = {
+    database: { label: '🔥 Database Down', error: 'SqlException: Connection to SQL Server failed at 192.168.1.50:1433', code: 500 },
+    nullref: { label: '💥 Null Reference', error: 'NullReferenceException: Object reference not set to an instance of an object', code: 500 },
+    unauthorized: { label: '🔒 Auth Failure', error: 'UnauthorizedException: JWT token expired at 2026-07-11T12:00:00Z', code: 401 }
+  };
+
+  const steps = [
+    { icon: '📱', title: 'Client Request', desc: 'GET /api/users' },
+    { icon: '🛡️', title: 'Controller', desc: 'UserController.GetUsers()' },
+    { icon: '🍳', title: 'Service Layer', desc: 'UserService.GetAllUsers()' },
+    { icon: '💥', title: 'Exception Thrown!', desc: exceptionLabels[exceptionType].label },
+    { icon: hasMiddleware ? '🚑' : '💀', title: hasMiddleware ? 'Exception Middleware' : 'Application Crash', desc: hasMiddleware ? 'Caught by try-catch wrapper' : 'Unhandled exception bubbles up' }
+  ];
+
+  const handleTrigger = () => {
+    setIsSimulating(true);
+    setActiveStep(0);
+    setResponse(null);
+    setLogs([`📱 Client: Sending GET /api/users...`]);
+    setLog('Request dispatched to pipeline...');
+  };
+
+  useEffect(() => {
+    if (activeStep === -1 || !isSimulating) return;
+
+    const timer = setTimeout(() => {
+      const nextStep = activeStep + 1;
+
+      if (activeStep === 1) {
+        setLogs(prev => [...prev, '🛡️ Controller: Received request. Calling UserService...']);
+      }
+      if (activeStep === 2) {
+        setLogs(prev => [...prev, '🍳 Service: Executing business logic...']);
+      }
+      if (activeStep === 3) {
+        const ex = exceptionLabels[exceptionType];
+        setLogs(prev => [...prev, `💥 EXCEPTION: ${ex.error}`]);
+      }
+      if (activeStep === 4) {
+        if (hasMiddleware) {
+          const ex = exceptionLabels[exceptionType];
+          setLogs(prev => [
+            ...prev,
+            '🚑 ExceptionMiddleware: Exception caught!',
+            `📝 Logger: _logger.LogError("${ex.error.substring(0, 40)}...")`,
+            `✅ Response: { "message": "Something went wrong." } [${ex.code}]`
+          ]);
+          setResponse({ type: 'friendly', code: ex.code, body: '{ "message": "Something went wrong." }' });
+        } else {
+          const ex = exceptionLabels[exceptionType];
+          setLogs(prev => [
+            ...prev,
+            '💀 NO MIDDLEWARE: Exception unhandled!',
+            `🚨 Stack Trace EXPOSED to client:`,
+            `   at UserService.GetAllUsers() in /src/Services/UserService.cs:line 42`,
+            `   at UserController.GetUsers() in /src/Controllers/UserController.cs:line 18`,
+            `   ${ex.error}`
+          ]);
+          setResponse({
+            type: 'ugly',
+            code: 500,
+            body: `500 Internal Server Error\n\n${ex.error}\n   at UserService.GetAllUsers() in /src/Services/UserService.cs:line 42\n   at UserController.GetUsers() in /src/Controllers/UserController.cs:line 18\n   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor`
+          });
+        }
+      }
+
+      if (nextStep >= steps.length) {
+        setIsSimulating(false);
+        setLog(hasMiddleware
+          ? '✅ Exception handled gracefully. Customer received a friendly response.'
+          : '💀 Application exposed internal details. Stack trace leaked to the browser!'
+        );
+      } else {
+        setActiveStep(nextStep);
+        setLog(`Processing: ${steps[nextStep].title}`);
+      }
+    }, 1100);
+
+    return () => clearTimeout(timer);
+  }, [activeStep, isSimulating, hasMiddleware, exceptionType]);
+
+  const handleReset = () => {
+    setActiveStep(-1);
+    setIsSimulating(false);
+    setLogs([]);
+    setResponse(null);
+    setLog('Simulator reset. Choose settings and trigger an exception.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Controls Panel */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[380px] md:col-span-1">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">Exception Settings</h4>
+
+            {/* Middleware Toggle */}
+            <div className="space-y-1.5">
+              <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Exception Middleware</span>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={() => { setHasMiddleware(true); handleReset(); }}
+                  disabled={isSimulating}
+                  className={`py-2 text-[10px] font-bold rounded-lg border transition cursor-pointer ${
+                    hasMiddleware
+                      ? 'bg-emerald-950/30 border-emerald-500/40 text-emerald-450'
+                      : 'border-slate-800 text-slate-500 hover:border-slate-700'
+                  }`}
+                >
+                  🚑 Enabled
+                </button>
+                <button
+                  onClick={() => { setHasMiddleware(false); handleReset(); }}
+                  disabled={isSimulating}
+                  className={`py-2 text-[10px] font-bold rounded-lg border transition cursor-pointer ${
+                    !hasMiddleware
+                      ? 'bg-red-950/30 border-red-500/40 text-red-400'
+                      : 'border-slate-800 text-slate-500 hover:border-slate-700'
+                  }`}
+                >
+                  💀 Disabled
+                </button>
+              </div>
+            </div>
+
+            {/* Exception Type */}
+            <div className="space-y-1.5">
+              <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Exception Type</span>
+              <div className="space-y-1.5">
+                {Object.entries(exceptionLabels).map(([key, val]) => (
+                  <button
+                    key={key}
+                    onClick={() => { setExceptionType(key); handleReset(); }}
+                    disabled={isSimulating}
+                    className={`w-full py-1.5 text-[10px] font-bold rounded-lg border transition cursor-pointer text-left px-3 ${
+                      exceptionType === key
+                        ? 'bg-sky-950/30 border-sky-500/40 text-sky-400'
+                        : 'border-slate-800 text-slate-500 hover:border-slate-700'
+                    }`}
+                  >
+                    {val.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <button
+              onClick={handleTrigger}
+              disabled={isSimulating}
+              className="w-full py-2 bg-red-500 text-white font-bold text-xs rounded-lg hover:bg-red-400 transition cursor-pointer disabled:opacity-40"
+            >
+              🔥 Trigger Exception
+            </button>
+          </div>
+        </div>
+
+        {/* Visualizer Flow */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 flex flex-col justify-between">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">Request Pipeline</h4>
+            <div className="space-y-2">
+              {steps.map((step, idx) => {
+                const isActive = activeStep === idx;
+                const isPassed = activeStep > idx && activeStep !== -1;
+                const isException = idx === 3 && (isPassed || isActive);
+                const isCrash = idx === 4 && !hasMiddleware && (isPassed || (activeStep === 4 && !isSimulating));
+
+                return (
+                  <div key={idx}>
+                    <div className={`p-2.5 rounded-lg border transition-all duration-300 flex items-center justify-between ${
+                      isActive
+                        ? isException
+                          ? 'border-red-500/60 bg-red-950/30 shadow-md ring-1 ring-red-500/20'
+                          : 'border-primary bg-sky-950/20 shadow-md ring-1 ring-primary/20'
+                        : isCrash
+                          ? 'border-red-500/40 bg-red-950/20'
+                          : isPassed
+                            ? 'border-slate-850 bg-slate-900/20 opacity-60'
+                            : 'border-slate-900 bg-slate-950/20'
+                    }`}>
+                      <div className="flex items-center gap-3">
+                        <span className="text-base">{step.icon}</span>
+                        <div>
+                          <div className={`text-xs font-bold ${isActive ? (isException ? 'text-red-400' : 'text-primary') : isCrash ? 'text-red-400' : 'text-slate-400'}`}>{step.title}</div>
+                          <div className="text-[10px] text-slate-550">{step.desc}</div>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        {isActive && !isException && <span className="text-[9px] font-bold text-primary animate-pulse">PROCESSING</span>}
+                        {isActive && isException && <span className="text-[9px] font-bold text-red-400 animate-pulse">THROWN!</span>}
+                        {isPassed && !isCrash && <span className="text-[9px] text-slate-650 font-bold">✓</span>}
+                        {isCrash && <span className="text-[9px] text-red-400 font-bold">💀 CRASH</span>}
+                      </div>
+                    </div>
+                    {idx < steps.length - 1 && (
+                      <div className="flex justify-center my-0.5">
+                        <span className={`text-[10px] ${isActive ? (isException ? 'text-red-400 animate-pulse' : 'text-primary animate-pulse') : 'text-slate-800'}`}>▼</span>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Response Preview */}
+          {response && (
+            <div className={`mt-4 p-3 rounded-lg border font-mono text-[9px] ${
+              response.type === 'friendly'
+                ? 'bg-emerald-950/20 border-emerald-500/30'
+                : 'bg-red-950/20 border-red-500/30'
+            }`}>
+              <div className="flex justify-between items-center mb-1.5">
+                <span className={`font-bold text-[10px] ${response.type === 'friendly' ? 'text-emerald-400' : 'text-red-400'}`}>
+                  {response.type === 'friendly' ? '✅ Customer Response' : '💀 Raw Stack Trace'}
+                </span>
+                <span className={`text-[9px] font-bold ${response.code === 500 ? 'text-red-400' : 'text-amber-400'}`}>
+                  HTTP {response.code}
+                </span>
+              </div>
+              <pre className={`whitespace-pre-wrap leading-relaxed ${response.type === 'friendly' ? 'text-emerald-300' : 'text-red-300'}`}>
+                {response.body}
+              </pre>
+            </div>
+          )}
+
+          {/* Console logs */}
+          <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 font-mono text-[9px] max-h-[120px] overflow-y-auto mt-3 space-y-0.5">
+            {logs.map((logStr, i) => {
+              const isError = logStr.includes('EXCEPTION') || logStr.includes('EXPOSED') || logStr.includes('NO MIDDLEWARE') || logStr.includes('Stack');
+              const isSuccess = logStr.includes('caught') || logStr.includes('Logger') || logStr.includes('Response:');
+              return (
+                <div key={i} className={isError ? 'text-red-400' : isSuccess ? 'text-emerald-450' : 'text-sky-405'}>
+                  {logStr}
+                </div>
+              );
+            })}
+            {logs.length === 0 && <span className="text-slate-700 italic">Console is empty. Trigger an exception to begin.</span>}
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 75. ASP.NET Core Logging Demo (Episode 75)
+function AspNetLoggingDemo() {
+  const [logs, setLogs] = useState([]);
+  const [filter, setFilter] = useState('all'); // 'all', 'info', 'warning', 'error', 'critical'
+  const [isRunning, setIsRunning] = useState(false);
+  const [eventIndex, setEventIndex] = useState(0);
+  const [log, setLog] = useState('Click "Start CCTV Feed" to simulate real-time application logging.');
+
+  const events = [
+    { time: '09:00:01', level: 'info', source: 'Middleware', message: 'HTTP GET /api/users received from 192.168.1.45' },
+    { time: '09:00:02', level: 'info', source: 'UserController', message: 'GetUsers() action invoked' },
+    { time: '09:00:02', level: 'info', source: 'UserService', message: 'Fetching all users from database...' },
+    { time: '09:00:03', level: 'info', source: 'UserRepository', message: 'Executing SELECT * FROM Users' },
+    { time: '09:00:04', level: 'info', source: 'UserService', message: 'Found {Count: 42} users successfully' },
+    { time: '09:00:05', level: 'info', source: 'Middleware', message: 'HTTP 200 OK returned in 312ms' },
+    { time: '09:01:00', level: 'info', source: 'Middleware', message: 'HTTP POST /api/orders received from 10.0.0.12' },
+    { time: '09:01:01', level: 'warning', source: 'OrderService', message: 'Stock running low: Only 2 Burgers remaining' },
+    { time: '09:01:02', level: 'info', source: 'OrderService', message: 'User {UserId: 1023} placed order {OrderId: 5567}' },
+    { time: '09:02:00', level: 'info', source: 'Middleware', message: 'HTTP GET /api/payments/status received' },
+    { time: '09:02:01', level: 'error', source: 'PaymentService', message: 'Payment gateway timeout after 30000ms for OrderId: 5567' },
+    { time: '09:02:01', level: 'error', source: 'ExceptionMiddleware', message: 'SqlException: Connection to payment DB failed' },
+    { time: '09:03:00', level: 'warning', source: 'HealthCheck', message: 'Database response time exceeded 5000ms threshold' },
+    { time: '09:04:00', level: 'critical', source: 'Kestrel', message: 'Memory usage at 95%! Application may become unresponsive' },
+    { time: '09:04:30', level: 'info', source: 'Middleware', message: 'HTTP GET /api/menu received from 172.16.0.8' },
+    { time: '09:04:31', level: 'info', source: 'MenuService', message: 'Returning cached menu (TTL: 300s)' }
+  ];
+
+  const badLogExamples = [
+    { message: '_logger.LogInformation("Password123!")', why: 'Raw password logged!' },
+    { message: '_logger.LogInformation(jwtToken)', why: 'JWT token exposed in logs!' },
+    { message: '_logger.LogInformation("CC: 4532-XXXX-XXXX-1234")', why: 'Credit card number logged!' }
+  ];
+
+  const handleStart = () => {
+    setIsRunning(true);
+    setEventIndex(0);
+    setLogs([]);
+    setLog('📹 CCTV Feed active — recording events...');
+  };
+
+  useEffect(() => {
+    if (!isRunning || eventIndex >= events.length) {
+      if (eventIndex >= events.length && isRunning) {
+        setIsRunning(false);
+        setLog('📹 CCTV Feed complete. Use the filter to search by log level.');
+      }
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      setLogs(prev => [...prev, events[eventIndex]]);
+      setEventIndex(prev => prev + 1);
+    }, 600);
+
+    return () => clearTimeout(timer);
+  }, [isRunning, eventIndex]);
+
+  const handleReset = () => {
+    setIsRunning(false);
+    setEventIndex(0);
+    setLogs([]);
+    setLog('Simulator reset. Click Start CCTV Feed to begin.');
+  };
+
+  const getLevelStyle = (level) => {
+    switch (level) {
+      case 'info': return { bg: 'bg-sky-950/30', border: 'border-sky-500/30', text: 'text-sky-400', badge: 'ℹ️ INFO' };
+      case 'warning': return { bg: 'bg-amber-950/30', border: 'border-amber-500/30', text: 'text-amber-400', badge: '⚠️ WARN' };
+      case 'error': return { bg: 'bg-red-950/30', border: 'border-red-500/30', text: 'text-red-400', badge: '❌ ERROR' };
+      case 'critical': return { bg: 'bg-purple-950/30', border: 'border-purple-500/30', text: 'text-purple-400', badge: '☠️ CRITICAL' };
+      default: return { bg: 'bg-slate-950/30', border: 'border-slate-500/30', text: 'text-slate-400', badge: 'LOG' };
+    }
+  };
+
+  const filteredLogs = filter === 'all' ? logs : logs.filter(l => l.level === filter);
+
+  const levelCounts = {
+    info: logs.filter(l => l.level === 'info').length,
+    warning: logs.filter(l => l.level === 'warning').length,
+    error: logs.filter(l => l.level === 'error').length,
+    critical: logs.filter(l => l.level === 'critical').length
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Controls Panel */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[380px] md:col-span-1">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">📹 CCTV Controls</h4>
+
+            {/* Level Counters */}
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { key: 'info', label: 'ℹ️ Info', color: 'text-sky-400' },
+                { key: 'warning', label: '⚠️ Warn', color: 'text-amber-400' },
+                { key: 'error', label: '❌ Error', color: 'text-red-400' },
+                { key: 'critical', label: '☠️ Crit', color: 'text-purple-400' }
+              ].map(lv => (
+                <button
+                  key={lv.key}
+                  onClick={() => setFilter(filter === lv.key ? 'all' : lv.key)}
+                  className={`p-2 rounded-lg border text-center transition cursor-pointer ${
+                    filter === lv.key
+                      ? 'border-primary bg-sky-950/20'
+                      : 'border-slate-800 hover:border-slate-700'
+                  }`}
+                >
+                  <div className={`text-sm font-bold ${lv.color}`}>{levelCounts[lv.key]}</div>
+                  <div className="text-[8px] text-slate-550 font-bold uppercase">{lv.label}</div>
+                </button>
+              ))}
+            </div>
+
+            <button
+              onClick={handleStart}
+              disabled={isRunning}
+              className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 transition cursor-pointer disabled:opacity-40"
+            >
+              Start CCTV Feed
+            </button>
+            <button
+              onClick={handleReset}
+              className="w-full py-1 bg-slate-900 border border-slate-800 text-slate-450 font-bold text-[10px] rounded-lg hover:border-slate-700 transition cursor-pointer"
+            >
+              Reset
+            </button>
+
+            {/* Bad Logging Warning */}
+            <div className="bg-red-950/20 border border-red-500/20 rounded-lg p-2.5 space-y-1.5">
+              <span className="text-[9px] text-red-400 font-bold uppercase">❌ Never Log These</span>
+              {badLogExamples.map((bad, i) => (
+                <div key={i} className="text-[8px] font-mono">
+                  <div className="text-red-300">{bad.message}</div>
+                  <div className="text-red-500/70">↳ {bad.why}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Log Feed */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 flex flex-col justify-between">
+          <div>
+            <div className="flex justify-between items-center mb-4">
+              <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">Live Log Feed</h4>
+              <div className="flex items-center gap-2">
+                {isRunning && <span className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>}
+                <span className="text-[9px] text-slate-550 font-bold uppercase">
+                  {isRunning ? 'RECORDING' : filteredLogs.length > 0 ? `${filteredLogs.length} entries` : 'IDLE'}
+                </span>
+              </div>
+            </div>
+
+            <div className="space-y-1.5 max-h-[320px] overflow-y-auto">
+              {filteredLogs.map((entry, idx) => {
+                const style = getLevelStyle(entry.level);
+                return (
+                  <div key={idx} className={`p-2 rounded-lg border ${style.bg} ${style.border} flex items-start gap-2.5 transition-all duration-200`}>
+                    <span className="text-[8px] text-slate-600 font-mono shrink-0 mt-0.5">{entry.time}</span>
+                    <span className={`text-[8px] font-bold shrink-0 ${style.text}`}>{style.badge}</span>
+                    <div className="min-w-0">
+                      <span className="text-[9px] text-slate-500 font-bold">[{entry.source}]</span>
+                      <span className={`text-[9px] ml-1.5 ${style.text}`}>{entry.message}</span>
+                    </div>
+                  </div>
+                );
+              })}
+              {filteredLogs.length === 0 && (
+                <div className="text-center py-8">
+                  <span className="text-slate-700 text-[10px] italic">
+                    {logs.length === 0 ? '📹 No recordings yet. Start the feed.' : 'No entries match the selected filter.'}
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
 export default LiveDemo;
+
+
+
+
+
+
+
+
 

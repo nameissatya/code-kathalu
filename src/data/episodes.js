@@ -6224,5 +6224,2055 @@ export const episodes = [
     traditional: 'Fat Controller: One giant controller with SQL queries, business logic, validation, and response formatting all mixed together.',
     reactWay: 'Thin Controller: Head Chef (Controller) coordinates → Kitchen Team (Service) cooks → Ingredients (Repository) fetched separately.'
   }
+},
+{
+  id: 63,
+  slug: 'aspnet-service-layer-kitchen',
+  title: 'Service Layer: The Master Kitchen',
+  category: 'Request Lifecycle',
+  difficulty: 'Easy',
+  readTime: '5 mins',
+  description: 'Learn how the Service Layer acts as the Master Kitchen in ASP.NET Core, containing all business logic, validations, and operations.',
+  language: 'ASP.NET Core',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Code Kathalu Smart Restaurant – Friday 8:30 PM\n\nNinna Junior ki Controller complete ga ardham ayyindi.\n\nHead Chef order receive chesi... Kitchen Team ki assign chesthadu.\n\nKani...',
+      messageEnglish: 'Code Kathalu Smart Restaurant – Friday 8:30 PM\n\nYesterday Junior fully understood the Controller.\n\nHead Chef receives the order and... assigns it to the Kitchen Team.\n\nBut...'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Actual ga food prepare chesedi evaru?',
+      messageEnglish: 'Sir... Who actually prepares the food?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Restaurant heart ekkada undo telusa? Kitchen.',
+      messageEnglish: 'Do you know where the heart of the restaurant is? The Kitchen.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nCustomer order chesadu.\n\n📋 Family Chicken Biryani\n\nHead Chef order ni kitchen ki pampinchadu.\n\nKitchen lo...\n👨‍🍳 Rice Master\n🍗 Chicken Master\n🥗 Salad Team\n🥤 Drinks Team\n\nAndaru parallel ga work start chesaru.',
+      messageEnglish: 'Twist\n\nA customer ordered a Family Chicken Biryani.\n\nHead Chef sent the order to the kitchen.\n\nIn the kitchen: Rice Master, Chicken Master, Salad Team, Drinks Team all started working in parallel.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Head Chef okkade cook cheyyaledu!',
+      messageEnglish: 'Sir... The Head Chef can\'t cook alone!'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Exactly. Kitchen Team complete business ni handle chesthundi.',
+      messageEnglish: 'Exactly. The Kitchen Team handles the complete business.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '🌐 Real ASP.NET Core Story\n\nController:\n_service.PlaceOrder(orderDto);\n\nActual magic...\n👇\nService Layer\n\nService decides:\n✅ Discount apply cheyyala?\n✅ Stock undha?\n✅ Customer active aa?\n✅ Payment valid aa?\n✅ Tax calculate cheyyala?\n\nController ki ivanni teliyavu.',
+      messageEnglish: 'Real ASP.NET Core Story\n\nController: _service.PlaceOrder(orderDto);\n\nActual magic... Service Layer.\n\nService decides: Is discount applicable? Is stock available? Is customer active? Is payment valid? Should tax be calculated? The controller doesn\'t know any of these.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '💻 Example\n\npublic class OrderService\n{\n    public void PlaceOrder(OrderDto order)\n    {\n        CheckStock();\n        CalculateDiscount();\n        CalculateGST();\n        SaveOrder();\n    }\n}',
+      messageEnglish: 'Example: The OrderService class coordinates internal methods for stock, discount, GST, and saving, encapsulating the business rules.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Actual business rules anni ikkade unnayi!',
+      messageEnglish: 'Sir... All actual business rules are here!'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Exactly.',
+      messageEnglish: 'Exactly.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Restaurant Version\nCustomer Order\n      │\n      ▼\n👨‍🍳 Head Chef\n      │\n      ▼\n🥘 Master Kitchen\n      │\n ┌────┼────────┐\n ▼    ▼        ▼\nStock Discount GST\nCheck Logic Logic\n      │\n      ▼\nFood Ready\n\n⚡ ASP.NET Flow\nHTTP Request\n      │\n      ▼\nController\n      │\n      ▼\n🔥 Service\n      │\n ┌────┼─────────┐\n ▼    ▼         ▼\nValidation Business Rules Calculations\n      │\n      ▼\nRepository',
+      messageEnglish: 'Restaurant: Order -> Head Chef -> Master Kitchen (Stock, Discount, GST) -> Food Ready\n\nASP.NET: Request -> Controller -> Service (Validation, Business Rules, Calculations) -> Repository'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Second Twist\n\nJunior service lo SQL rayadam start chesadu.\n\npublic void Create()\n{\n    SqlConnection connection = ...\n    SqlCommand command = ...\n}\n\nManager stop chesadu.',
+      messageEnglish: 'Second Twist\n\nJunior started writing SQL queries inside the service layer.\n\nThe Manager stopped him.'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Kitchen Team... Ingredients warehouse nundi direct collect cheyyadhu. Store Room employee untadu. Kitchen... Food prepare chesthundi, ingredients fetch cheyyadhu. Exactly alage... Service... SQL rayakudadhu, database direct access cheyyakudadhu.',
+      messageEnglish: 'The Kitchen Team doesn\'t collect ingredients directly from the warehouse. A Store Room employee does that. The kitchen prepares food, doesn\'t fetch raw items. Exactly like that, a Service should NOT write SQL or access the database directly.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Correct Design\nController\n     │\n     ▼\nService\n     │\n     ▼\nRepository\n     │\n     ▼\nDatabase',
+      messageEnglish: 'Correct Design: Controller -> Service -> Repository -> Database'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Third Twist\n\nCustomer order:\n📋 2 Burgers\n\nService:\n↓ Stock Check\n↓ Discount\n↓ GST\n↓ Payment Validation\n↓ Repository\n↓ Database\n↓ Return Success',
+      messageEnglish: 'Third Twist\n\nCustomer orders 2 Burgers. The Service executes: Stock Check -> Discount -> GST -> Payment Validation -> Repository -> Database -> Return Success.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Oka order venakala antha logic untundha!',
+      messageEnglish: 'Sir... Is there so much logic behind just one order!'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Professional applications lo... Business Logic antha Service layer lone untundi.',
+      messageEnglish: 'In professional applications... all Business Logic lives in the Service layer.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Service complete ga ardham ayyindi. Kani ingredients ekkadnundi vasthayi?',
+      messageEnglish: 'Sir... I fully understand the Service. But where do ingredients come from?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Kitchen ki direct warehouse access undadhu. Oka dedicated Store Manager untadu. Next Episode → ASP-EP08 – Repository Pattern... kitchen ki ingredients ela reach avuthayo decode cheddam. 😎',
+      messageEnglish: 'The kitchen doesn\'t have direct warehouse access. There is a dedicated Store Manager. Next Episode → ASP-EP08 – Repository Pattern... we will decode how ingredients reach the kitchen. 😎'
+    }
+  ],
+  concept: {
+    title: 'Service Layer in ASP.NET Core',
+    paragraphs: [
+      'The Service Layer is the central hub of an application where all business rules, calculations, and domain logic are implemented.',
+      '1. **Separation of Concerns**: By keeping business logic out of Controllers (coordinators) and Database access out of Services, we maintain a clean layered architecture.',
+      '2. **Business Rules Validation**: Checks such as stock availability, discounts calculation, GST/taxes addition, and payment validations must be handled in the Service layer.',
+      '3. **No Direct Database Access**: Services delegate database query executions to the Repository Layer rather than executing raw SQL or Entity Framework calls directly.',
+      '4. **Reusability**: Encapsulated business operations in services can be reused by different controllers or API endpoints (e.g., MVC controllers, Web APIs, background tasks).'
+    ]
+  },
+  liveDemo: {
+    type: 'aspnet-service-demo',
+    title: 'Master Kitchen Service Layer Simulator',
+    description: 'Place an order and watch the Service Layer coordinate Stock Check, Discount Calculation, GST addition, and Payment Verification step-by-step before calling the Repository.'
+  },
+  codeBlock: {
+    language: 'csharp',
+    filename: 'OrderService.cs',
+    code: 'public class OrderService\n{\n    private readonly IOrderRepository _repository;\n\n    public OrderService(IOrderRepository repository)\n    {\n        _repository = repository;\n    }\n\n    public void PlaceOrder(OrderDto order)\n    {\n        CheckStock(order.ItemId);\n        CalculateDiscount(order);\n        CalculateGST(order);\n        \n        _repository.Save(order);\n    }\n}'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Server',
+    analogy: 'The Master Kitchen Analogy',
+    traditional: 'Fat Controller / SQL in UI: Mixing business computations directly inside routing code or database scripts.',
+    reactWay: 'Service Layer: Master Kitchen (Service Layer) cooks the dish (executes business rules) → Store Room (Repository) supplies ingredients.'
+  }
+},
+{
+  id: 64,
+  slug: 'aspnet-repository-pattern-store',
+  title: 'Repository Pattern: The Smart Store Manager',
+  category: 'Request Lifecycle',
+  difficulty: 'Easy',
+  readTime: '5 mins',
+  description: 'Learn how the Repository Pattern acts as a Store Manager in ASP.NET Core, isolating the database logic from your business logic services.',
+  language: 'ASP.NET Core',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Code Kathalu Smart Restaurant – Friday 8:45 PM\n\nNinna Junior ki Service Layer complete ga ardham ayyindi.\n\nKitchen lo food prepare avuthundi.\n\nKani...',
+      messageEnglish: 'Code Kathalu Smart Restaurant – Friday 8:45 PM\n\nYesterday Junior fully understood the Service Layer.\n\nFood is being prepared in the kitchen.\n\nBut...'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Chicken... Rice... Vegetables... Ivi ekkadnundi vasthayi?',
+      messageEnglish: 'Sir... Chicken... Rice... Vegetables... Where do these come from?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Kitchen ki direct warehouse access undadhu.',
+      messageEnglish: 'The kitchen does not have direct warehouse access.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nKitchen lo...\n\n👨‍🍳 Rice Master sudden ga warehouse ki velladu.\n↓\nChicken Master inkoka warehouse ki velladu.\n↓\nSalad Team vere warehouse ki vellindi.\n\nComplete chaos.',
+      messageEnglish: 'Twist\n\nIn the kitchen...\n\nRice Master suddenly went to the warehouse.\n↓\nChicken Master went to another warehouse.\n↓\nSalad Team went to a different warehouse.\n\nComplete chaos.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Ila aithe time waste avuthundi!',
+      messageEnglish: 'Sir... This is a waste of time!'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Exactly. Anduke oka dedicated employee untadu.',
+      messageEnglish: 'Exactly. That is why there is a dedicated employee.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Store Manager Entry\n\n📦 Store Manager\n\nKitchen chepthundi...\n"Naaku 2 KG Rice kavali."\n\nStore Manager...\n↓ Warehouse ki velthadu.\n↓ Rice collect chesthadu.\n↓ Kitchen ki deliver chesthadu.\n\nKitchen ki warehouse location teliyalsina avasaram ledu.',
+      messageEnglish: 'Store Manager Entry\n\nStore Manager.\n\nKitchen says: "I need 2 KG Rice."\n\nStore Manager goes to warehouse, collects rice, and delivers it to the kitchen. The kitchen doesn\'t need to know the warehouse location.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '🌐 Real ASP.NET Core Story\n\nService chepthundi...\nNaaku User details kavali.\n\nRepository...\n↓ Database ki query pampisthundi.\n↓ Data fetch chesthundi.\n↓ Service ki return chesthundi.\n\nService ki SQL teliyalsina avasaram ledu.',
+      messageEnglish: 'Real ASP.NET Core Story\n\nService says: I need User details.\n\nRepository queries the database, fetches data, and returns it to the Service. The Service doesn\'t need to know SQL.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '💻 Example\n\nRepository Interface\npublic interface IUserRepository\n{\n    User GetById(int id);\n}\n\nRepository Implementation\npublic class UserRepository : IUserRepository\n{\n    public User GetById(int id)\n    {\n        return _context.Users.Find(id);\n    }\n}\n\nService\npublic class UserService\n{\n    private readonly IUserRepository _repository;\n    public UserService(IUserRepository repository)\n    {\n        _repository = repository;\n    }\n    public User GetUser(int id)\n    {\n        return _repository.GetById(id);\n    }\n}',
+      messageEnglish: 'Example: Defining an interface and implementation for UserRepository, then injecting it into UserService.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Service ki SQL emi teliyadu!',
+      messageEnglish: 'Sir... The Service doesn\'t know any SQL!'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Exactly.',
+      messageEnglish: 'Exactly.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Restaurant Version\n👨‍🍳 Kitchen\n      │\n      ▼\n📦 Store Manager\n      │\n      ▼\n🏬 Warehouse\n      │\n      ▼\n🥬 Ingredients\n\n⚡ ASP.NET Flow\nController\n      │\n      ▼\nService\n      │\n      ▼\n🔥 Repository\n      │\n      ▼\nDatabase',
+      messageEnglish: 'Restaurant: Kitchen -> Store Manager -> Warehouse -> Ingredients\n\nASP.NET: Controller -> Service -> Repository -> Database'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Second Twist\n\nJunior Service lo direct Entity Framework use chesadu.\n\n_context.Users.ToList();\n\nManager stop chesadu.',
+      messageEnglish: 'Second Twist\n\nJunior used Entity Framework directly inside the Service.\n\nThe Manager stopped him.'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Kitchen Store Manager ni bypass chesindi. Repu warehouse change ayithe? Anni kitchens ni modify cheyyali. Repository use chesthe... Warehouse change aina... Kitchen code marchalsina avasaram undadhu.',
+      messageEnglish: 'The kitchen bypassed the Store Manager. What if the warehouse changes tomorrow? We would have to modify all kitchens. If we use a Repository, even if the warehouse changes, the kitchen code doesn\'t need to change.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Why Repository?\n\nWithout Repository:\nService ➔ Database (Every Service needs database connection details)\n\nWith Repository:\nService ➔ Repository ➔ Database (Database changes updated in Repository only, Services untouched)',
+      messageEnglish: 'Why Repository: Without Repository, every Service must know DB details. With Repository, database changes are made in the Repository only, leaving Services untouched.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Third Twist\n\nJunior: "Sir... SQL Server badulu MongoDB use chesthe?"\n\nManager: "Kitchen ki difference teliyadu. Store Manager e warehouse aina handle chesthadu."\n\nExactly alage... Repository implementation marchithe saripothundi. Service same untundi.',
+      messageEnglish: 'Third Twist\n\nJunior: "Sir... What if we use MongoDB instead of SQL Server?"\n\nManager: "The kitchen won\'t know the difference. The Store Manager handles any warehouse."\n\nExactly like that, you just change the Repository implementation; the Service remains the same.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Repository database nundi data techhindi. Kani SQL queries evaru execute chestharu?',
+      messageEnglish: 'Sir... The Repository fetched data from the database. But who executes the SQL queries?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Store Manager ki warehouse language teliyadu. Ayana daggara inko smart assistant untadu.',
+      messageEnglish: 'The Store Manager doesn\'t know the warehouse language. He has a smart assistant.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... _context.Users.ToList() venakala... SQL query automatic ga ela generate avuthundi?',
+      messageEnglish: 'Sir... How is the SQL query automatically generated behind _context.Users.ToList()?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Adhe Entity Framework Core magic. Next Episode → ASP-EP09 – Entity Framework Core... C# code SQL ga ela maruthundo decode cheddam. 😎',
+      messageEnglish: 'That is the Entity Framework Core magic. Next Episode → ASP-EP09 – Entity Framework Core... we will decode how C# code turns into SQL. 😎'
+    }
+  ],
+  concept: {
+    title: 'Repository Pattern in ASP.NET Core',
+    paragraphs: [
+      'The Repository Pattern is a design pattern that mediates between the domain (Services) and data mapping layers (Database/ORM) using a collection-like interface.',
+      '1. **Abstraction**: Services interact with interfaces (e.g., `IUserRepository`) rather than concrete database contexts, fostering loose coupling.',
+      '2. **Decoupling Database Technology**: Switching from SQL Server to MongoDB only requires creating a new implementation of the repository interface; the Service layer remains untouched.',
+      '3. **Centralized Data Access**: All query logic (e.g., Entity Framework, Dapper, raw ADO.NET) is isolated within repository implementations, making maintenance and performance tuning simple.',
+      '4. **Testability**: Interfaces allow developers to mock database calls easily when writing unit tests for Service Layer logic.'
+    ]
+  },
+  liveDemo: {
+    type: 'aspnet-repository-demo',
+    title: 'Smart Store Manager Repository Simulator',
+    description: 'Switch the underlying Database Warehouse (SQL Server vs MongoDB) and watch the Repository translate the data requests while the Service Layer code remains completely unchanged.'
+  },
+  codeBlock: {
+    language: 'csharp',
+    filename: 'UserRepository.cs',
+    code: 'public interface IUserRepository\n{\n    IEnumerable<User> GetAll();\n}\n\npublic class SqlUserRepository : IUserRepository\n{\n    public IEnumerable<User> GetAll() => _context.Users.ToList();\n}\n\npublic class MongoUserRepository : IUserRepository\n{\n    public IEnumerable<User> GetAll() => _mongoCollection.Find(_ => true).ToList();\n}'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Database',
+    analogy: 'The Store Manager Analogy',
+    traditional: 'Direct DB queries in business code: Kitchen Staff leaving the kitchen to search warehouses directly for rice or chicken.',
+    reactWay: 'Repository Pattern: Kitchen (Service) asks Store Manager (Repository) for Ingredients (Data) ➔ Store Manager fetches it from Warehouse (Database).'
+  }
+},
+{
+  id: 65,
+  slug: 'aspnet-efcore-translator',
+  title: 'Entity Framework Core: The Smart Warehouse Translator',
+  category: 'Request Lifecycle',
+  difficulty: 'Easy',
+  readTime: '5 mins',
+  description: 'Learn how Entity Framework Core acts as a Smart Warehouse Translator in ASP.NET Core, converting C# objects into database SQL commands and tracking changes.',
+  language: 'ASP.NET Core',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Code Kathalu Smart Restaurant – Friday 9:00 PM\n\nNinna Junior ki Repository Pattern complete ga ardham ayyindi.\n\nStore Manager warehouse nundi ingredients techhadu.\n\nKani...',
+      messageEnglish: 'Code Kathalu Smart Restaurant – Friday 9:00 PM\n\nYesterday Junior fully understood the Repository Pattern.\n\nStore Manager brought ingredients from the warehouse.\n\nBut...'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Warehouse staff ki C# telusa?',
+      messageEnglish: 'Sir... Does the warehouse staff know C#?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Ledu. Warehouse vallaki oka language... Kitchen vallaki inko language.',
+      messageEnglish: 'No. Warehouse staff speak one language, kitchen staff speak another.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nKitchen cheppindi: "Naaku 5 KG Chicken kavali."\n\nWarehouse staff confuse. Vallaki ardham ayyedi...\n\nItem Code: CH-105\nQuantity: 5\nRack: B-12',
+      messageEnglish: 'Twist\n\nKitchen said: "I need 5 KG Chicken."\n\nWarehouse staff was confused. They only understand: Item Code: CH-105, Quantity: 5, Rack: B-12'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Languages different!',
+      messageEnglish: 'Sir... The languages are different!'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Exactly. Anduke oka translator untadu.',
+      messageEnglish: 'Exactly. That is why there is a translator.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Smart Translator Entry\n\n🧑‍💼 Warehouse Translator\n\nKitchen Language ➔ Warehouse Language ➔ Warehouse ➔ Warehouse Language ➔ Kitchen Language',
+      messageEnglish: 'Smart Translator Entry\n\nWarehouse Translator: translates kitchen language to warehouse language, and maps response back.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Kitchen ki warehouse language nerchukovalsina avasaram ledu!',
+      messageEnglish: 'Sir... The kitchen doesn\'t need to learn warehouse language!'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Exactly.',
+      messageEnglish: 'Exactly.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '🌐 Real ASP.NET Core Story\n\nDeveloper writes:\nvar users = _context.Users.ToList();\n\nDeveloper SQL rayaledu.\n\nEntity Framework Core internally:\nSELECT *\nFROM Users;\n\nDatabase SQL execute chesthundi.\n\nResults ni...\nList<User>\nga convert chesi return chesthundi.',
+      messageEnglish: 'Real ASP.NET Core Story\n\nDeveloper writes var users = _context.Users.ToList() without SQL. EF Core generates SELECT * FROM Users and maps results back to a C# List<User>.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... SQL automatic ga generate ayyinda!',
+      messageEnglish: 'Sir... Was the SQL query generated automatically!'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '💻 Example\n\npublic class AppDbContext : DbContext\n{\n    public DbSet<User> Users { get; set; }\n}\n\nUsage\nvar users = _context.Users.Where(x => x.Age > 18).ToList();\n\nInternally:\nSELECT *\nFROM Users\nWHERE Age > 18',
+      messageEnglish: 'Example: Defining AppDbContext, querying users with lambda filters, and the resulting SELECT query.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Restaurant Version\n👨‍🍳 Kitchen\n      │\n      ▼\n🧑‍💼 Translator\n      │\n      ▼\n🏬 Warehouse\n      │\n      ▼\nIngredients\n\n⚡ ASP.NET Flow\nRepository\n      │\n      ▼\nEntity Framework\n      │\n      ▼\nSQL Query\n      │\n      ▼\nDatabase',
+      messageEnglish: 'Restaurant: Kitchen -> Translator -> Warehouse -> Ingredients\n\nASP.NET: Repository -> EF Core -> SQL Query -> Database'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Second Twist\n\nJunior adigadu: "Sir... Data update ela?"\n\nDeveloper:\nuser.Name = "Venkat";\n_context.SaveChanges();\n\nEntity Framework internally:\nUPDATE Users\nSET Name=\'Venkat\'\nWHERE Id=1',
+      messageEnglish: 'Second Twist\n\nJunior asks: "Sir... How to update data?"\n\nDeveloper changes property and calls SaveChanges(). EF Core generates: UPDATE Users SET Name=\'Venkat\' WHERE Id=1'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Third Twist\n\nDeveloper:\n_context.Users.Add(user);\n_context.SaveChanges();\n\nEF internally:\nINSERT INTO Users(...) VALUES(...)\n\nDelete:\n_context.Users.Remove(user);\n_context.SaveChanges();\n↓\nInternally:\nDELETE FROM Users',
+      messageEnglish: 'Third Twist\n\nAdding: Add(user) -> INSERT INTO. Deleting: Remove(user) -> DELETE FROM. All automatic!'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... CRUD motham automatic!',
+      messageEnglish: 'Sir... All of CRUD is automatic!'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Exactly.',
+      messageEnglish: 'Exactly.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Change Tracking\n\nJunior: "Sir... SaveChanges() ki update cheyyalsina entity ela telustundi?"\n\nManager: "Translator daggara notebook untundi. Warehouse nundi vachhina item lo em change ayyindo note cheskuntadu."\n\nExactly alage... EF Core Change Tracker maintain chestundi:\nOriginal Object ➔ Modified Object ➔ Generate UPDATE SQL',
+      messageEnglish: 'Change Tracking: Junior asks how EF Core knows what to update. Manager explains the "translator\'s notebook". EF Core maintains a Change Tracker to detect differences and generate UPDATE SQL.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Browser → Kestrel → Middleware → Routing → Controller → Service → Repository → EF → Database... Complete journey connect ayyindi!',
+      messageEnglish: 'Sir... Browser -> Kestrel -> Middleware -> Routing -> Controller -> Service -> Repository -> EF -> Database... The complete journey is connected!'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Almost... Inka restaurant lo quality inspection migilindhi.',
+      messageEnglish: 'Almost... Still, the restaurant quality inspection is left.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Food customer ki pampinche mundu quality check evaru chestharu?',
+      messageEnglish: 'Sir... Who does the quality check before food is sent to the customer?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'ASP.NET Core lo kuda alanti inspectors untaru. Next Episode → ASP-EP10 – Filters... request and response ni inspect chese quality team ni decode cheddam. 😎',
+      messageEnglish: 'In ASP.NET Core as well, there are such inspectors. Next Episode → ASP-EP10 – Filters... we will decode the quality team that inspects requests and responses. 😎'
+    }
+  ],
+  concept: {
+    title: 'Entity Framework Core (EF Core)',
+    paragraphs: [
+      'Entity Framework Core is an Object-Relational Mapper (ORM) that enables .NET developers to work with a database using C# objects, eliminating the need to write most data-access code.',
+      '1. **LINQ to Entities**: Developers write queries in C# using Language Integrated Query (LINQ). EF Core translates these expressions into optimized SQL queries native to the target database.',
+      '2. **DbSet and DbContext**: The `DbContext` represents the database session, while `DbSet` properties represent tables. Querying and saving data is done through these collections.',
+      '3. **Change Tracking**: EF Core tracks changes made to entity objects retrieved from the database. When `SaveChanges()` is called, it automatically determines what has been added, modified, or deleted and generates corresponding SQL commands.',
+      '4. **Automatic Migration**: EF Core maps model class structures into database schemas and allows managing migrations programmatically.'
+    ]
+  },
+  liveDemo: {
+    type: 'aspnet-efcore-demo',
+    title: 'EF Core SQL Translator Simulator',
+    description: 'Write or select C# EF Core operations (Find, Query with lambda, Update, Add, Remove) and watch the Smart Translator dynamically convert the C# code into raw SQL commands in real time.'
+  },
+  codeBlock: {
+    language: 'csharp',
+    filename: 'AppDbContext.cs',
+    code: 'public class AppDbContext : DbContext\n{\n    public DbSet<User> Users { get; set; }\n}\n\n// Reading\nvar users = _context.Users.Where(u => u.Age > 18).ToList();\n\n// Updating\nvar user = _context.Users.Find(1);\nuser.Name = "Venkat";\n_context.SaveChanges();'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'ExchangeAlt',
+    analogy: 'The Warehouse Translator Analogy',
+    traditional: 'Manual SQL Commands: Hand-writing raw string SQL statements, managing parameters manually, and looping through database readers to map fields.',
+    reactWay: 'EF Core: Developer writes C# ➔ Warehouse Translator (EF Core) converts it to Database SQL commands ➔ maps results back to C# Objects.'
+  }
+},
+{
+  id: 66,
+  slug: 'aspnet-filters-inspector',
+  title: 'Filters: The Restaurant Quality Inspection',
+  category: 'Request Lifecycle',
+  difficulty: 'Easy',
+  readTime: '5 mins',
+  description: 'Learn how Filters act as Quality Inspectors in ASP.NET Core, executing code before and after Controller actions to handle authorization, logging, and exceptions.',
+  language: 'ASP.NET Core',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Code Kathalu Smart Restaurant – Friday 9:15 PM\n\nNinna Junior ki Entity Framework Core complete ga ardham ayyindi.\n\nFood prepare ayyindi.\n\nCustomer ki serve cheyyadaniki ready.\n\nKani...',
+      messageEnglish: 'Code Kathalu Smart Restaurant – Friday 9:15 PM\n\nYesterday Junior fully understood Entity Framework Core.\n\nFood is prepared.\n\nReady to serve to customer.\n\nBut...'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Food direct customer ki pampisthara?',
+      messageEnglish: 'Sir... Will you send food directly to the customer?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: '5-Star Restaurant lo... Quality check lekunda okka plate kuda bayataki velladhu.',
+      messageEnglish: 'In a 5-Star Restaurant... not a single plate goes out without a quality check.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nKitchen lo...\n🍔 Burger ready.\n\nJunior immediate ga customer ki pampinchaboyadu. Manager stop chesadu.',
+      messageEnglish: 'Twist\n\nIn the kitchen, the Burger is ready. Junior immediately tried to send it to the customer. Manager stopped him.'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Wait! Mundu inspection.\n\n🧹 Plate Clean aa? ➔ 🥗 Correct Order aa? ➔ 🌶️ Extra Spice correct aa? ➔ ✅ Approve ➔ Customer',
+      messageEnglish: 'Wait! First inspection. Plate Clean? -> Correct Order? -> Extra Spice correct? -> Approve -> Customer'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Food prepare ayyaka kuda checking untundha?',
+      messageEnglish: 'Sir... Is there still a check after the food is prepared?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Exactly.',
+      messageEnglish: 'Exactly.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Quality Inspector Entry\n\nRestaurant lo...\n\n👨‍🔬 Quality Inspector\n\nResponsibilities: Order verify, Quality verify, Errors detect, Approval.\n\nExactly alage... ASP.NET Core lo... Filters',
+      messageEnglish: 'Quality Inspector Entry\n\nIn the restaurant: Quality Inspector. Responsibilities: Order verify, Quality verify, Errors detect, Approval.\n\nExactly like that in ASP.NET Core... Filters.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '🌐 Real ASP.NET Story\n\nBrowser ➔ Request ➔ Controller ➔ Action Execute ➔ Response.\n\nKani...\n\nController execute avvadaniki mundu... Filters run avuthayi.\n\nResponse pampinche mundu... Malli Filters run avuthayi.',
+      messageEnglish: 'Real ASP.NET Story\n\nBrowser -> Request -> Controller -> Action Execute -> Response.\n\nBut... before Controller executes, Filters run. Before Response is sent, Filters run again.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '💻 Example\n\npublic class LogFilter : ActionFilterAttribute\n{\n    public override void OnActionExecuting(ActionExecutingContext context)\n    {\n        Console.WriteLine("Before Action");\n    }\n    public override void OnActionExecuted(ActionExecutedContext context)\n    {\n        Console.WriteLine("After Action");\n    }\n}\n\nController:\n[LogFilter]\npublic IActionResult GetUsers()\n{\n    return Ok();\n}\n\nOutput:\nBefore Action\nController Executed\nAfter Action',
+      messageEnglish: 'Example: Creating a LogFilter which runs OnActionExecuting (Before) and OnActionExecuted (After).'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Controller mundu kuda code execute ayyindi!',
+      messageEnglish: 'Sir... Code executed even before the Controller!'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Exactly.',
+      messageEnglish: 'Exactly.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Restaurant Version\nCustomer Order\n      │\n      ▼\n👨‍🔬 Quality Inspector\n      │\n      ▼\n👨‍🍳 Chef\n      │\n      ▼\n👨‍🔬 Final Inspection\n      │\n      ▼\nCustomer\n\n⚡ ASP.NET Flow\nRequest ➔ Filter ➔ Controller ➔ Response ➔ Filter',
+      messageEnglish: 'Restaurant Version: Order -> Quality Inspector -> Chef -> Final Inspection -> Customer\n\nASP.NET Flow: Request -> Filter -> Controller -> Response -> Filter'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Second Twist\n\nCustomer allergy mention chesadu: ⚠️ No Peanuts. Inspector check chesadu. Kitchen mistake. ❌ Reject. Customer daggaraki vellaledu.\n\nExactly alage... Filter request ni stop cheyyagaladu. Controller execute avvakapovachu.',
+      messageEnglish: 'Second Twist\n\nCustomer mentioned allergy: No Peanuts. Inspector checked, kitchen made a mistake, so they Reject. It didn\'t reach the customer. Exactly like that, a Filter can stop the request, and the Controller may never execute.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '💻 Authorization Filter Example\n\n[Authorize]\npublic IActionResult Profile()\n{\n    return Ok();\n}\n\nUser login avvakapothe... 401 Unauthorized. Controller execute avvadhu.',
+      messageEnglish: 'Authorization Filter Example: [Authorize] attribute returns 401 Unauthorized if user is not logged in, and the Controller never executes.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Controller reach avvakundane stop ayyindi!',
+      messageEnglish: 'Sir... It stopped before even reaching the Controller!'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Exactly.',
+      messageEnglish: 'Exactly.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Types of Filters\n\n🟢 Authorization Filter (Login Check)\n🔵 Resource Filter (Performance & Caching)\n🟡 Action Filter (Before/After Controller)\n🟣 Exception Filter (Error Handling)\n🟠 Result Filter (Before Response)',
+      messageEnglish: 'Types of Filters: Authorization Filter (Login), Resource Filter (Caching), Action Filter (Before/After Action), Exception Filter (Error Handling), Result Filter (Before Response).'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Restaurant lo members, VIP customers ki special entry untundi kada?',
+      messageEnglish: 'Sir... VIP customers and members have special entry in restaurants right?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Exactly. Anduru kitchen varaku vellaleru.',
+      messageEnglish: 'Exactly. Not everyone can access the kitchen.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Login unna vallaki matrame access... Admin ki vere permissions... Guest ki vere permissions... Ela manage chestharu?',
+      messageEnglish: 'Sir... Access only for logged in users, different permissions for Admin, different for Guest... How is this managed?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Adhe Authentication & Authorization. Next Episode → ASP-EP11 – Authentication & Authorization... restaurant entry system ni decode cheddam. 😎',
+      messageEnglish: 'That is Authentication & Authorization. Next Episode → ASP-EP11 – Authentication & Authorization... we will decode the restaurant entry system. 😎'
+    }
+  ],
+  concept: {
+    title: 'Filters in ASP.NET Core',
+    paragraphs: [
+      'Filters in ASP.NET Core allow running code before or after specific stages in the request processing pipeline. They help cross-cut concerns like logging, caching, and authorization.',
+      '1. **Pipeline Execution**: Request flows through filters. If a filter sets a result (e.g. returns 401), the rest of the pipeline is short-circuited and the request stops immediately.',
+      '2. **Action Filters**: Run code immediately before and after an action method executes. The `OnActionExecuting` runs before, and `OnActionExecuted` runs after.',
+      '3. **Authorization Filters**: The first filters run in the pipeline, checking permissions (e.g., using the `[Authorize]` attribute) to ensure users have access before executing controllers.',
+      '4. **Exception Filters**: Capture unhandled exceptions that occur during action method execution, allowing custom error handling and response formatting.',
+      '5. **Result Filters**: Execute immediately before and after action results are serialized and sent to the client as responses.'
+    ]
+  },
+  liveDemo: {
+    type: 'aspnet-filters-demo',
+    title: 'Quality Inspector Filter Simulator',
+    description: 'Toggle different types of filters (Authorization, Action, Exception) and send customer orders to see how filters inspect, modify, or block requests before they reach the Controller.'
+  },
+  codeBlock: {
+    language: 'csharp',
+    filename: 'QualityController.cs',
+    code: '[Authorize] // Authorization Filter\n[LogFilter] // Action Filter\npublic class QualityController : ControllerBase\n{\n    [HttpGet]\n    [TypeFilter(typeof(CustomExceptionFilter))] // Exception Filter\n    public IActionResult GetOrder()\n    {\n        return Ok("Delicious Burger");\n    }\n}'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Eye',
+    analogy: 'The Quality Inspector Analogy',
+    traditional: 'Scattered checks: Writing duplicate login verification and error handling try-catches in every single controller method.',
+    reactWay: 'Filters: Quality Inspector (Filter) checks the plate before and after the Chef (Controller) works ➔ rejects bad plates immediately.'
+  }
+},
+{
+  id: 67,
+  slug: 'aspnet-auth-vip-entry',
+  title: 'Authentication & Authorization: The VIP Restaurant Entry',
+  category: 'Request Lifecycle',
+  difficulty: 'Easy',
+  readTime: '5 mins',
+  description: 'Learn the difference between Authentication (Who are you?) and Authorization (What can you access?) through the VIP Restaurant Entry Story in ASP.NET Core.',
+  language: 'ASP.NET Core',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Code Kathalu Smart Restaurant – Friday 9:30 PM\n\nNinna Junior ki Filters complete ga ardham ayyayi.\n\nQuality inspection complete.\n\nKani... Restaurant lo oka special area undi.\n\n🌟 VIP Dining Hall\n\nAndaru akkadiki vellaleru.',
+      messageEnglish: 'Code Kathalu Smart Restaurant – Friday 9:30 PM\n\nYesterday Junior fully understood Filters.\n\nQuality inspection is complete.\n\nBut... there is a special area in the restaurant: VIP Dining Hall. Not everyone can go there.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Customer restaurant loki vachhadu. VIP hall loki direct vellipovacha?',
+      messageEnglish: 'Sir... Customer came to the restaurant. Can they directly enter the VIP hall?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'First... ayana evaro teliyali.',
+      messageEnglish: 'First... we need to know who he is.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nOka customer vachhadu: "VIP Table kavali."\n\nReception adigindi: 🪪 "Membership Card undha?"\n\nCustomer: "Ledu."\n↓\n❌ Entry denied.\n\nInko customer vachhadu: 🪪 Gold Membership\n↓\nReception verify chesindi ➔ ✅ Entry allowed.\n\nKani... VIP Hall kaadhu. Only Regular Hall.',
+      messageEnglish: 'Twist\n\nA customer came: "I want a VIP Table." Reception asked: "Do you have a Membership Card?" Customer: "No." -> Entry denied.\n\nAnother customer came with Gold Membership. Reception verified -> Entry allowed. But not to the VIP Hall, only Regular Hall.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Card undi kada!',
+      messageEnglish: 'Sir... But they have the card!'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Card undadam okati... VIP permission undadam inkoti.',
+      messageEnglish: 'Having the card is one thing... having VIP permission is another.'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Restaurant lo rendu questions.\n\nQuestion 1: Nuvvu evaru? ➔ 🪪 Membership verify ➔ 🔥 Authentication\n\nQuestion 2: Nuvvu ekkadiki vellachu? ➔ Membership type check ➔ 🔥 Authorization',
+      messageEnglish: 'Two questions in the restaurant. Q1: Who are you? -> Membership verification -> Authentication. Q2: Where can you go? -> Membership type check -> Authorization.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '🌐 Real ASP.NET Story\n\nBrowser request ➔ GET /admin ➔ Authentication (Identity verify) ➔ Authorization (Role check) ➔ Controller.',
+      messageEnglish: 'Real ASP.NET Story\n\nBrowser request -> GET /admin -> Authentication (Verify Identity) -> Authorization (Verify Role) -> Controller.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '💻 Example\n\n[Authorize]\npublic IActionResult Profile()\n{\n    return Ok();\n}\n\nUser login lekapothe... 401 Unauthorized. Controller execute avvadhu.',
+      messageEnglish: 'Example: [Authorize] attribute returns 401 Unauthorized if the user is not authenticated, short-circuiting the request.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '💻 Role Based Authorization\n\n[Authorize(Roles="Admin")]\npublic IActionResult Dashboard()\n{\n    return Ok();\n}\n\nLogged in user... Role = User ➔ 403 Forbidden.',
+      messageEnglish: 'Role Based Authorization: [Authorize(Roles="Admin")] returns 403 Forbidden if a logged-in user with role "User" attempts to access the Admin Dashboard.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Login ayyadu... Kani access ivvaledu!',
+      messageEnglish: 'Sir... He logged in... but access was not given!'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Exactly.',
+      messageEnglish: 'Exactly.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Restaurant Version\nCustomer ➔ 🪪 Membership Check (Authentication) ➔ ⭐ Permission Check (Authorization) ➔ VIP Hall\n\n⚡ ASP.NET Flow\nBrowser ➔ Authentication ➔ Authorization ➔ Controller',
+      messageEnglish: 'Restaurant: Customer -> Membership Card (Authentication) -> Permission (Authorization) -> VIP Hall\n\nASP.NET: Browser -> Authentication -> Authorization -> Controller'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Second Twist\n\nRestaurant lo...\n🪪 Silver Member ➔ Regular Hall\n🪪 Gold Member ➔ VIP Hall\n🪪 Platinum Member ➔ Private Cabin\n\nExactly alage... ASP.NET lo... Claims, Roles, Policies, Permissions different access levels decide chesthayi.',
+      messageEnglish: 'Second Twist\n\nRestaurant membership tiers: Silver (Regular), Gold (VIP), Platinum (Private Cabin).\n\nExactly like that, in ASP.NET Core: Claims, Roles, Policies, and Permissions decide different access levels.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '💻 JWT Example\n\nClient login ➔ Server (JWT Token generate) ➔ Browser (Token store) ➔ Next Request (Authorization: Bearer Token) ➔ Authentication Middleware (Verify Token) ➔ Authorization ➔ Controller.',
+      messageEnglish: 'JWT Example: Client login -> Server generates JWT -> Browser stores token -> Next Request attaches Bearer token -> Authentication Middleware verifies token -> Authorization check -> Controller.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Browser request complete ga database varaku travel ayyindi. Response malli browser ki ela return avuthundi?',
+      messageEnglish: 'Sir... The browser request traveled all the way to the database. How does the response return back to the browser?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Adhe final journey.',
+      messageEnglish: 'That is the final journey.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Response reverse journey ela untundi?',
+      messageEnglish: 'Sir... What does the response\'s reverse journey look like?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Adhi mana final episode. Next Episode → ASP-EP12 – Complete Request & Response Lifecycle... browser click nundi browser response varaku complete movie chuddam. 😎',
+      messageEnglish: 'That is our final episode. Next Episode → ASP-EP12 – Complete Request & Response Lifecycle... let\'s watch the complete movie from browser click to browser response. 😎'
+    }
+  ],
+  concept: {
+    title: 'Authentication vs Authorization',
+    paragraphs: [
+      'Authentication and Authorization are two distinct security layers that protect access to application resources and endpoints.',
+      '1. **Authentication (Who are you?)**: The process of verifying a user\'s identity. Typically done via credentials (username/password), social logins, API keys, or JWT tokens.',
+      '2. **Authorization (What can you do?)**: The process of verifying whether an authenticated identity has permissions to access a specific resource (e.g., admin panels, roles, claims, or policies).',
+      '3. **Execution Order**: Authentication always runs first. You cannot authorize a user whose identity has not yet been verified.',
+      '4. **HTTP Status Codes**: If authentication fails, the server returns `401 Unauthorized`. If authentication succeeds but authorization fails (lacking required roles/permissions), the server returns `403 Forbidden`.',
+      '5. **JWT (JSON Web Token)**: A compact, URL-safe token format containing user claims (e.g., identity, roles) that is signed by the server and sent by the client in HTTP `Authorization: Bearer <token>` headers.'
+    ]
+  },
+  liveDemo: {
+    type: 'aspnet-auth-demo',
+    title: 'VIP Restaurant Access Simulator',
+    description: 'Toggle your identity (Unauthenticated vs Regular vs VIP) and try accessing Regular or VIP endpoints. Watch the middleware checks and HTTP return status (401 vs 403 vs 200) execute step-by-step.'
+  },
+  codeBlock: {
+    language: 'csharp',
+    filename: 'VIPController.cs',
+    code: '// Authentication check (Must be logged in)\n[Authorize]\npublic class VIPController : ControllerBase\n{\n    // Regular endpoint (All authenticated users)\n    [HttpGet("regular")]\n    public IActionResult GetRegularInfo() => Ok("Regular Hall Data");\n\n    // VIP endpoint (Requires Admin role)\n    [Authorize(Roles = "Admin")]\n    [HttpGet("vip")]\n    public IActionResult GetVIPInfo() => Ok("VIP Dining Cabin Access Allowed!");\n}'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Lock',
+    analogy: 'The VIP Restaurant Entry Analogy',
+    traditional: 'Confusing identity with permission: Treating "is logged in" checking as sufficient to allow administrative operations or page updates.',
+    reactWay: 'Authentication (Membership Card): verifies you are a customer. Authorization (VIP Pass): verifies which dining halls you have the right to enter.'
+  }
+},
+{
+  id: 68,
+  slug: 'aspnet-lifecycle-movie',
+  title: 'Request & Response Lifecycle: The Restaurant Movie',
+  category: 'Request Lifecycle',
+  difficulty: 'Medium',
+  readTime: '7 mins',
+  description: 'Trace the entire end-to-end journey of a request flowing through the entire ASP.NET Core architecture and back.',
+  language: 'ASP.NET Core',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Code Kathalu Smart Restaurant – Friday 10:00 PM\n\n12 episodes complete.\n\nJunior ippudu almost complete restaurant system ni ardham chesukunnadu.\n\nKani oka last doubt.',
+      messageEnglish: 'Code Kathalu Smart Restaurant – Friday 10:00 PM\n\n12 episodes complete.\n\nJunior now almost fully understands the entire restaurant system.\n\nBut one last doubt.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Manam Kestrel, Middleware, Routing, Controller, Service, Repository, EF Core, Authentication, Authorization anni separate separate ga nerchukunnam. Kani real request vachinappudu complete movie ela untundi?',
+      messageEnglish: 'Sir... We learned Kestrel, Middleware, Routing, Controller, Service, Repository, EF Core, Authentication, and Authorization separately. But when a real request comes, what does the complete movie look like?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Manager smile chesadu. Lights off. Projector on. 🎥',
+      messageEnglish: 'The Manager smiled. Lights off. Projector on. 🎥'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '🍔 Scene 1 — Customer Click\n\nCustomer mobile open chesadu. Click: GET /menu. Request internet lo travel ayyindi.',
+      messageEnglish: 'Scene 1 — Customer Click: Customer opens mobile, clicks GET /menu. Request travels through the internet.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '🍔 Scene 2 — Restaurant Gate\n\n🚪 Gate daggara Kestrel Server: "Welcome." Request receive chesi pipeline ki pampinchindi.',
+      messageEnglish: 'Scene 2 — Restaurant Gate: Kestrel Server receives the request at the gate and passes it to the pipeline.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '🍔 Scene 3 — Security Checkpoints\n\nMiddleware start ➔ Logging ➔ Authentication ➔ Authorization ➔ CORS.',
+      messageEnglish: 'Scene 3 — Security Checkpoints: Middleware starts processing (Logging -> Authentication -> Authorization -> CORS).'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '🍔 Scene 4 — Smart Waiter\n\nRouting chusindi: GET /menu. MenuController correct destination identify chesindi.',
+      messageEnglish: 'Scene 4 — Smart Waiter: Routing matches GET /menu and maps it to MenuController.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '🍔 Scene 5 — Translator\n\nModel Binder request ni .NET Object ga convert chesindi.',
+      messageEnglish: 'Scene 5 — Translator: Model Binder translates the raw request into a strongly-typed .NET Object.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '🍔 Scene 6 — Head Chef\n\nController order receive chesadu. Business logic rayaledu. Kitchen ki assign chesadu.',
+      messageEnglish: 'Scene 6 — Head Chef: Controller receives the order object. Coordinates instead of writing business logic. Delegates to the kitchen.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '🍔 Scene 7 — Master Kitchen\n\nService ➔ Stock check ➔ Discount ➔ Tax ➔ Business Rules ➔ Repository call.',
+      messageEnglish: 'Scene 7 — Master Kitchen: Service processes business rules (Stock Check -> Discount -> Tax) and calls Repository.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '🍔 Scene 8 — Store Manager\n\nRepository: Database data kavali ani decide chesadu. Entity Framework ni call chesadu.',
+      messageEnglish: 'Scene 8 — Store Manager: Repository decides to fetch data from the warehouse and invokes Entity Framework.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '🍔 Scene 9 — Smart Translator\n\nEntity Framework: C# Query ➔ SQL Query ➔ Database.',
+      messageEnglish: 'Scene 9 — Smart Translator: EF Core translates the C# query into a native SQL command and sends it to the Database.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '🍔 Scene 10 — Warehouse\n\nDatabase ➔ Rows return ➔ Entity Framework ➔ Objects ➔ Repository ➔ Service ➔ Controller.',
+      messageEnglish: 'Scene 10 — Warehouse: Database executes SQL, returns records, EF maps them back to C# Objects, passing them to Repository -> Service -> Controller.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '🍔 Scene 11 — Food Ready\n\nController: return Ok(menu); Response create ayyindi.',
+      messageEnglish: 'Scene 11 — Food Ready: Controller wraps the menu data in return Ok(menu), creating the HTTP Response.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '🍔 Scene 12 — Reverse Journey\n\nResponse ➔ Filters ➔ Middleware ➔ Kestrel ➔ Browser ➔ Customer screen lo: 🍔 Menu Display.',
+      messageEnglish: 'Scene 12 — Reverse Journey: Response passes back through Filters -> Middleware -> Kestrel -> Browser, displaying the Menu to the customer.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Nenu browser lo click chesedi okka button. Kani background lo inni departments work chesthunnaya?',
+      messageEnglish: 'Sir... I only clicked one button on the browser. But so many departments are working in the background?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Exactly. Developer ga mana responsibility... Prathi department ni correct responsibility tho design cheyyadam.',
+      messageEnglish: 'Exactly. As a developer, our responsibility is to design each department with a single responsibility.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... ASP.NET Core complete ga ardham ayyindi. Kani real companies lo new project create chesinappudu folders enduku create chestharu? Dependency Injection enduku compulsory? Program.cs lo registrations enduku untayi?',
+      messageEnglish: 'Sir... I fully understand ASP.NET Core now. But in real companies, why do they create folders when starting new projects? Why is Dependency Injection compulsory? Why are all registrations in Program.cs?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Congratulations. Restaurant ni ardham chesav. Ippudu... Restaurant build cheyyadam start cheddam. Next Season → ASP.NET Core Project Architecture... clean architecture design build chesthu folders, DI, Program.cs configuratins anni clear ga decode cheddam! 😎',
+      messageEnglish: 'Congratulations. You understood the restaurant. Now... let\'s start building the restaurant. Next Season -> ASP.NET Core Project Architecture... we will decode project structure, Clean Architecture, Dependency Injection, Program.cs, and configure everything step-by-step! 😎'
+    }
+  ],
+  concept: {
+    title: 'The Request & Response Lifecycle',
+    paragraphs: [
+      'The Request and Response Lifecycle represents the complete journey that an HTTP request takes through the ASP.NET Core framework, starting from the client browser and returning back.',
+      '1. **Entry Point (Kestrel)**: Kestrel acts as the web server at the entry gate, accepting the TCP socket connections, parsing HTTP raw headers, and feeding it to the middleware pipeline.',
+      '2. **Middleware Pipeline**: Request flows sequentially through custom middleware components (Logging, Auth, CORS) which can inspect, modify, or short-circuit the request.',
+      '3. **Routing & Binding**: Routing matches the HTTP Verb + URL to a Controller Action, and Model Binding automatically maps query/body parameters into .NET Objects.',
+      '4. **Layered Decoupling**: The Controller coordinates and calls the Service Layer (Business Logic Hub). The Service delegates persistence calls to the Repository Layer (Store Room), which queries the Database via Entity Framework Core (ORM Translator).',
+      '5. **Outbound Pipeline**: Once the Controller generates an `IActionResult` response, it travels in reverse through Filters and Middleware back to Kestrel, which serializes it and pushes it over the network to the browser.'
+    ]
+  },
+  liveDemo: {
+    type: 'aspnet-lifecycle-demo',
+    title: 'End-to-End Lifecycle Simulator',
+    description: 'Trigger a GET /menu request and watch it travel live through all 12 scenes of the ASP.NET Core lifecycle, lighting up each block and returning a parsed HTML response back to the client.'
+  },
+  codeBlock: {
+    language: 'csharp',
+    filename: 'StartupSummary.cs',
+    code: '// End-to-End Request Pipeline Summary\n// 1. Kestrel receives request\n// 2. Middleware executes (Auth, Logging)\n// 3. Routing identifies Controller\n// 4. Model Binding maps request variables\n// 5. Controller invokes Service\n// 6. Service calls Repository\n// 7. EF Core queries Database\n// 8. Reverse flow returns IActionResult to Kestrel'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Film',
+    analogy: 'The Full Restaurant Movie Analogy',
+    traditional: 'Disconnected concepts: Learning routing, controllers, or database persistence as separate features without understanding how a request flows through them in sequence.',
+    reactWay: 'Lifecycle Movie: The complete flow from Customer Entrance (Request) ➔ Gatekeeper (Middleware) ➔ Chef (Controller) ➔ Kitchen (Service) ➔ Warehouse (DB) ➔ Food Served (Response).'
+  }
+},
+{
+  id: 69,
+  slug: 'aspnet-project-structure-blueprint',
+  title: 'Project Structure: The Restaurant Blueprint',
+  category: 'Architecture',
+  difficulty: 'Easy',
+  readTime: '5 mins',
+  description: 'Learn the blueprint of ASP.NET Core projects. Understand folder responsibilities like Controllers, Services, Repositories, DTOs, and Interfaces, and why Separation of Concerns is vital.',
+  language: 'ASP.NET Core',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Code Kathalu Smart Restaurant – One Month Later\n\nJunior ippudu ASP.NET Core Request Lifecycle motham ardham chesukunnadu.\n\nOka roju... Owner vachhadu.',
+      messageEnglish: 'Code Kathalu Smart Restaurant – One Month Later\n\nJunior now fully understands the ASP.NET Core Request Lifecycle.\n\nOne day, the Owner came.'
+    },
+    {
+      character: 'Business Owner',
+      nameTelugu: 'Owner',
+      nameEnglish: 'Owner',
+      messageTelugu: 'Mana city lo inko 20 branches open cheddam.',
+      messageEnglish: 'Let\'s open another 20 branches in our city.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Okka project create chesi... anni files okkate folder lo pedadham. Controllers, Services, Repositories, Models, DTOs, Helpers, Configurations, Middlewares, Program.cs, appsettings.json anni root folder lone...',
+      messageEnglish: 'Sir... Let\'s create one project... and put all files in a single folder. Controllers, Services, Repositories, Models, DTOs, Helpers, Configurations, Middlewares, Program.cs, appsettings.json all in the root folder...'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'STOP!!',
+      messageEnglish: 'STOP!!'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nManager Junior ni oka old restaurant ki teesukelladu. Inside...\n🍅 Vegetables kitchen floor meeda.\n🥩 Chicken reception desk meeda.\n🥤 Juice bottles office room lo.\n📄 Bills kitchen lo.\n🔑 Keys dining table meeda.',
+      messageEnglish: 'Twist\n\nManager took Junior to an old restaurant. Inside: Vegetables on kitchen floor, Chicken on reception desk, Juice bottles in office room, Bills in kitchen, Keys on dining table.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Emi restaurant idi?',
+      messageEnglish: 'Sir... What kind of restaurant is this?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Restaurant kaadu... Chaos. Prathi room ki oka responsibility. Appude restaurant easy ga maintain cheyyagalam.',
+      messageEnglish: 'Not a restaurant... Chaos. Every room has a responsibility. Only then can we maintain the restaurant easily.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '🌐 Real ASP.NET Core Story\n\nOka ASP.NET Core project area alane organize chestham:\nMyProject\n├── Controllers\n├── Services\n├── Repositories\n├── Models\n├── DTOs\n├── Data\n├── Middleware\n├── Helpers\n├── Configurations\n├── Interfaces\n├── Program.cs\n└── appsettings.json',
+      messageEnglish: 'Real ASP.NET Core Story: Organizing directories: Controllers, Services, Repositories, Models, DTOs, Data, Middleware, Helpers, Configurations, Interfaces, Program.cs, appsettings.json.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Enduku inni folders?',
+      messageEnglish: 'Sir... Why so many folders?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Responsibility separation.',
+      messageEnglish: 'Responsibility separation.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '🏢 Folder Responsibilities\n\n🚪 Controllers: Receive customer requests.\n🍳 Services: Execute business logic (Discount, GST, Stock, Payment).\n📦 Repositories: Query databases.\n📄 Models: DB entities (e.g. public class User { int Id; string Name; })\n📦 DTOs: Client input/output objects (e.g. public class CreateUserDto { string Name; })\n🗄️ Data: AppDbContext, Migrations.\n🧩 Interfaces: Contracts (IUserService, IUserRepository).\n⚙️ Configurations: Settings.\n🛡️ Middleware: Custom pipelines.',
+      messageEnglish: 'Folder Responsibilities: Controllers (requests), Services (business logic), Repositories (DB queries), Models (data schemas), DTOs (request/response models), Data (DB Context), Interfaces (contracts), Configurations (settings), Middleware (pipeline steps).'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Restaurant Version\n🏢 Restaurant\n├── 🚪 Reception\n├── 🍳 Kitchen\n├── 📦 Store Room\n├── 📄 Accounts\n├── 🛡️ Security\n└── 👨‍💼 Manager\n\n⚡ ASP.NET Project Version\n📁 Project\n├── Controllers\n├── Services\n├── Repositories\n├── Models\n├── DTOs\n├── Data\n├── Interfaces\n├── Middleware\n└── Program.cs',
+      messageEnglish: 'Restaurant layout vs ASP.NET directory layers.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Small project aina... Intha structure compulsory aa?',
+      messageEnglish: 'Sir... Is this structure compulsory even for small projects?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'One table restaurant ki... Blueprint avasaram lekapovachu. Kani... 100 employees, 50 developers, 5 years project... Structure lekapothe, nobody understands anything.',
+      messageEnglish: 'For a one-table restaurant... a blueprint might not be needed. But... 100 employees, 50 developers, 5-year project... without a structure, nobody understands anything.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '💻 Example Flow\n\nPOST /users ➔ UserController ➔ UserService ➔ UserRepository ➔ AppDbContext ➔ SQL Server.\n\nPrathi layer... own folder lo untundi.',
+      messageEnglish: 'Example Flow: UserController (Controllers folder) -> UserService (Services folder) -> UserRepository (Repositories folder) -> AppDbContext (Data folder) -> SQL Server.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Folders create chesam. Kani employees ni evaru hire chestharu? Controller ki Service ela dorukuthundi? Service ki Repository ela dorukuthundi?',
+      messageEnglish: 'Sir... We created folders. But who hires the employees? How does the Controller find the Service? How does the Service find the Repository?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Restaurant open cheyyadaniki employees recruit cheyyali kada... ASP.NET Core lo kuda alane.',
+      messageEnglish: 'To open a restaurant you have to recruit employees... It is just like that in ASP.NET Core.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... new UserService() ani prathi chota create cheyyala?',
+      messageEnglish: 'Sir... Do we have to create new UserService() everywhere?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Professional companies lo ala cheyyaru. Employees ni oka HR department manage chestundi. ASP.NET Core lo aa HR department peru... 💉 Dependency Injection. Next Episode → ASP-EP14 – Dependency Injection 😎',
+      messageEnglish: 'In professional companies, they don\'t do that. An HR department manages employees. In ASP.NET Core, that HR department is called... Dependency Injection. Next Episode -> ASP-EP14 - Dependency Injection 😎'
+    }
+  ],
+  concept: {
+    title: 'ASP.NET Core Project Structure',
+    paragraphs: [
+      'A well-organized project structure ensures maintainability, extensibility, and clarity, separating files based on their responsibilities (Separation of Concerns).',
+      '1. **Separation of Concerns (SoC)**: Keeping Controllers, Services, Repositories, and Data layers isolated prevents spaghetti code and facilitates parallel developer workflows.',
+      '2. **Scalability**: As projects expand with more endpoints, databases, or integrations, having standard directory paths guarantees developers know exactly where to place and find files.',
+      '3. **Standard Layers**: Controllers process HTTP ingress, DTOs carry request/response payloads, Services house domain business algorithms, and Repositories handle database connectivity details.',
+      '4. **Interfaces Contract**: Storing interfaces in an Interfaces directory separates the operational contract from the implementation detail, enabling Dependency Injection and unit mocking.'
+    ]
+  },
+  liveDemo: {
+    type: 'aspnet-project-structure-demo',
+    title: 'Interactive Project Blueprint Explorer',
+    description: 'Explore the files in an ASP.NET Core project blueprint. Click on folders to reveal their specific responsibilities, see where sample code blocks are placed, and compare structured design vs chaos.'
+  },
+  codeBlock: {
+    language: 'csharp',
+    filename: 'DirectoryStructure.txt',
+    code: 'MyProject/\n├── Program.cs\n├── appsettings.json\n├── Controllers/\n│   └── UserController.cs\n├── Services/\n│   └── UserService.cs\n├── Repositories/\n│   └── UserRepository.cs\n├── Models/\n│   └── User.cs\n└── DTOs/\n    └── CreateUserDto.cs'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Sitemap',
+    analogy: 'The Restaurant Blueprint Analogy',
+    traditional: 'Spaghetti Structure: Placing files randomly in the root folder, leading to files like UserController and Database connections side-by-side in one directory.',
+    reactWay: 'Project Structure: Assigning dedicated rooms for Reception (Controllers), Kitchen (Services), Store Room (Repositories), and Bills (DTOs).'
+  }
+},
+{
+  id: 70,
+  slug: 'aspnet-dependency-injection-hr',
+  title: 'Dependency Injection: The HR Department',
+  category: 'Architecture',
+  difficulty: 'Easy',
+  readTime: '5 mins',
+  description: 'Understand Dependency Injection (DI) as the HR Department in ASP.NET Core, managing lifetimes and automatically injecting services rather than manually instantiating them.',
+  language: 'ASP.NET Core',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Code Kathalu Smart Restaurant – Opening Day\n\nRestaurant building complete. Rooms ready. Kitchen ready. Store Room ready. Billing Counter ready. Junior full excitement.',
+      messageEnglish: 'Code Kathalu Smart Restaurant – Opening Day\n\nRestaurant building is complete. Rooms ready. Kitchen ready. Store Room ready. Billing Counter ready. Junior is fully excited.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Restaurant open cheddam!',
+      messageEnglish: 'Sir... Let\'s open the restaurant!'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Employees ekkada?',
+      messageEnglish: 'Where are the employees?'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nRestaurant open ayyindi. Customer vachhadu: 🍔 "One Burger Please."\n\nHead Chef immediate ga kitchen lo employee ni create cheyyadam start chesadu:\nNew Cashier() ➔ New StoreManager() ➔ New RiceMaster() ➔ New ChickenMaster()\n\nEvery order ki... Kotha employees.',
+      messageEnglish: 'Twist\n\nRestaurant opened. A customer arrived: "One Burger Please." Head Chef immediately started creating employees in the kitchen: New Cashier() -> New StoreManager() -> New RiceMaster() -> New ChickenMaster(). For every order... new employees.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Ila create chesthe easy kada?',
+      messageEnglish: 'Sir... Isn\'t it easy to create them like this?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Restaurant aa... Leka employee factory aa?',
+      messageEnglish: 'Is this a restaurant... or an employee factory?'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ HR Department Entry\n\nManager Junior ni HR room ki teesukelladu. 👩💼 HR Manager restaurant open ayye mundhe employees ni recruit chesindi:\nCashier ➔ Chef ➔ Store Manager ➔ Cleaner ➔ Security ➔ Receptionist.\n\nOrder vachhina prathi sari... Kotha employee create cheyyaledu. Already unna employee ni assign chesaru.',
+      messageEnglish: 'HR Department Entry\n\nManager took Junior to the HR room. The HR Manager recruited employees before opening: Cashier, Chef, Store Manager, Cleaner, Security, Receptionist. For every order... they didn\'t create new employees; they assigned already existing ones.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Head Chef employee create cheyyaledu!',
+      messageEnglish: 'Sir... The Head Chef didn\'t create the employee!'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Exactly.',
+      messageEnglish: 'Exactly.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '🌐 Real ASP.NET Core Story\n\nJunior code rasadu:\npublic class UserController\n{\n    private UserService _service = new UserService();\n}\n\nManager stop chesadu.',
+      messageEnglish: 'Real ASP.NET Core Story\n\nJunior wrote code instantiating UserService with new inside the UserController. The Manager stopped him.'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Controller Service ni create cheyyakudadhu.\n\nProfessional way:\npublic class UserController\n{\n    private readonly IUserService _service;\n    public UserController(IUserService service) { _service = service; }\n}',
+      messageEnglish: 'Controller should not create the Service. Professional way: UserController receives IUserService in the constructor.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Service evaru create chesaru?',
+      messageEnglish: 'Sir... Who created the Service?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'HR Department. ASP.NET HR = Dependency Injection Container.',
+      messageEnglish: 'HR Department. ASP.NET HR = Dependency Injection Container.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚙️ Program.cs registrations:\n\nbuilder.Services.AddScoped<IUserService, UserService>();\nbuilder.Services.AddScoped<IUserRepository, UserRepository>();\n\nApplication start ayye mundhe registration jaruguthundi. Request vachhinappudu automatic ga objects create chesi inject chesthundi.',
+      messageEnglish: 'Program.cs registrations register interface mappings. The DI container instantiates and injects objects automatically when a request arrives.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Second Twist\n\nJunior adigadu: "Sir... Service ki Repository kavali ante?"\n\nManager smile. HR chepthundi: "Okay."\n↓ Repository create ➔ Service create ➔ Controller create. Automatic.\n\nController ➔ Service ➔ Repository ➔ DbContext. Chain motham automatic!',
+      messageEnglish: 'Second Twist\n\nJunior asks: "Sir... What if the Service needs a Repository?" Manager smiles. HR says: "Okay." Repository gets created, then Service gets created, then Controller gets created. The whole dependency chain is automatic!'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '💻 Example\n\nbuilder.Services.AddScoped<IUserRepository, UserRepository>();\nbuilder.Services.AddScoped<IUserService, UserService>();\n\nController:\npublic UserController(IUserService service)\n{\n    _service = service;\n}\n\nNo manual instantiations. Everything automatic.',
+      messageEnglish: 'Code Example: Registering bindings in Program.cs and injecting dependencies through class constructors.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Third Twist\n\nJunior: "Sir... Enduku direct new use cheyyakudadhu?"\n\nManager: "Head Chef thane employees hire chesthe wrong people hire avvachu, duplicates create avvachu, and replacement is very hard. HR unte tomorrow UserService ni PremiumUserService tho replace chesina controller code change avasaram ledu."',
+      messageEnglish: 'Third Twist\n\nJunior asks why not use "new" directly. Manager explains that if the Chef hires employees, duplicates occur and replacing them is hard. With HR managing it, replacing UserService with PremiumUserService requires zero controller modifications.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... HR employee ni create chestundi. Kani... prathi order ki same employee vasthada? Leda kotha employee?',
+      messageEnglish: 'Sir... HR creates the employee. But... does the same employee come for every order? Or a new employee?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Adhi employee contract meedha depend avuthundi. Permanent employee, Temporary employee, Daily wage employee ASP.NET Core lo kuda untaya? Exactly! Adhe Service Lifetimes.',
+      messageEnglish: 'That depends on the employee contract. Do permanent, temporary, and daily-wage employees exist in ASP.NET Core? Exactly! That represents Service Lifetimes.'
+    }
+  ],
+  concept: {
+    title: 'Dependency Injection (DI)',
+    paragraphs: [
+      'Dependency Injection is a design pattern used to achieve Inversion of Control (IoC) between classes and their dependencies, delegating instantiation logic to an external container.',
+      '1. **Loose Coupling**: By depending on abstractions (interfaces) rather than concrete classes, parts of the system can be swapped out with minimal code changes.',
+      '2. **Inversion of Control (IoC)**: Instead of a class manually using the `new` keyword to instantiate its dependencies, the dependencies are injected (typically via constructors) from the outside.',
+      '3. **Centralized Lifecycle Management**: The DI container controls when instances are created, reused, or disposed of, preventing resource leaks and redundant allocations.',
+      '4. **Testability**: Interfaces allow developers to pass mock dependencies during unit tests, decoupling test code from database connections or active external APIs.'
+    ]
+  },
+  liveDemo: {
+    type: 'aspnet-dependency-injection-demo',
+    title: 'Smart HR Dependency Injection Simulator',
+    description: 'Toggle between "Manual Instantiation (new)" vs "Dependency Injection (HR)". Send customer orders and analyze employee creation efficiency, duplication risks, and code flexibility.'
+  },
+  codeBlock: {
+    language: 'csharp',
+    filename: 'Program.cs',
+    code: '// Register Services in DI Container\nbuilder.Services.AddScoped<IUserRepository, UserRepository>();\nbuilder.Services.AddScoped<IUserService, UserService>();\n\n// Injection in Controller\npublic class UserController : ControllerBase\n{\n    private readonly IUserService _service;\n    public UserController(IUserService service) => _service = service;\n}'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Syringe',
+    analogy: 'The HR Department Analogy',
+    traditional: 'Manual hiring: Classes using "new" to manually instantiate services internally, creating hard dependencies and duplicate resource allocations.',
+    reactWay: 'Dependency Injection: HR Department (DI Container) recruits and manages all staff (Services) ➔ automatically assigns them to Chef (Controller) when an order arrives.'
+  }
+},
+{
+  id: 71,
+  slug: 'aspnet-service-lifetimes-employees',
+  title: 'Service Lifetimes: Permanent vs Shift vs Temporary',
+  category: 'Architecture',
+  difficulty: 'Easy',
+  readTime: '5 mins',
+  description: 'Understand the three service lifetimes in ASP.NET Core: Singleton (Permanent), Scoped (Shift-based), and Transient (Temporary helper) and how to configure them.',
+  language: 'ASP.NET Core',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Code Kathalu Smart Restaurant – HR Department\n\nNinna Junior ki Dependency Injection complete ga ardham ayyindi. HR employees ni assign chestundi. Kani...',
+      messageEnglish: 'Code Kathalu Smart Restaurant – HR Department\n\nYesterday Junior fully understood Dependency Injection. HR assigns employees. But...'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Prathi request ki same employee vasthada? Leda kotha employee?',
+      messageEnglish: 'Sir... Does the same employee come for every request? Or a new employee?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Employees andariki okate contract undadhu.',
+      messageEnglish: 'Not all employees have the same contract.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nRestaurant lo 3 types of employees unnaru:\n👴 Employee 1: Restaurant opening nundi closing varaku same person. Never changes.\n👨 Employee 2: Morning shift ki okaru, evening shift ki inkokaru. Shift complete ayyaka replace.\n👦 Employee 3: Customer vachhina prathi sari kotha temporary helper. Work aipoyaka bye. 👋',
+      messageEnglish: 'Twist\n\nThere are 3 types of employees in the restaurant: Employee 1: From opening to closing, same person. Never changes. Employee 2: One for morning shift, another for evening shift. Replaced after shift. Employee 3: New temporary helper for every customer. Bye after work.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Different contracts!',
+      messageEnglish: 'Sir... Different contracts!'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Exactly. ASP.NET Core lo kuda alane.',
+      messageEnglish: 'Exactly. It is just like that in ASP.NET Core.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Employee Contracts\n\n👴 Permanent Employee: Entire day, same person ➔ 🔥 Singleton\n\n👨 Shift Employee: One customer request start to complete, then free ➔ 🔥 Scoped\n\n👦 Temporary Employee: Whenever help is needed, immediately new employee, then dispose ➔ 🔥 Transient',
+      messageEnglish: 'Employee Contracts: Permanent Employee (whole day) -> Singleton. Shift Employee (per request) -> Scoped. Temporary Employee (immediate helper) -> Transient.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '🌐 Real ASP.NET Story\n\nProgram.cs:\nbuilder.Services.AddSingleton<ICacheService, CacheService>();\nbuilder.Services.AddScoped<IUserService, UserService>();\nbuilder.Services.AddTransient<IEmailSender, EmailSender>();',
+      messageEnglish: 'Real ASP.NET Story: Registering services in Program.cs with AddSingleton, AddScoped, and AddTransient lifetimes.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '🍽️ Restaurant Version\nPermanent Manager ➔ Entire Restaurant\nShift Chef ➔ One Customer Order\nTemporary Helper ➔ One Small Task\n\n⚡ ASP.NET Version\nSingleton ➔ Created once, used everywhere\nScoped ➔ Created per request, disposed after request ends\nTransient ➔ Created whenever requested, disposed immediately',
+      messageEnglish: 'Restaurant Lifetimes vs ASP.NET Service Lifetimes.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Database connection Singleton pettacha?',
+      messageEnglish: 'Sir... Can we make the database connection Singleton?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Imagine... Entire restaurant ki one waiter. 100 customers, one waiter. Possible aa?',
+      messageEnglish: 'Imagine... one waiter for the entire restaurant. 100 customers, one waiter. Is that possible?'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Ledu sir.',
+      messageEnglish: 'No, sir.'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Exactly. DbContext Singleton ayithe multiple requests same object share chestayi. Problems start. Internally builder.Services.AddDbContext() registers as AddScoped(). Because one request ➔ one DbContext ➔ request complete ➔ dispose.',
+      messageEnglish: 'Exactly. If DbContext is Singleton, multiple requests share the same object, causing issues. Internally, AddDbContext registers as Scoped so it is created per request and disposed at the end.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Logging service?',
+      messageEnglish: 'Sir... What about the logging service?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Logging... entire application ki okkate service. So Singleton. Email Sender... prathi email ki fresh object, so Transient. UserService... request specific data, so Scoped.',
+      messageEnglish: 'Logging is one service for the entire application, so it is Singleton. Email Sender needs a fresh object for each email, so Transient. UserService has request-specific data, so it is Scoped.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Visual Memory\n\nSingleton: One Employee shared across all Requests.\nScoped: Request 1 ➔ Employee A, Request 2 ➔ Employee B.\nTransient: Need 1 ➔ Employee A, Need 2 ➔ Employee B, Need 3 ➔ Employee C.',
+      messageEnglish: 'Visual Memory mapping: Singleton (one instance shared), Scoped (instance per request), Transient (new instance every time requested).'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... HR employees ni hire chesindi. Kani restaurant rules, connection strings, API keys, timings ekkada store chestham?',
+      messageEnglish: 'Sir... HR hired the employees. But where do we store restaurant rules, connection strings, API keys, and timings?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Restaurant lo oka secret rule book untundi.',
+      messageEnglish: 'There is a secret rule book in the restaurant.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... SQL Server connection string, JWT Secret, Email Password, Environment settings ekkada pettali?',
+      messageEnglish: 'Sir... Where do we put SQL Server connection string, JWT Secret, Email Password, and Environment settings?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Adhe appsettings.json. Next Episode → ASP-EP16 – appsettings.json... configuration rule book ni decode cheddam! 😎',
+      messageEnglish: 'That is appsettings.json. Next Episode -> ASP-EP16 - appsettings.json... we will decode the configuration rule book! 😎'
+    }
+  ],
+  concept: {
+    title: 'Service Lifetimes in ASP.NET Core',
+    paragraphs: [
+      'In ASP.NET Core, the lifecycle of registered services is governed by three lifetime definitions: Transient, Scoped, and Singleton.',
+      '1. **Transient**: Services are created every time they are requested from the service container. This lifetime works best for lightweight, stateless services.',
+      '2. **Scoped**: Services are created once per client request (connection). Any class resolved during the same HTTP request shares the same scoped instance. DbContext defaults to Scoped to prevent cross-request transaction errors.',
+      '3. **Singleton**: Services are created the first time they are requested (or when Program.cs runs if specified) and remain alive for the entire duration of the application. Perfect for cache managers, configuration readers, or loggers.',
+      '4. **Captive Dependencies**: A warning pattern where a service with a shorter lifetime (e.g. Scoped DbContext) is injected into a service with a longer lifetime (e.g. Singleton). The container will crash or leak connections.'
+    ]
+  },
+  liveDemo: {
+    type: 'aspnet-service-lifetimes-demo',
+    title: 'Service Lifetimes Contract Simulator',
+    description: 'Trigger multiple requests and see how Singleton, Scoped, and Transient objects behave. Track instance IDs to witness when services are shared, recreated, or disposed.'
+  },
+  codeBlock: {
+    language: 'csharp',
+    filename: 'Program.cs',
+    code: '// 1. Transient - Fresh instance every time\nbuilder.Services.AddTransient<ITransientService, TransientService>();\n\n// 2. Scoped - One instance per HTTP Request\nbuilder.Services.AddScoped<IScopedService, ScopedService>();\n\n// 3. Singleton - One instance for the entire Application\nbuilder.Services.AddSingleton<ISingletonService, SingletonService>();'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Clock',
+    analogy: 'The Employee Contract Analogy',
+    traditional: 'Lifetime mismatch: Declaring database contexts as Singleton, causing concurrent connection blocks and memory leaks across HTTP threads.',
+    reactWay: 'Lifetimes: Permanent Employee (Singleton) works all day ➔ Shift Employee (Scoped) works one customer request ➔ Temporary Helper (Transient) does one task.'
+  }
+},
+{
+  id: 72,
+  slug: 'aspnet-appsettings-config',
+  title: 'Configuration & appsettings.json: The Restaurant Rule Book',
+  category: 'Architecture',
+  difficulty: 'Easy',
+  readTime: '5 mins',
+  description: 'Learn how configuration settings and environment-specific parameters are stored in appsettings.json rather than hardcoded in C# classes.',
+  language: 'ASP.NET Core',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Code Kathalu Smart Restaurant – Before Opening\n\nRestaurant complete ready. Employees hired. Kitchen ready. Customers waiting. Junior suddenly adigadu.',
+      messageEnglish: 'Code Kathalu Smart Restaurant – Before Opening\n\nRestaurant is completely ready. Employees hired. Kitchen ready. Customers waiting. Junior suddenly asked.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Mana restaurant address ekkada undi? Supplier phone numbers? Kitchen timings? GST Number? Emergency contacts? Employees code lo hardcode chesthara?',
+      messageEnglish: 'Sir... Where is our restaurant address? Supplier phone numbers? Kitchen timings? GST Number? Emergency contacts? Do we hardcode these in employee codes?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Adhi cheste... restaurant oka week kuda survive avvadhu.',
+      messageEnglish: 'If we do that... the restaurant won\'t survive even a week.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nJunior code rasadu:\nstring connectionString = "Server=SQL01;Database=RestaurantDB;User=sa;Password=123456";\n\nInko place...\nstring jwtSecret = "MyVerySecretKey123";\n\nInko file...\nstring smtpPassword = "emailpassword";\n\nManager laptop close chesadu.',
+      messageEnglish: 'Twist\n\nJunior wrote hardcoded configuration: connection strings, JWT secret keys, and email passwords directly in different files. Manager closed the laptop.'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Restaurant rules code lo rayakudadhu.',
+      messageEnglish: 'Restaurant rules shouldn\'t be written directly inside the code.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Rule Book Entry\n\nManager oka Restaurant Rule Book chupinchadu: 📖\nInside: 🏢 Restaurant Name, 📍 Address, 🕘 Opening Time, 📞 Supplier Numbers, 🔥 Emergency Contacts, 💰 GST Number.\n\nEmployees ki avasaram aina information motham... One place lo.',
+      messageEnglish: 'Rule Book Entry\n\nManager showed a Restaurant Rule Book containing restaurant name, address, timings, suppliers, emergency contacts, and GST number. All necessary staff information lives in one place.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Rule change ayithe?',
+      messageEnglish: 'Sir... What if a rule changes?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Book update chestham. Restaurant code marcham. Exactly alage... Restaurant Rule Book = appsettings.json',
+      messageEnglish: 'We update the book, not the restaurant code. Exactly like that: Restaurant Rule Book represents appsettings.json.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '🌐 Real ASP.NET Core Story\n\nappsettings.json:\n{\n  "ConnectionStrings": {\n    "DefaultConnection": "Server=.;Database=RestaurantDb;Trusted_Connection=True;"\n  },\n  "Jwt": {\n    "Secret": "SuperSecretKey",\n    "Issuer": "CodeKathalu"\n  }\n}',
+      messageEnglish: 'Real ASP.NET Core Story: Storing connection strings and token parameters inside appsettings.json.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Database details anni ikkade unnaya!',
+      messageEnglish: 'Sir... Are the database details all here!'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Exactly.',
+      messageEnglish: 'Exactly.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Program.cs\n\nApplication start ayyaka... Rule Book load chestundi:\nvar builder = WebApplication.CreateBuilder(args);\n\nbuilder.Configuration reads appsettings.json.',
+      messageEnglish: 'Program.cs: At start, WebApplication builder parses appsettings.json and exposes Configuration options.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '💻 Reading Values\n\nvar connectionString = builder.Configuration.GetConnectionString("DefaultConnection");\nOr\nvar issuer = builder.Configuration["Jwt:Issuer"];\n\nNo hardcoding. Everything configuration nundi.',
+      messageEnglish: 'Reading Values: Retrieving parameters using builder.Configuration references instead of hardcoded C# values.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '🍽️ Restaurant Version\nRestaurant ➔ 📖 Rule Book ➔ Address / GST / Timings / Suppliers\n\n⚡ ASP.NET Version\nApplication ➔ appsettings.json ➔ Connection / JWT / Email / Logging',
+      messageEnglish: 'Restaurant Version vs ASP.NET Configuration Flow.'
+    },
+    {
+      character: '😵 Second Twist',
+      messageTelugu: 'Restaurant Hyderabad lo oka branch. Vizag lo inkoka branch. Rules same, kani address & GST different.\n\nManager: "One common rule book... plus branch-specific pages."\n\n🌐 Environment Files: appsettings.json, appsettings.Development.json, appsettings.Production.json. Environment batti correct file load avuthundi.',
+      messageEnglish: 'Second Twist\n\nBranches in Hyderabad and Vizag have identical structures but different addresses/GST numbers. Just like that, environment-specific appsettings (Development, Production) override variables dynamically.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '💻 Example\n\nDevelopment:\n{\n  "ConnectionStrings": { "DefaultConnection": "DevServer" }\n}\n\nProduction:\n{\n  "ConnectionStrings": { "DefaultConnection": "ProdServer" }\n}\n\nCode same, only configuration changes.',
+      messageEnglish: 'Code remains unchanged; only the underlying connection configurations differ between development and production environments.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Passwords kuda appsettings.json lo pettacha?',
+      messageEnglish: 'Sir... Can we put passwords in appsettings.json as well?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Locker password ni entrance board meeda rastava? Ledu sir. Exactly. Production secrets shouldn\'t be committed to source control. Use Environment Variables or Secret Manager.',
+      messageEnglish: 'Would you write the locker password on the entrance board? No, sir. Exactly. Sensitive passwords should not be committed to GitHub. Use Environment Variables or Secret Managers.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Rule book load ayyindi. Kani... application start ayye time lo Controllers, Services, Middleware, Routes anni evaru setup chestharu?',
+      messageEnglish: 'Sir... Rule book loaded. But... who setups Controllers, Services, Middleware, and Routes when the application starts?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Restaurant opening ceremony lo oka master checklist untundi. Adhe Program.cs... restaurant ni opening ki ready chese control room. Next Episode → ASP-EP17 – Program.cs... control room layout ni decode cheddam! 😎',
+      messageEnglish: 'A master checklist handles the restaurant opening ceremony. That represents Program.cs, the control room that prepares the application. Next Episode -> ASP-EP17 - Program.cs... we will decode the control room layout! 😎'
+    }
+  ],
+  concept: {
+    title: 'Application Configurations',
+    paragraphs: [
+      'Configurations in ASP.NET Core provide a robust mechanism to inject external parameters into application components, keeping code clean of environment-specific values.',
+      '1. **Single Source of Truth**: The `appsettings.json` file serves as the main registry for database strings, token expiration periods, logging levels, and payment key parameters.',
+      '2. **Configuration Providers**: ASP.NET Core loads configurations from JSON files, user secrets (local development), environment variables (production hosting), and command-line arguments.',
+      '3. **Environment Isolation**: Separate environment files like `appsettings.Development.json` and `appsettings.Production.json` override default configurations dynamically based on the current hosting environment (`ASPNETCORE_ENVIRONMENT`).',
+      '4. **Secret Management**: Passwords, API tokens, and certificate keys should never be committed to source control repository paths. Environment variables or secrets vaults are injected into the runtime instead.'
+    ]
+  },
+  liveDemo: {
+    type: 'aspnet-appsettings-config-demo',
+    title: 'Interactive appsettings.json Simulator',
+    description: 'Toggle between Development and Production environments. Edit variables in appsettings.json and see how C# code retrieves settings dynamically with no edits to codebase compilation.'
+  },
+  codeBlock: {
+    language: 'json',
+    filename: 'appsettings.json',
+    code: '{\n  "Logging": {\n    "LogLevel": {\n      "Default": "Information"\n    }\n  },\n  "ConnectionStrings": {\n    "DefaultConnection": "Server=localhost;Database=KathaluDB;"\n  }\n}'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Book',
+    analogy: 'The Restaurant Rule Book Analogy',
+    traditional: 'Hardcoded Settings: Storing raw database credentials and API endpoints directly inside C# strings, requiring full re-compilations to update variables.',
+    reactWay: 'appsettings: Reading parameters from Restaurant Rule Book (appsettings.json) ➔ swap timings or supplier phone numbers instantly without rebuilding the structural layouts.'
+  }
+},
+{
+  id: 73,
+  slug: 'aspnet-program-cs-control-room',
+  title: 'Program.cs: The Restaurant Control Room',
+  category: 'Architecture',
+  difficulty: 'Medium',
+  readTime: '6 mins',
+  description: 'Understand how Program.cs acts as the control room that boots the entire ASP.NET Core application: reading configuration, registering services, configuring middleware, and starting Kestrel.',
+  language: 'ASP.NET Core',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Code Kathalu Smart Restaurant – Grand Opening Day\n\nToday is the opening ceremony. Restaurant building complete. Employees hired. Rule Book ready. Kitchen ready. Customers are waiting outside. Junior excitement tho adigadu.',
+      messageEnglish: 'Code Kathalu Smart Restaurant – Grand Opening Day\n\nToday is the opening ceremony. Building complete, employees hired, rule book ready, kitchen ready. Customers are waiting outside. Junior excitedly asked.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Restaurant start cheddama?',
+      messageEnglish: 'Sir... Should we start the restaurant?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Restaurant ni start cheyyadam ante... Switch ON cheyyadam kaadu. Oka opening checklist untundi.',
+      messageEnglish: 'Starting a restaurant is not just flipping a switch. There is an opening checklist.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nJunior gate open chesadu. Customers lopalaki vachharu. Kani...\n❌ Kitchen OFF\n❌ Billing OFF\n❌ Security OFF\n❌ Waiters leru\n❌ Lights OFF\n\nRestaurant complete mess.',
+      messageEnglish: 'Twist\n\nJunior opened the gate. Customers came in. But Kitchen OFF, Billing OFF, Security OFF, No Waiters, Lights OFF. Complete mess.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Building undi... Employees unnaru... Enduku work avvatledu?',
+      messageEnglish: 'Sir... The building exists... Employees are there... Why isn\'t it working?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Because... No one configured the restaurant.',
+      messageEnglish: 'Because... No one configured the restaurant.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Control Room Entry\n\nManager Junior ni oka special room ki teesukelladu: 🎛️ Restaurant Control Room.\n\nInside oka giant checklist:\n✅ Hire Employees\n✅ Read Rule Book\n✅ Start Security\n✅ Open Reception\n✅ Enable Kitchen\n✅ Assign Waiters\n✅ Open Main Gate',
+      messageEnglish: 'Control Room Entry\n\nManager took Junior to a special room: the Control Room. Inside was a giant checklist: Hire Employees, Read Rule Book, Start Security, Open Reception, Enable Kitchen, Assign Waiters, Open Main Gate.'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Restaurant start ayye mundu... Ee checklist compulsory.',
+      messageEnglish: 'Before the restaurant starts... this checklist is compulsory.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '🌐 Real ASP.NET Core Story\n\nAa checklist ye... Program.cs. Application start ayye first file.\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddControllers();\nbuilder.Services.AddDbContext<AppDbContext>();\nbuilder.Services.AddScoped<IUserService, UserService>();\nvar app = builder.Build();\napp.UseAuthentication();\napp.UseAuthorization();\napp.MapControllers();\napp.Run();',
+      messageEnglish: 'Real ASP.NET Core Story: That checklist is Program.cs. It is the first file the application executes.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Application start ayye mundu motham ikkade jaruguthunda?',
+      messageEnglish: 'Sir... Everything happens here before the application starts?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Exactly.',
+      messageEnglish: 'Exactly.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Program.cs Responsibilities\n\n📖 Step 1 – Read Rule Book: appsettings.json ➔ Configuration\n👨‍💼 Step 2 – Hire Employees: builder.Services.AddScoped() ➔ DI Container\n🛡️ Step 3 – Setup Security: app.UseAuthentication(), app.UseAuthorization()\n🧑‍🍽️ Step 4 – Open Reception: app.MapControllers() ➔ Routes ready\n🚪 Step 5 – Open Main Gate: app.Run() ➔ Kestrel starts listening',
+      messageEnglish: 'Program.cs Responsibilities: Step 1 (Read Configuration), Step 2 (Register DI Services), Step 3 (Configure Security Middleware), Step 4 (Map Controller Routes), Step 5 (Start Kestrel).'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Second Twist\n\nJunior adigadu: "Sir... builder enti?"\n\n🏗️ Builder: Restaurant construct chesthundi. Employees register, configurations read. Inka restaurant open kaaledu.\nvar builder = WebApplication.CreateBuilder(args); ➔ Blueprint Phase.\n\nvar app = builder.Build(); ➔ Restaurant complete. No more structural changes.\n\napp.Run(); ➔ Restaurant Opens. Customers allowed.',
+      messageEnglish: 'Second Twist: Junior asks what the builder is. Builder is the blueprint phase where services and configurations are registered. Build() finalizes the structure. Run() opens the restaurant.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Third Twist\n\nJunior order marchesadu:\napp.MapControllers();\napp.UseAuthentication();\n\nManager immediate ga stop chesadu: "Security ni reception tarvatha pettava? Customer already lopalaki vachhesadu!"\n\nMiddleware order is very important.\nCorrect order: UseRouting ➔ UseAuthentication ➔ UseAuthorization ➔ MapControllers',
+      messageEnglish: 'Third Twist: Junior placed MapControllers before UseAuthentication. Manager stopped him: middleware ordering matters. Correct pipeline: UseRouting -> UseAuthentication -> UseAuthorization -> MapControllers.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Restaurant complete ga start ayyindi. Kani customer complaint chesthe... Kitchen lo exception vachhe... Restaurant crash avvakunda evaru handle chestharu?',
+      messageEnglish: 'Sir... Restaurant is fully started. But if a customer complains or an exception hits the kitchen... who handles it to prevent the restaurant from crashing?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Professional restaurants lo emergency team untundi. Unhandled exception, Database down, API crash... Customer ki ugly error chupinchakudadhu. Adhe Global Exception Handling Middleware. Next Episode → ASP-EP18 – Global Exception Handling Middleware 😎',
+      messageEnglish: 'Professional restaurants have an emergency team. Unhandled exceptions, database outages, API crashes... the customer should never see ugly errors. That is Global Exception Handling Middleware. Next Episode -> ASP-EP18! 😎'
+    }
+  ],
+  concept: {
+    title: 'Program.cs – The Application Entry Point',
+    paragraphs: [
+      'Program.cs is the single entry point file in ASP.NET Core applications that orchestrates the entire bootstrap sequence: creating the host builder, registering services, configuring middleware, and starting the web server.',
+      '1. **WebApplicationBuilder**: The `CreateBuilder(args)` call creates a builder that reads configuration files (`appsettings.json`), sets up logging, and provides a `Services` collection for Dependency Injection registration.',
+      '2. **Service Registration**: All DI bindings (AddControllers, AddDbContext, AddScoped, AddSingleton) must be registered on the builder **before** calling `Build()`. No structural changes are allowed after `Build()` returns.',
+      '3. **Middleware Pipeline**: After `Build()`, middleware components are added via `app.Use*()` calls. The order of middleware matters — Authentication must come before Authorization, which must come before endpoint mapping.',
+      '4. **Kestrel Launch**: `app.Run()` starts the Kestrel web server, binding to configured ports and beginning to accept HTTP requests. This is the final step in the startup sequence.'
+    ]
+  },
+  liveDemo: {
+    type: 'aspnet-program-cs-demo',
+    title: 'Program.cs Startup Simulator',
+    description: 'Execute the Program.cs bootstrap checklist step-by-step. Reorder middleware and see what breaks. Watch the app transition from Builder to Build to Run phases.'
+  },
+  codeBlock: {
+    language: 'csharp',
+    filename: 'Program.cs',
+    code: 'var builder = WebApplication.CreateBuilder(args);\n\n// 1. Read Configuration (appsettings.json)\n// 2. Register Services (DI Container)\nbuilder.Services.AddControllers();\nbuilder.Services.AddScoped<IUserService, UserService>();\n\nvar app = builder.Build();\n\n// 3. Configure Middleware (Order matters!)\napp.UseAuthentication();\napp.UseAuthorization();\n\n// 4. Map Endpoints\napp.MapControllers();\n\n// 5. Start Kestrel\napp.Run();'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Sliders',
+    analogy: 'The Restaurant Control Room Analogy',
+    traditional: 'Random startup: Opening the gate without configuring kitchen, security, or reception, leading to chaos and unhandled customer scenarios.',
+    reactWay: 'Control Room (Program.cs): Systematic checklist ➔ Read Rules ➔ Hire Staff ➔ Enable Security ➔ Open Reception ➔ Open Gate ➔ Restaurant runs smoothly.'
+  }
+},
+{
+  id: 74,
+  slug: 'aspnet-global-exception-handling',
+  title: 'Global Exception Handling: The Restaurant Emergency Team',
+  category: 'Architecture',
+  difficulty: 'Medium',
+  readTime: '6 mins',
+  description: 'Learn how Global Exception Handling Middleware catches unhandled exceptions in one centralized place, prevents application crashes, and returns friendly error responses.',
+  language: 'ASP.NET Core',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Code Kathalu Smart Restaurant – Saturday Night\n\nRestaurant full rush. 200 customers. Kitchen super busy. Everything running perfectly. Suddenly... 🔥 Gas stove blast ayyindi. Kitchen lo panic. Junior tension.',
+      messageEnglish: 'Code Kathalu Smart Restaurant – Saturday Night\n\nRestaurant is in full rush. 200 customers. Kitchen is super busy. Everything running perfectly. Suddenly... the gas stove malfunctioned. Kitchen panic. Junior is tense.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Restaurant close cheyyala?',
+      messageEnglish: 'Sir... Should we close the restaurant?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Ledu. Emergency Team ni piluvu.',
+      messageEnglish: 'No. Call the Emergency Team.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nChef cooking chestunnadu. Suddenly:\n❌ Salt Box fell\n❌ Plate Broken\n❌ Stove Error\n\nChef panic. Customer ki kitchen problem teliyakudadhu.\n\nEmergency Team vachhindi ➔ Problem solve chesindi ➔ Customer ki politely cheppindi: "Sorry Sir. Your order is delayed. We will serve you shortly."\n\nCustomer calm.',
+      messageEnglish: 'Twist\n\nChef was cooking. Suddenly: Salt box fell, plate broke, stove errored. Chef panicked. The customer must not know about kitchen problems. The Emergency Team came, fixed the issue, and politely told the customer: "Sorry, your order is delayed." Customer stayed calm.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Emergency Team Entry\n\n🚑 Emergency Response Team\nResponsibilities:\n✅ Catch problems\n✅ Log incident\n✅ Inform customer politely\n✅ Keep restaurant running\n\nExactly alage... ASP.NET Core lo... Global Exception Middleware.',
+      messageEnglish: 'Emergency Team Entry: Catch problems, log incidents, inform customer politely, keep the restaurant running. Exactly like Global Exception Middleware in ASP.NET Core.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '🌐 Real ASP.NET Story\n\nController ➔ Service ➔ Repository ➔ Database.\nSuppose Database exception: SQL Connection Failed.\nException bubble avuthu... Application crash avvachu. Unless Emergency Team catches it.',
+      messageEnglish: 'Real ASP.NET Story: Controller calls Service calls Repository calls Database. If a database exception occurs, it bubbles up and can crash the app — unless the Exception Middleware catches it.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '💻 Without Global Exception Handling:\npublic IActionResult GetUsers()\n{\n    var users = _service.GetUsers();\n    return Ok(users);\n}\n\nService lo throw new Exception("Database Down");\nResult: 500 Internal Server Error with ugly stack trace.',
+      messageEnglish: 'Without Exception Handling: The controller calls the service which throws an exception. The result is a 500 Internal Server Error with a raw, ugly stack trace exposed to the client.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '💻 With Global Exception Middleware:\npublic class ExceptionMiddleware\n{\n    public async Task Invoke(HttpContext context)\n    {\n        try { await _next(context); }\n        catch(Exception ex)\n        {\n            context.Response.StatusCode = 500;\n            await context.Response.WriteAsync("Something went wrong.");\n        }\n    }\n}',
+      messageEnglish: 'With Exception Middleware: A try-catch wraps the entire pipeline. On failure, it returns a clean 500 response with a user-friendly message instead of stack traces.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Exception catch Controller lo kaadhu!',
+      messageEnglish: 'Sir... The exception is not caught in the Controller!'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Exactly. One place. Entire application.',
+      messageEnglish: 'Exactly. One place. Entire application.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Register in Program.cs:\napp.UseMiddleware<ExceptionMiddleware>();\n\nBest practice: Place it near the beginning of the pipeline so it can catch exceptions thrown by later middleware and application code.',
+      messageEnglish: 'Register in Program.cs: app.UseMiddleware<ExceptionMiddleware>(). Best practice: Place it near the beginning of the pipeline to catch all downstream exceptions.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Stack Trace customer ki chupinchacha?',
+      messageEnglish: 'Sir... Should we show the stack trace to the customer?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Imagine... Restaurant customer ki Kitchen Staff Mistake, Gas Leak, Employee Name, Internal Notes ivanni chepthara? Ledu. Production lo stack trace, SQL details, server paths never expose cheyyakudadhu.',
+      messageEnglish: 'Imagine telling a restaurant customer about kitchen mistakes, gas leaks, employee names, and internal notes. No. In production, never expose stack traces, SQL details, or server paths.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '💻 Better Response:\n{ "message": "Something went wrong." }\n\nDevelopment lo detailed logs. Production lo friendly message.',
+      messageEnglish: 'Better Response: Return a simple JSON message in production. Use detailed logs in development for debugging.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Error ni evaru investigate chestharu?',
+      messageEnglish: 'Sir... Who investigates the error?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Emergency Team problem ni 📝 Incident Register lo note chestundi. Exactly alage _logger.LogError(ex, ex.Message); Logs help developers debug later without exposing details to users.',
+      messageEnglish: 'The Emergency Team logs the problem in the Incident Register. Similarly, _logger.LogError logs the real exception for developers to debug later without exposing details to users.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Emergency team problems handle chesthundi. Kani restaurant lo CCTV cameras kuda untayi kada? Who records everything?',
+      messageEnglish: 'Sir... The emergency team handles problems. But the restaurant also has CCTV cameras, right? Who records everything?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Exactly. Every request, every response, every error record cheyyali. Who requested? How long? Which endpoint failed? Which user accessed? Adhe Logging. Next Episode → ASP-EP19 – Logging 😎',
+      messageEnglish: 'Exactly. Every request, response, and error must be recorded. Who requested? How long? Which endpoint? Which user? That is Logging. Next Episode -> ASP-EP19 – Logging! 😎'
+    }
+  ],
+  concept: {
+    title: 'Global Exception Handling Middleware',
+    paragraphs: [
+      'Global Exception Handling Middleware is a centralized error-catching mechanism that wraps the entire ASP.NET Core request pipeline in a try-catch block, preventing unhandled exceptions from crashing the application.',
+      '1. **Centralized Error Handling**: Instead of scattering try-catch blocks across every controller action, one middleware catches all unhandled exceptions from controllers, services, and repositories.',
+      '2. **User-Friendly Responses**: In production, the middleware returns clean JSON error messages (e.g., "Something went wrong") without exposing internal details like stack traces, SQL queries, or file paths.',
+      '3. **Structured Logging**: The middleware logs the full exception details (stack trace, inner exceptions) using ILogger, enabling developers to investigate issues from log files without leaking information to end users.',
+      '4. **Pipeline Placement**: The exception middleware must be registered early in the pipeline (before authentication, authorization, and routing) so it can catch exceptions thrown by any downstream component.'
+    ]
+  },
+  liveDemo: {
+    type: 'aspnet-exception-handling-demo',
+    title: 'Emergency Exception Simulator',
+    description: 'Trigger different types of exceptions (Database Down, Null Reference, Unauthorized) and compare raw stack trace output vs Global Exception Middleware handling.'
+  },
+  codeBlock: {
+    language: 'csharp',
+    filename: 'ExceptionMiddleware.cs',
+    code: 'public class ExceptionMiddleware\n{\n    private readonly RequestDelegate _next;\n    private readonly ILogger _logger;\n\n    public ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddleware> logger)\n    {\n        _next = next;\n        _logger = logger;\n    }\n\n    public async Task Invoke(HttpContext context)\n    {\n        try\n        {\n            await _next(context);\n        }\n        catch (Exception ex)\n        {\n            _logger.LogError(ex, ex.Message);\n            context.Response.StatusCode = 500;\n            await context.Response.WriteAsJsonAsync(\n                new { message = \"Something went wrong.\" });\n        }\n    }\n}'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'ShieldAlert',
+    analogy: 'The Restaurant Emergency Team Analogy',
+    traditional: 'No Emergency Team: Kitchen fires, broken plates, and stove errors crash the entire restaurant — customers see internal chaos.',
+    reactWay: 'Emergency Team (Exception Middleware): Catches all kitchen accidents ➔ Logs incident details ➔ Tells customer politely "Something went wrong" ➔ Restaurant keeps running.'
+  }
+},
+{
+  id: 75,
+  slug: 'aspnet-logging-cctv',
+  title: 'Logging: The Restaurant CCTV System',
+  category: 'Architecture',
+  difficulty: 'Easy',
+  readTime: '5 mins',
+  description: 'Learn how ILogger in ASP.NET Core acts as a CCTV system, recording every important event across the application for debugging, auditing, and monitoring.',
+  language: 'ASP.NET Core',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Code Kathalu Smart Restaurant – Sunday Morning\n\nRestaurant successful ga run avuthundi. Customers happy. Emergency Team ready. Kani oka roju... Owner phone chesadu.',
+      messageEnglish: 'Code Kathalu Smart Restaurant – Sunday Morning\n\nRestaurant is running successfully. Customers are happy. Emergency Team is ready. But one day... the Owner called.'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Owner',
+      nameEnglish: 'Owner',
+      messageTelugu: 'Ninna night customer complaint ichhadu. Food late ayyindanta. Evaru mistake chesaru?',
+      messageEnglish: 'A customer complained last night. Food was late apparently. Who made the mistake?'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Evariki telusu?',
+      messageEnglish: 'Sir... Who knows?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Restaurant lo CCTV undi.',
+      messageEnglish: 'The restaurant has CCTV.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nRestaurant motham cameras tho cover chesaru:\n📹 Reception, 📹 Kitchen, 📹 Billing, 📹 Store Room, 📹 Dining Hall.\n\nManager CCTV open chesadu. Timeline:\n09:00 PM → Customer Enter\n09:01 PM → Order Taken\n09:02 PM → Kitchen Started\n09:08 PM → Chicken Out of Stock\n09:12 PM → New Stock Arrived\n09:15 PM → Food Served',
+      messageEnglish: 'Twist\n\nThe restaurant was fully covered with cameras: Reception, Kitchen, Billing, Store Room, Dining Hall. Manager opened the CCTV and saw the full timeline of events explaining the delay.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Motham history record ayyindi!',
+      messageEnglish: 'Sir... The entire history was recorded!'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Exactly.',
+      messageEnglish: 'Exactly.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ CCTV = Logging\n\nRestaurant lo 📹 CCTV records everything. Exactly alage ASP.NET Core lo 📝 Logging records everything.\n\nBrowser ➔ Request ➔ Controller ➔ Service ➔ Database ➔ Response. Journey lo important events anni log avuthayi.',
+      messageEnglish: 'CCTV equals Logging. Just as CCTV records all restaurant activity, ILogger records every important event across the ASP.NET Core request journey.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '💻 Example:\npublic class UserService\n{\n    private readonly ILogger<UserService> _logger;\n    public UserService(ILogger<UserService> logger) { _logger = logger; }\n    public List<User> GetUsers()\n    {\n        _logger.LogInformation("Fetching users...");\n        return new List<User>();\n    }\n}\n\nOutput: [Information] Fetching users...',
+      messageEnglish: 'Code Example: Injecting ILogger into a service and calling LogInformation to record activity. Output appears in the console.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Console lo message vachhindi.',
+      messageEnglish: 'Sir... A message appeared in the console.'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Production lo file, database, Azure, Splunk, ELK... ekkadikaina pampochu.',
+      messageEnglish: 'In production, logs can be sent to files, databases, Azure, Splunk, ELK... anywhere.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Types of Logs\n\nℹ️ Information: Customer entered restaurant. Normal activity.\n⚠️ Warning: Only 2 Burgers left. Not a problem yet, but potential future issue.\n❌ Error: Payment Failed. Something went wrong.\n☠️ Critical: Restaurant Server Down. Immediate action needed.',
+      messageEnglish: 'Log Level Types: Information (normal activity), Warning (potential future issue), Error (something went wrong), Critical (immediate action needed).'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Password kuda log cheyyacha?',
+      messageEnglish: 'Sir... Can we log passwords too?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Imagine CCTV... Customer ATM PIN record chesthe? Safe aa? Never log: ❌ Passwords, ❌ JWT Tokens, ❌ Credit Card Numbers, ❌ OTPs, ❌ Sensitive Personal Data.',
+      messageEnglish: 'Imagine if CCTV recorded a customer\'s ATM PIN. Is that safe? Never log passwords, JWT tokens, credit card numbers, OTPs, or sensitive personal data.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '💻 Good Logging:\n_logger.LogInformation("User {UserId} placed order {OrderId}", userId, orderId);\n\nBad Logging:\n_logger.LogInformation(password); ❌ Never.',
+      messageEnglish: 'Good Logging uses structured placeholders for IDs. Bad Logging dumps raw passwords or secrets into the log stream.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Console logs enough aa?',
+      messageEnglish: 'Sir... Are console logs enough?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Development lo console. Production lo logs thousands per minute. Use centralized systems: Seq, ELK Stack, Splunk, Azure Monitor, Application Insights. Search, filter, analyze cheyyadaniki.',
+      messageEnglish: 'In development, console is fine. In production, with thousands of logs per minute, use centralized systems like Seq, ELK Stack, Splunk, Azure Monitor, or Application Insights for search, filter, and analysis.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... CCTV record chesthundi. Kani restaurant lo camera footage ni analytics ki use chestharu kada? Customers ekkuva eppudu vachharu... Most ordered item enti...',
+      messageEnglish: 'Sir... CCTV records everything. But don\'t restaurants use camera footage for analytics? Like when most customers arrive and what the most ordered item is...'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Manager',
+      nameEnglish: 'Manager',
+      messageTelugu: 'Exactly. Raw logs ni observe cheyyadam okati. Application health monitor cheyyadam inkoti. Application healthy ga unda? Memory usage, response time, CPU usage... Adhe Monitoring & Health Checks. Next Episode → ASP-EP20! 😎',
+      messageEnglish: 'Exactly. Observing raw logs is one thing. Monitoring application health is another. Is the application healthy? Memory usage, response time, CPU usage... That is Monitoring & Health Checks. Next Episode -> ASP-EP20! 😎'
+    }
+  ],
+  concept: {
+    title: 'Logging with ILogger',
+    paragraphs: [
+      'Logging in ASP.NET Core is a built-in infrastructure that records application events at various severity levels, enabling developers to trace execution flow, debug issues, and audit activity.',
+      '1. **ILogger<T>**: The generic logger interface is injected via Dependency Injection into any class. The type parameter T provides category context, so log entries are tagged with the originating class name.',
+      '2. **Log Levels**: ASP.NET Core defines six levels — Trace (verbose), Debug (development), Information (normal flow), Warning (potential issues), Error (failures), and Critical (system-threatening failures).',
+      '3. **Structured Logging**: Use message templates with placeholders (e.g., "User {UserId} placed order {OrderId}") rather than string concatenation. This enables structured search and filtering in log aggregation tools.',
+      '4. **Security**: Never log passwords, tokens, credit card numbers, or any personally identifiable information (PII). Treat log storage as a potential attack surface.',
+      '5. **Log Providers**: In production, logs are routed to centralized systems (Seq, ELK Stack, Splunk, Azure Monitor, Application Insights) for aggregation, search, alerting, and dashboards.'
+    ]
+  },
+  liveDemo: {
+    type: 'aspnet-logging-demo',
+    title: 'CCTV Logging Simulator',
+    description: 'Trigger application events and watch logs appear in real-time with severity levels. Compare good vs bad logging practices and filter logs by level.'
+  },
+  codeBlock: {
+    language: 'csharp',
+    filename: 'UserService.cs',
+    code: 'public class UserService\n{\n    private readonly ILogger<UserService> _logger;\n\n    public UserService(ILogger<UserService> logger)\n    {\n        _logger = logger;\n    }\n\n    public List<User> GetUsers()\n    {\n        _logger.LogInformation(\"Fetching all users...\");\n        // ... database call\n        _logger.LogInformation(\"Found {Count} users\", users.Count);\n        return users;\n    }\n}'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Video',
+    analogy: 'The Restaurant CCTV Analogy',
+    traditional: 'No CCTV: When a customer complains about late food, no one knows what happened. No evidence, no accountability, no debugging.',
+    reactWay: 'CCTV (ILogger): Records every event with timestamps ➔ Information for normal flow ➔ Warning for low stock ➔ Error for failures ➔ Never records ATM PINs (passwords).'
+  }
 }
 ];
