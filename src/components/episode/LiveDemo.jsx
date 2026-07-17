@@ -158,6 +158,38 @@ function LiveDemo({ type }) {
       return <AspNetExceptionHandlingDemo />;
     case 'aspnet-logging-demo':
       return <AspNetLoggingDemo />;
+    case 'aspnet-health-checks-demo':
+      return <AspNetHealthChecksDemo />;
+    case 'nextjs-why-next-demo':
+      return <NextJsWhyNextDemo />;
+    case 'nextjs-routing-demo':
+      return <NextJsRoutingDemo />;
+    case 'nextjs-layouts-demo':
+      return <NextJsLayoutsDemo />;
+    case 'nextjs-loading-demo':
+      return <NextJsLoadingDemo />;
+    case 'nextjs-error-demo':
+      return <NextJsErrorDemo />;
+    case 'nextjs-notfound-demo':
+      return <NextJsNotFoundDemo />;
+    case 'nextjs-serverclient-demo':
+      return <NextJsServerClientDemo />;
+    case 'nextjs-hydration-demo':
+      return <NextJsHydrationDemo />;
+    case 'nextjs-useclient-demo':
+      return <NextJsUseClientDemo />;
+    case 'nextjs-composition-demo':
+      return <NextJsCompositionDemo />;
+    case 'nextjs-fetchcache-demo':
+      return <NextJsFetchCacheDemo />;
+    case 'nextjs-revalidation-demo':
+      return <NextJsRevalidationDemo />;
+    case 'nextjs-route-handlers-demo':
+      return <NextJsRouteHandlersDemo />;
+    case 'nextjs-lifecycle-demo':
+      return <NextJsLifecycleDemo />;
+    case 'nextjs-server-actions-demo':
+      return <NextJsServerActionsDemo />;
     default:
       return null;
   }
@@ -11232,7 +11264,2852 @@ function AspNetLoggingDemo() {
   );
 }
 
+// 83. Next.js Server vs Client Components Demo (Episode 83)
+function NextJsServerClientDemo() {
+  const [isServerCompiled, setIsServerCompiled] = useState(true);
+  const [quantity, setQuantity] = useState(1);
+  const [cartCount, setCartCount] = useState(0);
+  const [cartAlert, setCartAlert] = useState('');
+  const [log, setLog] = useState('Click "Prepare Package" to simulate RSC render, or use RCC interactive counter buttons.');
+
+  const handlePreparePackage = () => {
+    setIsServerCompiled(true);
+    setLog('🏭 Server Component (RSC) re-fetched database data on the backend. Zero JS shipped for this.');
+  };
+
+  const handleAddToCart = () => {
+    setCartCount(prev => prev + quantity);
+    setCartAlert(`🛒 Added ${quantity} items to delivery queue!`);
+    setLog('🚚 Client Component (RCC) clicked! Triggered state updates and event handlers in browser.');
+    setTimeout(() => setCartAlert(''), 3000);
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Operations Controls */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 min-h-[380px] md:col-span-1 flex flex-col justify-between">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">🏭 Operations Desk</h4>
+
+            {/* RSC Actions */}
+            <div className="space-y-2">
+              <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block font-mono">Server Operations (RSC)</span>
+              <button
+                onClick={handlePreparePackage}
+                className="w-full py-2 bg-slate-900 border border-slate-800 text-xs font-bold rounded-lg text-slate-350 hover:bg-slate-850 hover:text-white transition cursor-pointer"
+              >
+                Prepare Package (Simulate Server Render)
+              </button>
+            </div>
+
+            {/* RCC Actions */}
+            <div className="space-y-3 p-3 rounded-lg bg-slate-950 border border-slate-900">
+              <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block font-mono">Client Interactions (RCC)</span>
+              
+              {/* Counter quantity */}
+              <div className="flex justify-between items-center text-xs text-slate-400">
+                <span>Set Quantity:</span>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => {
+                      setQuantity(prev => Math.max(1, prev - 1));
+                      setLog('🚚 RCC state update: decremented quantity.');
+                    }}
+                    className="w-6 h-6 bg-slate-900 border border-slate-850 rounded flex items-center justify-center font-bold hover:border-slate-700 cursor-pointer"
+                  >
+                    -
+                  </button>
+                  <span className="font-mono text-white font-bold">{quantity}</span>
+                  <button
+                    onClick={() => {
+                      setQuantity(prev => prev + 1);
+                      setLog('🚚 RCC state update: incremented quantity.');
+                    }}
+                    className="w-6 h-6 bg-slate-900 border border-slate-850 rounded flex items-center justify-center font-bold hover:border-slate-700 cursor-pointer"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              {/* Action Button */}
+              <button
+                onClick={handleAddToCart}
+                className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 transition cursor-pointer"
+              >
+                Add to Delivery Cart
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Viewport Dashboard */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 flex flex-col justify-between min-h-[380px]">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">Rendering Architecture Viewport</h4>
+            
+            {/* Viewport */}
+            <div className="bg-slate-950 border border-slate-900 rounded-xl p-4 min-h-[260px] flex flex-col gap-4 font-sans justify-between">
+              
+              {/* Loaded Product page representation */}
+              <div className="space-y-4">
+                
+                {/* 1. Sibling Component (Server component detail card) */}
+                <div className="border border-sky-500/20 bg-sky-950/5 rounded-lg p-3.5 relative">
+                  <div className="absolute top-2 right-2 text-[8px] font-mono text-sky-400 bg-sky-950/60 px-1.5 py-0.5 rounded border border-sky-900/40">
+                    🏭 Server Component
+                  </div>
+                  <h6 className="text-[10px] text-sky-400 font-mono mb-1 font-bold">ProductDetails.tsx</h6>
+                  <h5 className="text-xs font-bold text-white">🚚 CodeVerse Elite Courier Bike</h5>
+                  <p className="text-[10px] text-slate-450 mt-1">
+                    Heavy data fetched directly on server (Weight: 14kg, Chassis: Alloy Steel). Secure token keys verified. Zero JavaScript bundle sent to browser.
+                  </p>
+                </div>
+
+                {/* 2. Client Boundary component */}
+                <div className="border border-emerald-500/20 bg-emerald-950/5 rounded-lg p-3.5 relative">
+                  <div className="absolute top-2 right-2 text-[8px] font-mono text-emerald-450 bg-emerald-950/60 px-1.5 py-0.5 rounded border border-emerald-900/40">
+                    🚚 Client Component
+                  </div>
+                  <h6 className="text-[10px] text-emerald-450 font-mono mb-1 font-bold">AddToCartButton.tsx ('use client')</h6>
+                  
+                  <div className="flex justify-between items-center mt-2.5">
+                    <div className="text-[10px] text-slate-400">
+                      Active cart count: <span className="font-bold text-white font-mono">{cartCount}</span>
+                    </div>
+                    <span className="text-[9px] bg-slate-900 border border-slate-850 px-2.5 py-1 rounded text-white font-bold">
+                      Interactive Area (onClick)
+                    </span>
+                  </div>
+
+                  {cartAlert && (
+                    <div className="mt-2.5 text-[9px] bg-emerald-950/40 border border-emerald-900 text-emerald-450 px-2 py-1 rounded animate-pulse">
+                      {cartAlert}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Explainer Footer */}
+              <div className="bg-slate-900/50 p-2.5 rounded-lg border border-slate-900 text-[10px] text-slate-450 leading-relaxed font-mono">
+                📝 <span className="text-white">Hybrid Hydration Rule:</span> Server Component compiles static details in 14ms. Client Component handles interactions securely.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 76. ASP.NET Core Health Checks Demo (Episode 76)
+function AspNetHealthChecksDemo() {
+  const [dbHealthy, setDbHealthy] = useState(true);
+  const [redisHealthy, setRedisHealthy] = useState(true);
+  const [diskHealthy, setDiskHealthy] = useState(true);
+  const [apiHealthy, setApiHealthy] = useState(true);
+  const [queryLogs, setQueryLogs] = useState([]);
+  const [queriedResult, setQueriedResult] = useState(null);
+  const [isSimulating, setIsSimulating] = useState(false);
+  const [log, setLog] = useState('Toggle systems to break/fix them, then query the /health endpoint.');
+
+  const handleQuery = () => {
+    setIsSimulating(true);
+    setQueryLogs([
+      '🩺 Health Probe: Dispatching GET /health request...',
+      `🔍 Testing "sqlserver" dependency... ${dbHealthy ? '✅ OK' : '❌ FAILED'}`,
+      `🔍 Testing "redis" dependency... ${redisHealthy ? '✅ OK' : '❌ FAILED'}`,
+      `🔍 Testing "disk_space" dependency... ${diskHealthy ? '✅ OK' : '❌ FAILED'}`,
+      `🔍 Testing "payment_api" dependency... ${apiHealthy ? '✅ OK' : '❌ FAILED'}`
+    ]);
+
+    setTimeout(() => {
+      const overallHealthy = dbHealthy && redisHealthy && diskHealthy && apiHealthy;
+      setQueriedResult({
+        status: overallHealthy ? 'Healthy' : 'Unhealthy',
+        code: overallHealthy ? 200 : 503,
+        details: {
+          sqlserver: dbHealthy ? 'Healthy' : 'Unhealthy (Connection Timeout)',
+          redis: redisHealthy ? 'Healthy' : 'Unhealthy (Ping Failure)',
+          disk_space: diskHealthy ? 'Healthy' : 'Unhealthy (Disk Full > 98%)',
+          payment_api: apiHealthy ? 'Healthy' : 'Unhealthy (HTTP 500 Internal Error)'
+        }
+      });
+      setIsSimulating(false);
+      setLog(overallHealthy
+        ? '🟢 Status: 200 OK. Infrastructure routed traffic normally.'
+        : '🔴 Status: 503 Service Unavailable. Kubernetes removed container from active pool!'
+      );
+    }, 1000);
+  };
+
+  const handleReset = () => {
+    setDbHealthy(true);
+    setRedisHealthy(true);
+    setDiskHealthy(true);
+    setApiHealthy(true);
+    setQueryLogs([]);
+    setQueriedResult(null);
+    setLog('System state restored. Everything is healthy.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Controls Panel */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[380px] md:col-span-1">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">Health Inspector Panel</h4>
+
+            <div className="space-y-2.5">
+              <span className="text-[10px] text-slate-555 font-bold uppercase tracking-wider block">Dependency Toggles</span>
+              
+              {/* SQL Server Toggle */}
+              <div className="flex items-center justify-between p-2 rounded-lg bg-slate-950 border border-slate-900">
+                <span className="text-xs text-slate-400">Database (SQL Server)</span>
+                <button
+                  onClick={() => setDbHealthy(!dbHealthy)}
+                  className={`px-2 py-0.5 text-[9px] font-bold rounded cursor-pointer transition ${
+                    dbHealthy ? 'bg-emerald-950/40 text-emerald-450 border border-emerald-500/20' : 'bg-red-950/40 text-red-400 border border-red-500/20'
+                  }`}
+                >
+                  {dbHealthy ? 'ONLINE' : 'OFFLINE'}
+                </button>
+              </div>
+
+              {/* Redis Toggle */}
+              <div className="flex items-center justify-between p-2 rounded-lg bg-slate-950 border border-slate-900">
+                <span className="text-xs text-slate-400">Cache (Redis Store)</span>
+                <button
+                  onClick={() => setRedisHealthy(!redisHealthy)}
+                  className={`px-2 py-0.5 text-[9px] font-bold rounded cursor-pointer transition ${
+                    redisHealthy ? 'bg-emerald-950/40 text-emerald-450 border border-emerald-500/20' : 'bg-red-950/40 text-red-400 border border-red-500/20'
+                  }`}
+                >
+                  {redisHealthy ? 'ONLINE' : 'OFFLINE'}
+                </button>
+              </div>
+
+              {/* Disk Space Toggle */}
+              <div className="flex items-center justify-between p-2 rounded-lg bg-slate-950 border border-slate-900">
+                <span className="text-xs text-slate-400">Server Disk Space</span>
+                <button
+                  onClick={() => setDiskHealthy(!diskHealthy)}
+                  className={`px-2 py-0.5 text-[9px] font-bold rounded cursor-pointer transition ${
+                    diskHealthy ? 'bg-emerald-950/40 text-emerald-450 border border-emerald-500/20' : 'bg-red-950/40 text-red-400 border border-red-500/20'
+                  }`}
+                >
+                  {diskHealthy ? 'OK (25% Full)' : 'FULL (99% Full)'}
+                </button>
+              </div>
+
+              {/* Payment API Toggle */}
+              <div className="flex items-center justify-between p-2 rounded-lg bg-slate-950 border border-slate-900">
+                <span className="text-xs text-slate-400">Payment Gateway API</span>
+                <button
+                  onClick={() => setApiHealthy(!apiHealthy)}
+                  className={`px-2 py-0.5 text-[9px] font-bold rounded cursor-pointer transition ${
+                    apiHealthy ? 'bg-emerald-950/40 text-emerald-450 border border-emerald-500/20' : 'bg-red-950/40 text-red-400 border border-red-500/20'
+                  }`}
+                >
+                  {apiHealthy ? 'REACHABLE' : 'UNREACHABLE'}
+                </button>
+              </div>
+            </div>
+
+            <button
+              onClick={handleQuery}
+              disabled={isSimulating}
+              className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 transition cursor-pointer disabled:opacity-40"
+            >
+              Query /health Probe
+            </button>
+            <button
+              onClick={handleReset}
+              className="w-full py-1 bg-slate-900 border border-slate-800 text-slate-450 font-bold text-[10px] rounded-lg hover:border-slate-700 transition cursor-pointer"
+            >
+              Reset Status
+            </button>
+          </div>
+        </div>
+
+        {/* Visualizer Flow & JSON output */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 flex flex-col justify-between">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">Diagnostics Health Response</h4>
+            
+            {queriedResult ? (
+              <div className="space-y-4">
+                {/* Result header */}
+                <div className={`p-4 rounded-xl border flex items-center justify-between ${
+                  queriedResult.status === 'Healthy'
+                    ? 'bg-emerald-950/20 border-emerald-500/30'
+                    : 'bg-red-950/20 border-red-500/30'
+                }`}>
+                  <div className="flex items-center gap-3">
+                    <span className="text-2xl">{queriedResult.status === 'Healthy' ? '🟢' : '🔴'}</span>
+                    <div>
+                      <div className={`text-sm font-bold ${queriedResult.status === 'Healthy' ? 'text-emerald-400' : 'text-red-400'}`}>
+                        {queriedResult.status.toUpperCase()}
+                      </div>
+                      <div className="text-[10px] text-slate-500">Diagnostics Response Payload</div>
+                    </div>
+                  </div>
+                  <div className="text-right font-mono font-bold text-xs">
+                    HTTP {queriedResult.code}
+                  </div>
+                </div>
+
+                {/* Kubernetes alert */}
+                <div className={`p-2.5 rounded-lg border text-[10px] flex items-center gap-2 ${
+                  queriedResult.status === 'Healthy'
+                    ? 'bg-emerald-950/10 border-emerald-500/10 text-emerald-450'
+                    : 'bg-red-950/10 border-red-500/10 text-red-400 font-semibold'
+                }`}>
+                  <span>⚙️</span>
+                  <span>
+                    {queriedResult.status === 'Healthy'
+                      ? 'Kubernetes Health Check: Container is Liveness & Readiness verified. Healthy status logged.'
+                      : 'Kubernetes Health Check Warning: Readiness probe failed! Container removed from traffic pool.'}
+                  </span>
+                </div>
+
+                {/* JSON Body */}
+                <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 font-mono text-[9px] text-slate-400">
+                  <span className="text-[8px] text-slate-550 font-bold block uppercase mb-1">JSON Payload</span>
+                  <pre className="overflow-x-auto leading-relaxed">
+                    {JSON.stringify(queriedResult, null, 2)}
+                  </pre>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center py-16 text-center border border-dashed border-slate-800 rounded-xl">
+                <span className="text-2xl mb-2">🩺</span>
+                <span className="text-[11px] text-slate-500 italic">No health checks queried yet. Trigger the probe to see status.</span>
+              </div>
+            )}
+          </div>
+
+          {/* Console logs */}
+          <div className="bg-slate-950 p-2.5 rounded-lg border border-slate-900 font-mono text-[9px] max-h-[100px] overflow-y-auto mt-4 space-y-0.5">
+            {queryLogs.map((logStr, i) => {
+              const isFail = logStr.includes('FAILED');
+              const isOk = logStr.includes('OK');
+              return (
+                <div key={i} className={isFail ? 'text-red-400' : isOk ? 'text-emerald-450' : 'text-sky-405'}>
+                  {logStr}
+                </div>
+              );
+            })}
+            {queryLogs.length === 0 && <span className="text-slate-700 italic">Console is empty. Query the /health endpoint.</span>}
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 77. Next.js Why Framework Demo (Episode 77)
+function NextJsWhyNextDemo() {
+  const [activeTab, setActiveTab] = useState('react'); // 'react' or 'nextjs'
+  const [isSimulating, setIsSimulating] = useState(false);
+  const [step, setStep] = useState(0); // 0: Idle, 1: Request, 2: Server prep, 3: Transmission, 4: Browser Mount / Render, 5: Hydrated / Done
+  const [logs, setLogs] = useState([]);
+  const [seoScore, setSeoScore] = useState(0);
+  const [loadTime, setLoadTime] = useState(0);
+  const [log, setLog] = useState('Click "Simulate Delivery" to trace the rendering lifecycle.');
+
+  const runSimulation = () => {
+    setIsSimulating(true);
+    setStep(1);
+    setLogs([`📱 Client: GET request sent to server...`]);
+    setSeoScore(0);
+    setLoadTime(0);
+
+    if (activeTab === 'react') {
+      // React Pipeline
+      setTimeout(() => {
+        setStep(2);
+        setLogs(prev => [...prev, '📦 Server: Returning minimal index.html shell containing only <div id="root"></div>']);
+      }, 800);
+
+      setTimeout(() => {
+        setStep(3);
+        setLogs(prev => [...prev, '🚚 Network: Downloading JavaScript bundles and CSS rules...']);
+      }, 1600);
+
+      setTimeout(() => {
+        setStep(4);
+        setLogs(prev => [
+          ...prev,
+          '⚙️ Browser: React bundle mounted. Initializing virtual DOM...',
+          '🔌 Browser: Requesting API data for "/api/pizza"... [Loading state active]'
+        ]);
+        setLoadTime(2.8);
+      }, 2400);
+
+      setTimeout(() => {
+        setStep(5);
+        setLogs(prev => [
+          ...prev,
+          '🍕 Browser: API returned pizza list. Rendering menu elements.',
+          '⚠️ Google Crawler Index: [WARN] Crawler scanned page before JS execution. Found empty shell. SEO Visibility degraded!'
+        ]);
+        setSeoScore(30);
+        setIsSimulating(false);
+        setLog('⚠️ CSR completed. Empty initial payload resulted in slow load and bad SEO score.');
+      }, 3500);
+
+    } else {
+      // Next.js Pipeline
+      setTimeout(() => {
+        setStep(2);
+        setLogs(prev => [...prev, '🏭 Next.js Server: Pre-rendering active. Fetching pizza database rules...']);
+      }, 800);
+
+      setTimeout(() => {
+        setStep(3);
+        setLogs(prev => [...prev, '🍕 Next.js Server: Injected database data directly into pre-built HTML template.']);
+      }, 1600);
+
+      setTimeout(() => {
+        setStep(4);
+        setLogs(prev => [
+          ...prev,
+          '🚚 Network: Sending fully packed HTML package with data included.',
+          '📱 Browser: Received pre-rendered HTML. Displayed menu immediately!'
+        ]);
+        setLoadTime(0.4);
+      }, 2400);
+
+      setTimeout(() => {
+        setStep(5);
+        setLogs(prev => [
+          ...prev,
+          '⚙️ Browser: Hydration complete. Page interactive.',
+          '✅ Google Crawler Index: [SUCCESS] Rich content detected in initial payload. SEO Index score: 100/100'
+        ]);
+        setSeoScore(100);
+        setIsSimulating(false);
+        setLog('✅ SSR completed. Pre-rendered HTML resulted in instant display and perfect SEO score.');
+      }, 3500);
+    }
+  };
+
+  const handleTabChange = (tab) => {
+    setActiveTab(tab);
+    setStep(0);
+    setLogs([]);
+    setSeoScore(0);
+    setLoadTime(0);
+    setLog(`Swapped to ${tab === 'react' ? 'React CSR' : 'Next.js SSR'} pipeline. Click Simulate to start.`);
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Controls and Pipeline Selection */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[380px] md:col-span-1">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">Delivery Mode</h4>
+
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                onClick={() => handleTabChange('react')}
+                disabled={isSimulating}
+                className={`py-2 text-[10px] font-bold rounded-lg border transition cursor-pointer ${
+                  activeTab === 'react'
+                    ? 'bg-sky-950/30 border-primary text-primary'
+                    : 'border-slate-800 text-slate-500 hover:border-slate-700'
+                }`}
+              >
+                ⚛️ React CSR
+              </button>
+              <button
+                onClick={() => handleTabChange('nextjs')}
+                disabled={isSimulating}
+                className={`py-2 text-[10px] font-bold rounded-lg border transition cursor-pointer ${
+                  activeTab === 'nextjs'
+                    ? 'bg-sky-950/30 border-emerald-500/40 text-emerald-450'
+                    : 'border-slate-800 text-slate-500 hover:border-slate-700'
+                }`}
+              >
+                🚚 Next.js SSR
+              </button>
+            </div>
+
+            {/* Metrics display */}
+            <div className="space-y-2 bg-slate-950 p-3 rounded-lg border border-slate-900">
+              <span className="text-[9px] text-slate-550 font-bold uppercase block">Delivery Metrics</span>
+              
+              <div className="flex justify-between items-center text-xs">
+                <span className="text-slate-400">SEO Index Score:</span>
+                <span className={`font-bold ${seoScore >= 90 ? 'text-emerald-400' : seoScore > 0 ? 'text-amber-400' : 'text-slate-500'}`}>
+                  {seoScore === 0 ? '--' : `${seoScore}/100`}
+                </span>
+              </div>
+
+              <div className="flex justify-between items-center text-xs">
+                <span className="text-slate-400">Time to Display:</span>
+                <span className={`font-bold ${loadTime === 0 ? 'text-slate-500' : loadTime <= 0.5 ? 'text-emerald-450' : 'text-amber-450'}`}>
+                  {loadTime === 0 ? '--' : `${loadTime}s`}
+                </span>
+              </div>
+            </div>
+
+            {/* Architecture Details */}
+            <div className="text-[10px] text-slate-500 leading-relaxed space-y-1.5">
+              {activeTab === 'react' ? (
+                <>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-red-400">❌</span>
+                    <span>No pre-rendering (HTML starts empty)</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-red-400">❌</span>
+                    <span>Search engine bots see no content</span>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-emerald-400">✅</span>
+                    <span>Server pre-rendering (Fully built HTML)</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-emerald-400">✅</span>
+                    <span>100% SEO friendly index payloads</span>
+                  </div>
+                </>
+              )}
+            </div>
+
+            <button
+              onClick={runSimulation}
+              disabled={isSimulating}
+              className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 transition cursor-pointer disabled:opacity-40"
+            >
+              Simulate Delivery
+            </button>
+          </div>
+        </div>
+
+        {/* Visualizer Flow Pipeline */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 flex flex-col justify-between">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">Rendering & Transmission Pipeline</h4>
+            
+            <div className="relative border border-slate-900 bg-slate-950 rounded-xl p-6 overflow-hidden min-h-[180px] flex items-center justify-around">
+              {/* Server node */}
+              <div className="flex flex-col items-center z-10">
+                <div className={`w-12 h-12 rounded-xl flex items-center justify-center border text-xl ${
+                  step === 2 ? 'border-primary bg-sky-950/20 animate-pulse' : 'border-slate-800 bg-slate-900'
+                }`}>
+                  🏭
+                </div>
+                <span className="text-[10px] text-slate-500 font-bold mt-1.5">Warehouse (Server)</span>
+              </div>
+
+              {/* Delivery truck path */}
+              <div className="flex-1 relative flex items-center justify-center h-2 bg-slate-900 mx-4 rounded">
+                {step === 3 && (
+                  <span className="absolute text-xl animate-bounce" style={{ animationDuration: '0.8s' }}>
+                    🚚
+                  </span>
+                )}
+              </div>
+
+              {/* Browser Node */}
+              <div className="flex flex-col items-center z-10">
+                <div className={`w-12 h-12 rounded-xl flex items-center justify-center border text-xl ${
+                  step === 4 || step === 5 ? 'border-emerald-500 bg-emerald-950/20' : 'border-slate-800 bg-slate-900'
+                }`}>
+                  {step === 5 ? (activeTab === 'react' ? '🍕' : '🍕') : '📦'}
+                </div>
+                <span className="text-[10px] text-slate-500 font-bold mt-1.5">Client (Browser)</span>
+              </div>
+
+              {/* Overlay display showing status of payload */}
+              {step > 1 && (
+                <div className="absolute bottom-2 left-6 right-6 flex justify-between text-[9px] text-slate-500 font-mono">
+                  <span>
+                    Initial Payload: {activeTab === 'react' ? (
+                      <code className="text-red-400">&lt;div id="root"&gt;&lt;/div&gt;</code>
+                    ) : (
+                      <code className="text-emerald-450">&lt;h1&gt;Best Pizza&lt;/h1&gt;</code>
+                    )}
+                  </span>
+                  <span>
+                    Rendering: {activeTab === 'react' ? 'Client JS' : 'Server HTML'}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Simulation pipeline logs */}
+            <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 font-mono text-[9px] max-h-[140px] overflow-y-auto mt-4 space-y-0.5">
+              {logs.map((logStr, i) => {
+                const isWarn = logStr.includes('WARN');
+                const isSuccess = logStr.includes('SUCCESS');
+                return (
+                  <div key={i} className={isWarn ? 'text-amber-400 font-bold' : isSuccess ? 'text-emerald-450 font-bold' : 'text-sky-405'}>
+                    {logStr}
+                  </div>
+                );
+              })}
+              {logs.length === 0 && <span className="text-slate-700 italic">No logs recorded yet. Start simulation.</span>}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 78. Next.js File-Based Routing Demo (Episode 78)
+function NextJsRoutingDemo() {
+  const [folders, setFolders] = useState({
+    root: { name: 'app', hasPage: true, path: '/' },
+    about: { name: 'about', hasPage: true, path: '/about' },
+    products: { name: 'products', hasPage: true, path: '/products' },
+    contact: { name: 'contact', hasPage: false, path: '/contact' }, // deliberately false to show 404 due to missing page.tsx
+    dashboard: { name: 'dashboard', hasPage: true, path: '/dashboard' },
+    dashboardUsers: { name: 'users', parent: 'dashboard', hasPage: true, path: '/dashboard/users' }
+  });
+
+  const [currentPath, setCurrentPath] = useState('/');
+  const [customFolderName, setCustomFolderName] = useState('');
+  const [log, setLog] = useState('Select or create a route folder to navigate.');
+
+  const addCustomFolder = () => {
+    if (!customFolderName) return;
+    const cleanName = customFolderName.toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (folders[cleanName]) {
+      setLog(`⚠️ Folder "${cleanName}" already exists!`);
+      return;
+    }
+
+    setFolders(prev => ({
+      ...prev,
+      [cleanName]: {
+        name: cleanName,
+        hasPage: true,
+        path: `/${cleanName}`
+      }
+    }));
+    setLog(`✅ Created app/${cleanName}/page.tsx automatically mapping to /${cleanName}`);
+    setCustomFolderName('');
+  };
+
+  const togglePageFile = (key) => {
+    setFolders(prev => {
+      const target = prev[key];
+      const updated = { ...target, hasPage: !target.hasPage };
+      setLog(`🔄 Updated app/${target.name}/${updated.hasPage ? 'page.tsx added' : 'page.tsx removed'}`);
+      return { ...prev, [key]: updated };
+    });
+  };
+
+  // Resolve path
+  const resolveRoute = (path) => {
+    // Find folder that maps to this path
+    const matchedFolder = Object.values(folders).find(f => f.path === path);
+    if (!matchedFolder) {
+      return { status: 404, message: '404 - Folder not found on route GPS!' };
+    }
+    if (!matchedFolder.hasPage) {
+      return { status: 404, message: '404 - Folder exists but is missing page.tsx leaf node!' };
+    }
+    return { status: 200, message: `200 OK - Welcome to the /${matchedFolder.name === 'app' ? '' : matchedFolder.name} page!` };
+  };
+
+  const routeResult = resolveRoute(currentPath);
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Folder Explorer Tree */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 min-h-[380px] md:col-span-1 flex flex-col justify-between">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">📁 File Explorer Tree</h4>
+
+            {/* Folder creation control */}
+            <div className="flex gap-2">
+              <input
+                type="text"
+                placeholder="New folder name..."
+                value={customFolderName}
+                onChange={(e) => setCustomFolderName(e.target.value)}
+                className="bg-slate-950 border border-slate-800 text-xs px-2.5 py-1.5 rounded-lg text-white w-full focus:outline-none focus:border-primary"
+              />
+              <button
+                onClick={addCustomFolder}
+                className="bg-primary text-slate-950 text-xs font-bold px-3 py-1.5 rounded-lg hover:bg-sky-400 cursor-pointer shrink-0"
+              >
+                + Folder
+              </button>
+            </div>
+
+            {/* Folder Nodes list */}
+            <div className="space-y-2 max-h-[220px] overflow-y-auto pr-1">
+              <span className="text-[9px] text-slate-550 font-bold uppercase tracking-wider block">Folder Structure</span>
+              
+              {/* Root */}
+              <div className="pl-2 border-l border-slate-800 space-y-2">
+                <div className="flex items-center justify-between text-xs text-slate-350">
+                  <span className="font-mono">📁 app/</span>
+                  <button
+                    onClick={() => togglePageFile('root')}
+                    className={`text-[9px] px-1.5 py-0.5 rounded font-mono ${
+                      folders.root.hasPage ? 'bg-emerald-950 text-emerald-400' : 'bg-red-950 text-red-400'
+                    }`}
+                  >
+                    {folders.root.hasPage ? 'page.tsx' : 'no page'}
+                  </button>
+                </div>
+
+                {/* Sub folders */}
+                {Object.entries(folders).map(([key, folder]) => {
+                  if (key === 'root' || folder.parent) return null;
+                  return (
+                    <div key={key} className="pl-4 border-l border-slate-800 space-y-1.5">
+                      <div className="flex items-center justify-between text-xs text-slate-400">
+                        <span className="font-mono">📁 {folder.name}/</span>
+                        <button
+                          onClick={() => togglePageFile(key)}
+                          className={`text-[9px] px-1.5 py-0.5 rounded font-mono cursor-pointer ${
+                            folder.hasPage ? 'bg-emerald-950 text-emerald-400' : 'bg-red-950 text-red-400'
+                          }`}
+                        >
+                          {folder.hasPage ? 'page.tsx' : 'no page'}
+                        </button>
+                      </div>
+
+                      {/* Nested levels */}
+                      {Object.entries(folders).map(([subKey, subFolder]) => {
+                        if (subFolder.parent !== key) return null;
+                        return (
+                          <div key={subKey} className="pl-4 border-l border-slate-800 flex items-center justify-between text-xs text-slate-500">
+                            <span className="font-mono">📁 {subFolder.name}/</span>
+                            <button
+                              onClick={() => togglePageFile(subKey)}
+                              className={`text-[9px] px-1.5 py-0.5 rounded font-mono cursor-pointer ${
+                                subFolder.hasPage ? 'bg-emerald-950 text-emerald-400' : 'bg-red-950 text-red-400'
+                              }`}
+                            >
+                              {subFolder.hasPage ? 'page.tsx' : 'no page'}
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <div className="text-[8px] text-slate-500 leading-relaxed bg-slate-950/50 p-2 rounded-lg border border-slate-900/50">
+            ℹ️ <span className="font-bold">Next.js Rule:</span> A folder acts as a route segment only if it contains a <code className="text-primary">page.tsx</code> file.
+          </div>
+        </div>
+
+        {/* Browser Simulator */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 flex flex-col justify-between min-h-[380px]">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-3">Browser Router Simulator</h4>
+            
+            {/* Address Bar */}
+            <div className="bg-slate-950 rounded-lg p-2 border border-slate-900 flex items-center gap-2 mb-4 font-mono text-xs">
+              <span className="text-slate-500 shrink-0">🔒 localhost:3000</span>
+              <select
+                value={currentPath}
+                onChange={(e) => setCurrentPath(e.target.value)}
+                className="bg-transparent text-white focus:outline-none w-full cursor-pointer"
+              >
+                {Object.values(folders).map(f => (
+                  <option key={f.path} value={f.path} className="bg-slate-950 text-white">
+                    {f.path}
+                  </option>
+                ))}
+                <option value="/invalid-url" className="bg-slate-950 text-white">/invalid-url</option>
+              </select>
+            </div>
+
+            {/* Simulating rendering output viewport */}
+            <div className="border border-slate-900 bg-slate-950/80 rounded-xl p-6 min-h-[160px] flex flex-col justify-between">
+              <div className="flex justify-between items-center text-[10px] text-slate-600 mb-2 font-mono">
+                <span>Viewport Status</span>
+                <span className={`font-bold ${routeResult.status === 200 ? 'text-emerald-450' : 'text-red-400'}`}>
+                  HTTP {routeResult.status}
+                </span>
+              </div>
+
+              <div className="flex-1 flex flex-col justify-center items-center text-center">
+                {routeResult.status === 200 ? (
+                  <div className="space-y-2">
+                    <span className="text-3xl">📄</span>
+                    <h5 className="text-sm font-bold text-white">{routeResult.message}</h5>
+                    <p className="text-[10px] text-slate-500">Rendered successfully using Next.js File Routing system.</p>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <span className="text-3xl">⚠️</span>
+                    <h5 className="text-sm font-bold text-red-400">{routeResult.message}</h5>
+                    <p className="text-[10px] text-slate-500">
+                      {currentPath === '/invalid-url' 
+                        ? 'This path does not map to any directory in the app/ folder tree.'
+                        : 'The directory exists but does not contain a page.tsx entry file.'}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* GPS debug output */}
+              <div className="mt-4 pt-3 border-t border-slate-900 flex justify-between items-center text-[9px] font-mono text-slate-550">
+                <span>Path matching active...</span>
+                <span>Matches: app{currentPath === '/' ? '/page.tsx' : `${currentPath}/page.tsx`}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 79. Next.js Layouts & Nested Layouts Demo (Episode 79)
+function NextJsLayoutsDemo() {
+  const [currentRoute, setCurrentRoute] = useState('/'); // '/', '/about', '/dashboard', '/dashboard/analytics', '/dashboard/users'
+  const [rootNavInput, setRootNavInput] = useState('');
+  const [dashboardSidebarInput, setDashboardSidebarInput] = useState('');
+  const [log, setLog] = useState('Change paths and note that Root Layout and Dashboard Layout inputs preserve their states.');
+
+  // Simulated render logs
+  const getRenderHierarchy = () => {
+    switch (currentRoute) {
+      case '/':
+        return {
+          root: true,
+          dashboard: false,
+          pageName: 'Home Page',
+          description: 'Welcome to CodeVerse Delivery homepage.'
+        };
+      case '/about':
+        return {
+          root: true,
+          dashboard: false,
+          pageName: 'About Us Page',
+          description: 'Learn about our 5-floor building architecture.'
+        };
+      case '/dashboard':
+        return {
+          root: true,
+          dashboard: true,
+          pageName: 'Dashboard Overview',
+          description: 'Main metrics overview.'
+        };
+      case '/dashboard/analytics':
+        return {
+          root: true,
+          dashboard: true,
+          pageName: 'Analytics Metrics',
+          description: 'Delivery timelines and customer charts.'
+        };
+      case '/dashboard/users':
+        return {
+          root: true,
+          dashboard: true,
+          pageName: 'Users List',
+          description: 'Courier staff and manager profiles.'
+        };
+      default:
+        return { root: true, dashboard: false, pageName: 'Home Page', description: '' };
+    }
+  };
+
+  const currentLayouts = getRenderHierarchy();
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Navigation Control Panel */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[380px] md:col-span-1">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">🏢 Navigation Office</h4>
+
+            {/* Path Selection */}
+            <div className="space-y-2">
+              <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block font-mono">Select Route Path</span>
+              {[
+                { path: '/', label: '🏠 / (Home)' },
+                { path: '/about', label: 'ℹ️ /about (About)' },
+                { path: '/dashboard', label: '📊 /dashboard' },
+                { path: '/dashboard/analytics', label: '📈 /dashboard/analytics' },
+                { path: '/dashboard/users', label: '👥 /dashboard/users' }
+              ].map(item => (
+                <button
+                  key={item.path}
+                  onClick={() => {
+                    setCurrentRoute(item.path);
+                    setLog(`Navigated to ${item.path}. Layout state is preserved.`);
+                  }}
+                  className={`w-full py-2 px-3 text-xs text-left rounded-lg border cursor-pointer transition ${
+                    currentRoute === item.path
+                      ? 'bg-sky-950/20 border-primary text-primary'
+                      : 'border-slate-800 text-slate-400 hover:border-slate-700'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+
+            {/* State Persistence Verification */}
+            <div className="space-y-3 p-3 rounded-lg bg-slate-950 border border-slate-900">
+              <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">State persistence test</span>
+              
+              <div className="space-y-1">
+                <label className="text-[9px] text-slate-400">Root Navbar Search</label>
+                <input
+                  type="text"
+                  placeholder="Type logo query..."
+                  value={rootNavInput}
+                  onChange={(e) => setRootNavInput(e.target.value)}
+                  className="w-full bg-slate-900 border border-slate-800 text-xs px-2 py-1 rounded text-white focus:outline-none"
+                />
+              </div>
+
+              {currentLayouts.dashboard && (
+                <div className="space-y-1">
+                  <label className="text-[9px] text-slate-400">Dashboard Sidebar Filter</label>
+                  <input
+                    type="text"
+                    placeholder="Filter menu options..."
+                    value={dashboardSidebarInput}
+                    onChange={(e) => setDashboardSidebarInput(e.target.value)}
+                    className="w-full bg-slate-900 border border-slate-800 text-xs px-2 py-1 rounded text-white focus:outline-none"
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* DOM Visualizer Viewport */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 flex flex-col justify-between">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">Recursive Layout DOM Visualizer</h4>
+            
+            {/* Simulated Browser Window */}
+            <div className="bg-slate-950 border border-slate-900 rounded-xl p-4 min-h-[260px] flex flex-col">
+              {/* Outer Root Layout Layer */}
+              <div className="border border-sky-500/20 bg-sky-950/5 rounded-lg p-3 flex-1 flex flex-col">
+                <div className="flex justify-between items-center text-[9px] font-mono text-sky-400 mb-2">
+                  <span>🧱 app/layout.tsx (Root Layout)</span>
+                  {rootNavInput && <span className="text-[8px] bg-sky-950/80 px-1 rounded">Search: {rootNavInput}</span>}
+                </div>
+                
+                {/* Root Navbar */}
+                <div className="bg-slate-900 border border-slate-800 p-2 rounded mb-3 flex justify-between items-center text-xs">
+                  <span className="font-bold text-white">🚚 CodeVerse HQ</span>
+                  <div className="flex gap-3 text-[10px] text-slate-400">
+                    <span>Home</span>
+                    <span>About</span>
+                    <span>Dashboard</span>
+                  </div>
+                </div>
+
+                {/* Main Content Area */}
+                <div className="flex-1 flex gap-3">
+                  
+                  {/* Dashboard Sidebar Nested Layout (if active) */}
+                  {currentLayouts.dashboard ? (
+                    <div className="border border-emerald-500/30 bg-emerald-950/5 rounded p-3 w-40 flex flex-col justify-between text-xs">
+                      <div className="space-y-2">
+                        <div className="text-[8px] font-mono text-emerald-450">🧱 dashboard/layout.tsx (Nested)</div>
+                        <div className="space-y-1 text-[10px] text-slate-400">
+                          <div className="p-1 hover:bg-slate-900 rounded">Overview</div>
+                          <div className="p-1 hover:bg-slate-900 rounded">Analytics</div>
+                          <div className="p-1 hover:bg-slate-900 rounded">Users</div>
+                        </div>
+                      </div>
+                      {dashboardSidebarInput && (
+                        <div className="text-[8px] text-slate-500 italic mt-2">Filter: {dashboardSidebarInput}</div>
+                      )}
+                    </div>
+                  ) : null}
+
+                  {/* Page Leaf Node */}
+                  <div className="flex-1 border border-purple-500/30 bg-purple-950/5 rounded p-3 flex flex-col justify-center items-center text-center">
+                    <div className="text-[8px] font-mono text-purple-400 mb-2 align-self-start">📄 page.tsx (Leaf Node)</div>
+                    <span className="text-2xl mb-1.5">📄</span>
+                    <h6 className="text-xs font-bold text-white">{currentLayouts.pageName}</h6>
+                    <p className="text-[10px] text-slate-500 mt-1">{currentLayouts.description}</p>
+                  </div>
+                </div>
+
+                {/* Root Footer */}
+                <div className="bg-slate-900/50 border border-slate-900 p-1.5 text-center rounded text-[9px] text-slate-650 mt-3">
+                  © 2026 CodeVerse Delivery Headquarters. All rights reserved.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 80. Next.js loading.tsx Demo (Episode 80)
+function NextJsLoadingDemo() {
+  const [loadMode, setLoadMode] = useState('skeleton'); // 'blank', 'spinner', 'skeleton'
+  const [delay, setDelay] = useState(3000); // 3000ms default
+  const [loadingState, setLoadingState] = useState('idle'); // 'idle', 'loading', 'loaded'
+  const [frustration, setFrustration] = useState(0);
+  const [log, setLog] = useState('Select a load mode and click "Fetch Dashboard Data".');
+
+  let loadingInterval = null;
+
+  const triggerFetch = () => {
+    setLoadingState('loading');
+    setFrustration(0);
+    setLog('Fetching async data from database...');
+
+    // Simulate frustration increment
+    let timeElapsed = 0;
+    const intervalTime = 200;
+    const steps = delay / intervalTime;
+
+    const frustrationIncrement = loadMode === 'blank' 
+      ? 100 / steps 
+      : loadMode === 'spinner'
+        ? 35 / steps
+        : 10 / steps; // skeletons keep frustration very low
+
+    const interval = setInterval(() => {
+      timeElapsed += intervalTime;
+      setFrustration(prev => Math.min(100, Math.round(prev + frustrationIncrement)));
+
+      if (timeElapsed >= delay) {
+        clearInterval(interval);
+        setLoadingState('loaded');
+        setLog(`✅ Data fetched in ${delay / 1000}s. Dashboard is fully active.`);
+      }
+    }, intervalTime);
+  };
+
+  const handleModeChange = (mode) => {
+    setLoadMode(mode);
+    setLoadingState('idle');
+    setFrustration(0);
+    setLog(`Swapped to ${mode.toUpperCase()} load mode.`);
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Controls */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 min-h-[380px] md:col-span-1 flex flex-col justify-between">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">⏳ Loader Configuration</h4>
+
+            {/* Load modes selector */}
+            <div className="space-y-2">
+              <span className="text-[9px] text-slate-555 font-bold uppercase block">UX Loader Profile</span>
+              <div className="flex flex-col gap-2">
+                {[
+                  { mode: 'blank', label: '⚪ Blank Page (No loading.tsx)' },
+                  { mode: 'spinner', label: '🌀 Standard Spinner Loader' },
+                  { mode: 'skeleton', label: '✨ Pulse Skeleton UI' }
+                ].map(item => (
+                  <button
+                    key={item.mode}
+                    onClick={() => handleModeChange(item.mode)}
+                    disabled={loadingState === 'loading'}
+                    className={`w-full py-2 px-3 text-xs text-left rounded-lg border cursor-pointer transition ${
+                      loadMode === item.mode
+                        ? 'bg-sky-950/20 border-primary text-primary'
+                        : 'border-slate-800 text-slate-400 hover:border-slate-700'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Delay Slider */}
+            <div className="space-y-2">
+              <div className="flex justify-between items-center text-[10px] text-slate-400">
+                <span>Simulated Latency:</span>
+                <span className="font-bold text-primary">{delay / 1000}s</span>
+              </div>
+              <input
+                type="range"
+                min="1000"
+                max="5000"
+                step="1000"
+                value={delay}
+                onChange={(e) => setDelay(Number(e.target.value))}
+                disabled={loadingState === 'loading'}
+                className="w-full h-1 bg-slate-900 rounded-lg appearance-none cursor-pointer accent-primary"
+              />
+            </div>
+
+            {/* Frustration Meter */}
+            <div className="space-y-1 bg-slate-950 p-2.5 rounded-lg border border-slate-900">
+              <div className="flex justify-between items-center text-[9px] text-slate-450 font-bold uppercase">
+                <span>User Frustration:</span>
+                <span className={frustration > 60 ? 'text-red-400' : frustration > 25 ? 'text-amber-400' : 'text-emerald-400'}>
+                  {frustration}%
+                </span>
+              </div>
+              <div className="w-full bg-slate-900 rounded-full h-1.5 overflow-hidden">
+                <div 
+                  className={`h-full transition-all duration-200 ${
+                    frustration > 60 ? 'bg-red-500' : frustration > 25 ? 'bg-amber-500' : 'bg-emerald-500'
+                  }`}
+                  style={{ width: `${frustration}%` }}
+                />
+              </div>
+            </div>
+
+            <button
+              onClick={triggerFetch}
+              disabled={loadingState === 'loading'}
+              className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 transition cursor-pointer disabled:opacity-40"
+            >
+              {loadingState === 'loading' ? 'Fetching...' : 'Fetch /dashboard Data'}
+            </button>
+          </div>
+        </div>
+
+        {/* Viewport Screen */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 flex flex-col justify-between min-h-[380px]">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">Mock Browser Window Viewport</h4>
+            
+            {/* Viewport content */}
+            <div className="bg-slate-950 border border-slate-900 rounded-xl p-5 min-h-[260px] flex flex-col justify-between font-sans">
+              
+              {loadingState === 'idle' && (
+                <div className="flex-1 flex flex-col justify-center items-center text-center py-12">
+                  <span className="text-3xl mb-2">🚚</span>
+                  <h5 className="text-sm font-bold text-white">CodeVerse Dashboard Portal</h5>
+                  <p className="text-[10px] text-slate-550 mt-1">Data is stored on Next.js Server Components. Trigger the load.</p>
+                </div>
+              )}
+
+              {loadingState === 'loading' && (
+                <div className="flex-1 flex flex-col justify-center">
+                  {loadMode === 'blank' && (
+                    <div className="flex-1 bg-white rounded-lg flex items-center justify-center min-h-[160px] text-slate-900 border border-slate-800 animate-pulse">
+                      <span className="text-xs font-mono font-bold tracking-wider text-slate-500">⚪ Blank Screen (User thinks app crashed)</span>
+                    </div>
+                  )}
+
+                  {loadMode === 'spinner' && (
+                    <div className="flex-1 flex flex-col items-center justify-center py-12">
+                      <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mb-3"></div>
+                      <span className="text-xs text-slate-400">Loading Dashboard Database records...</span>
+                    </div>
+                  )}
+
+                  {loadMode === 'skeleton' && (
+                    <div className="flex-1 space-y-4 py-2 animate-pulse">
+                      {/* Top Bar Skeleton */}
+                      <div className="h-6 bg-slate-900 rounded-lg w-1/3"></div>
+                      
+                      {/* Metrics Skeletons */}
+                      <div className="grid grid-cols-3 gap-3">
+                        <div className="h-16 bg-slate-900 rounded-lg"></div>
+                        <div className="h-16 bg-slate-900 rounded-lg"></div>
+                        <div className="h-16 bg-slate-900 rounded-lg"></div>
+                      </div>
+
+                      {/* Main Chart Skeleton */}
+                      <div className="h-20 bg-slate-900 rounded-lg"></div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {loadingState === 'loaded' && (
+                <div className="flex-1 space-y-4 py-2">
+                  {/* Top Bar */}
+                  <div className="flex justify-between items-center">
+                    <h5 className="text-sm font-bold text-white flex items-center gap-1.5">
+                      <span>📊</span>
+                      <span>CodeVerse Dashboard Overview</span>
+                    </h5>
+                    <span className="text-[9px] bg-emerald-950 text-emerald-450 border border-emerald-900/40 px-2 py-0.5 rounded-full font-mono">
+                      Connected Live
+                    </span>
+                  </div>
+
+                  {/* Metrics */}
+                  <div className="grid grid-cols-3 gap-3">
+                    <div className="bg-slate-900 p-3 rounded-lg border border-slate-850">
+                      <span className="text-[9px] text-slate-500 uppercase block font-bold">Active Deliveries</span>
+                      <span className="text-lg font-bold text-white mt-1 block">142</span>
+                    </div>
+                    <div className="bg-slate-900 p-3 rounded-lg border border-slate-850">
+                      <span className="text-[9px] text-slate-500 uppercase block font-bold">Success Rate</span>
+                      <span className="text-lg font-bold text-emerald-450 mt-1 block">99.4%</span>
+                    </div>
+                    <div className="bg-slate-900 p-3 rounded-lg border border-slate-850">
+                      <span className="text-[9px] text-slate-500 uppercase block font-bold">Pending Actions</span>
+                      <span className="text-lg font-bold text-amber-450 mt-1 block">18</span>
+                    </div>
+                  </div>
+
+                  {/* Details */}
+                  <div className="bg-slate-900/50 p-3 rounded-lg border border-slate-900 text-[10px] text-slate-400 leading-relaxed">
+                    ℹ️ <span className="font-semibold text-white">Next.js Hydration Alert:</span> Hydration resolved and completed in 24ms. Shared page boundaries are now completely interactive.
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 81. Next.js error.tsx Demo (Episode 81)
+function NextJsErrorDemo() {
+  const [hasBoundary, setHasBoundary] = useState(true);
+  const [crashType, setCrashType] = useState('db_failure'); // 'db_failure', 'api_timeout', 'auth_exception'
+  const [appState, setAppState] = useState('normal'); // 'normal', 'crashed'
+  const [recoveredText, setRecoveredText] = useState('');
+  const [log, setLog] = useState('Toggle the error boundary status, then trigger a simulated crash.');
+
+  const triggerCrash = () => {
+    setAppState('crashed');
+    setRecoveredText('');
+    setLog(`💥 Triggered simulated crash: ${crashType.replace('_', ' ').toUpperCase()}`);
+  };
+
+  const handleReset = () => {
+    setAppState('normal');
+    setRecoveredText('🔄 reset() invoked. Page re-rendered successfully!');
+    setLog('✅ Recovered successfully from route exception!');
+  };
+
+  const getErrorMessage = () => {
+    switch (crashType) {
+      case 'db_failure':
+        return 'Exception: Connection pool exhausted. Database host is unreachable.';
+      case 'api_timeout':
+        return 'Exception: Gateway timeout. Stripe payment API endpoint failed to respond within 10000ms.';
+      case 'auth_exception':
+        return 'Exception: Invalid session checksum. User credentials expired.';
+      default:
+        return 'Exception: Unknown routing crash occurred.';
+    }
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Controls Panel */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 min-h-[380px] md:col-span-1 flex flex-col justify-between">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">🚨 Emergency Controls</h4>
+
+            {/* Error Boundary Toggle */}
+            <div className="flex justify-between items-center bg-slate-950 p-3 rounded-lg border border-slate-900">
+              <span className="text-[10px] text-slate-400 font-bold">error.tsx Enabled:</span>
+              <button
+                onClick={() => {
+                  setHasBoundary(!hasBoundary);
+                  setAppState('normal');
+                  setLog(`Error boundary ${!hasBoundary ? 'activated' : 'deactivated'}.`);
+                }}
+                className={`w-12 h-6 rounded-full p-1 cursor-pointer transition ${
+                  hasBoundary ? 'bg-primary' : 'bg-slate-800'
+                }`}
+              >
+                <div className={`bg-slate-950 w-4 h-4 rounded-full transition-transform ${
+                  hasBoundary ? 'translate-x-6' : 'translate-x-0'
+                }`} />
+              </button>
+            </div>
+
+            {/* Crash Type Select */}
+            <div className="space-y-2">
+              <span className="text-[9px] text-slate-555 font-bold uppercase block">Simulate Crash Type</span>
+              <div className="flex flex-col gap-2">
+                {[
+                  { type: 'db_failure', label: '🗄️ Database Disconnect' },
+                  { type: 'api_timeout', label: '💳 Payment API Timeout' },
+                  { type: 'auth_exception', label: '🔑 Invalid Authentication Token' }
+                ].map(item => (
+                  <button
+                    key={item.type}
+                    onClick={() => {
+                      setCrashType(item.type);
+                      setAppState('normal');
+                    }}
+                    disabled={appState === 'crashed'}
+                    className={`w-full py-2 px-3 text-xs text-left rounded-lg border cursor-pointer transition ${
+                      crashType === item.type
+                        ? 'bg-red-950/20 border-red-500/40 text-red-400'
+                        : 'border-slate-800 text-slate-400 hover:border-slate-700'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <button
+              onClick={triggerCrash}
+              disabled={appState === 'crashed'}
+              className="w-full py-2 bg-red-650 hover:bg-red-500 text-white font-bold text-xs rounded-lg transition cursor-pointer disabled:opacity-40"
+            >
+              Trigger System Exception
+            </button>
+          </div>
+        </div>
+
+        {/* Viewport Screen */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 flex flex-col justify-between min-h-[380px]">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">Application Crash Boundary Viewport</h4>
+            
+            {/* Viewport content */}
+            <div className="bg-slate-950 border border-slate-900 rounded-xl p-4 min-h-[260px] flex flex-col justify-between font-sans">
+              
+              {/* Full App Crash State (No Boundary) */}
+              {appState === 'crashed' && !hasBoundary ? (
+                <div className="flex-1 bg-white border border-slate-800 rounded-lg p-6 text-slate-900 flex flex-col justify-center items-center text-center">
+                  <span className="text-4xl mb-3">💥</span>
+                  <h5 className="text-sm font-bold text-red-600">Application crashed completely!</h5>
+                  <p className="text-[10px] text-slate-500 max-w-md mt-1">
+                    White Screen of Death. All headers, footers, and sidebars are frozen. The client has to reload the page manually.
+                  </p>
+                  <button 
+                    onClick={() => setAppState('normal')}
+                    className="mt-4 px-4 py-1.5 bg-slate-900 text-white rounded text-xs hover:bg-slate-850 cursor-pointer"
+                  >
+                    🔄 Reload Page
+                  </button>
+                </div>
+              ) : (
+                /* Protected Layout View (Either normal or isolated crash) */
+                <div className="flex-1 flex flex-col border border-slate-900 rounded-lg p-3">
+                  {/* Persistent Navbar */}
+                  <div className="bg-slate-900 border border-slate-850 p-2.5 rounded mb-3 flex justify-between items-center text-xs">
+                    <span className="font-bold text-white flex items-center gap-1.5">
+                      <span>🚀</span> CodeVerse HQ
+                    </span>
+                    <span className="text-[9px] text-slate-555 italic font-mono">Navbar Protected</span>
+                  </div>
+
+                  <div className="flex-1 flex gap-3">
+                    {/* Persistent Sidebar */}
+                    <div className="bg-slate-900/50 border border-slate-900 p-3 rounded w-32 flex flex-col text-[10px] text-slate-500 space-y-1">
+                      <span className="font-bold text-[9px] text-slate-450 block uppercase mb-1">Menus</span>
+                      <span>Overview</span>
+                      <span>Settings</span>
+                    </div>
+
+                    {/* Dynamic Inner page segment */}
+                    <div className="flex-1 bg-slate-950 border border-slate-900 rounded p-4 flex flex-col justify-center items-center text-center">
+                      {appState === 'normal' ? (
+                        <div className="space-y-2">
+                          <span className="text-3xl">✅</span>
+                          <h6 className="text-xs font-bold text-white">System running correctly</h6>
+                          <p className="text-[10px] text-slate-500 font-sans">Database and APIs resolved successfully.</p>
+                          {recoveredText && (
+                            <span className="text-[9px] text-emerald-450 font-mono block mt-2">{recoveredText}</span>
+                          )}
+                        </div>
+                      ) : (
+                        /* Isolated Error Boundary card (error.tsx triggered) */
+                        <div className="space-y-3 bg-red-950/10 border border-red-900/50 p-4 rounded-lg max-w-sm">
+                          <span className="text-2xl">🚨</span>
+                          <h6 className="text-xs font-bold text-red-450">Emergency Support Desk (error.tsx)</h6>
+                          <p className="text-[9px] text-slate-400 font-mono leading-relaxed bg-slate-950 p-2 rounded border border-slate-900">
+                            {getErrorMessage()}
+                          </p>
+                          <button
+                            onClick={handleReset}
+                            className="bg-red-800 text-white font-bold text-[10px] px-4 py-1.5 rounded hover:bg-red-700 transition cursor-pointer"
+                          >
+                            Retry Operation [reset()]
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 82. Next.js not-found.tsx Demo (Episode 82)
+function NextJsNotFoundDemo() {
+  const [searchId, setSearchId] = useState('');
+  const [lookupState, setLookupState] = useState('idle'); // 'idle', 'found', 'notfound'
+  const [searchedKey, setSearchedKey] = useState('');
+  const [log, setLog] = useState('Type a package ID and click Lookup.');
+
+  const db = {
+    '101': { recipient: 'Srinivas Rao', flat: 'Flat 101', item: 'Electronics Package' },
+    '102': { recipient: 'Kiran Kumar', flat: 'Flat 102', item: 'Home Kitchen Ware' },
+    '103': { recipient: 'Lakshmi Prasanna', flat: 'Flat 103', item: 'Organic Groceries' }
+  };
+
+  const handleLookup = (id) => {
+    const targetId = (id || searchId).trim();
+    if (!targetId) return;
+
+    setSearchedKey(targetId);
+    if (db[targetId]) {
+      setLookupState('found');
+      setLog(`✅ Package found! Renders app/products/[id]/page.tsx successfully.`);
+    } else {
+      setLookupState('notfound');
+      setLog(`📍 Address not found! Next.js redirects to not-found.tsx fallback.`);
+    }
+  };
+
+  const handleReset = () => {
+    setSearchId('');
+    setLookupState('idle');
+    setLog('Reset search. Enter a package ID to test.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Lookup Controls */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 min-h-[380px] md:col-span-1 flex flex-col justify-between">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">📍 Courier Directory Search</h4>
+
+            {/* Input form */}
+            <div className="space-y-2">
+              <label className="text-[10px] text-slate-400 font-bold block">Enter Package Tracking ID</label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  placeholder="e.g. 101, 102, 999..."
+                  value={searchId}
+                  onChange={(e) => setSearchId(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-800 text-xs px-2.5 py-1.5 rounded-lg text-white focus:outline-none focus:border-primary"
+                />
+                <button
+                  onClick={() => handleLookup()}
+                  className="bg-primary text-slate-950 text-xs font-bold px-3 py-1.5 rounded-lg hover:bg-sky-400 cursor-pointer shrink-0"
+                >
+                  Lookup
+                </button>
+              </div>
+            </div>
+
+            {/* Suggestions */}
+            <div className="space-y-1.5">
+              <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Quick Presets</span>
+              <div className="flex flex-wrap gap-1.5">
+                {['101', '102', '999'].map(id => (
+                  <button
+                    key={id}
+                    onClick={() => {
+                      setSearchId(id);
+                      handleLookup(id);
+                    }}
+                    className="text-[9px] bg-slate-900 border border-slate-800 px-2.5 py-1 rounded text-slate-355 hover:border-slate-700 cursor-pointer"
+                  >
+                    {id === '999' ? 'ID 999 (Invalid)' : `ID ${id} (Valid)`}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Flow Explainer card */}
+            <div className="p-3 bg-slate-950 rounded-lg border border-slate-900 space-y-2">
+              <span className="text-[9px] text-slate-555 font-bold uppercase block">Next.js Routing Logic</span>
+              <div className="text-[9px] text-slate-400 space-y-1 font-mono leading-relaxed">
+                <div>Route mapping:</div>
+                <div className="text-primary">/products/[id]/page.tsx</div>
+                <div className="text-slate-550 mt-1">If ID does not exist in DB:</div>
+                <div className="text-red-400">notFound() ➔ renders not-found.tsx</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Browser viewport */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 flex flex-col justify-between min-h-[380px]">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">Delivery Dispatch Simulator</h4>
+            
+            {/* Viewport content */}
+            <div className="bg-slate-950 border border-slate-900 rounded-xl p-5 min-h-[260px] flex flex-col justify-between font-sans">
+              
+              {lookupState === 'idle' && (
+                <div className="flex-1 flex flex-col justify-center items-center text-center py-12">
+                  <span className="text-3xl mb-2">📦</span>
+                  <h5 className="text-sm font-bold text-white">Courier Reception Desk</h5>
+                  <p className="text-[10px] text-slate-500">Query tracking IDs in the sidebar. System is fully operational.</p>
+                </div>
+              )}
+
+              {lookupState === 'found' && (
+                <div className="flex-1 space-y-4 py-2 font-sans">
+                  <div className="flex justify-between items-center text-[10px] text-slate-555 border-b border-slate-900 pb-2">
+                    <span>🗺️ app/products/[id]/page.tsx</span>
+                    <span className="text-emerald-450 font-bold">200 OK</span>
+                  </div>
+
+                  <div className="bg-slate-900/50 p-4 rounded-lg border border-slate-850 space-y-2.5">
+                    <div className="flex items-center justify-between text-xs text-white">
+                      <span className="text-slate-455 font-bold">Recipient:</span>
+                      <span className="font-semibold text-primary">{db[searchedKey]?.recipient}</span>
+                    </div>
+                    <div className="flex items-center justify-between text-xs text-white">
+                      <span className="text-slate-455 font-bold">Address:</span>
+                      <span>{db[searchedKey]?.flat}</span>
+                    </div>
+                    <div className="flex items-center justify-between text-xs text-white">
+                      <span className="text-slate-455 font-bold">Parcel Content:</span>
+                      <span className="italic">{db[searchedKey]?.item}</span>
+                    </div>
+                  </div>
+                  <div className="text-[9px] text-slate-500 italic">
+                    Successfully loaded via dynamic Route parameters.
+                  </div>
+                </div>
+              )}
+
+              {lookupState === 'notfound' && (
+                <div className="flex-1 space-y-4 py-2 font-sans">
+                  {/* Outer framework remains intact */}
+                  <div className="flex justify-between items-center text-[10px] text-slate-555 border-b border-slate-900 pb-2">
+                    <span>🗺️ app/not-found.tsx (Custom 404 Counter)</span>
+                    <span className="text-red-400 font-bold">404 NOT FOUND</span>
+                  </div>
+
+                  {/* Render not-found layout content */}
+                  <div className="border border-red-500/20 bg-red-950/5 p-5 rounded-lg text-center space-y-2">
+                    <span className="text-2xl block">📍</span>
+                    <h6 className="text-xs font-bold text-red-400">Lost Address Counter Help Desk</h6>
+                    <p className="text-[10px] text-slate-450 max-w-sm mx-auto leading-relaxed">
+                      We searched our entire delivery directory but <span className="font-mono text-white">Flat No: {searchedKey}</span> does not exist in this building. Please double-check coordinates.
+                    </p>
+                    <button
+                      onClick={handleReset}
+                      className="mt-3 bg-slate-900 border border-slate-800 text-white font-bold text-[10px] px-3.5 py-1.5 rounded hover:bg-slate-850 cursor-pointer"
+                    >
+                      Return to Directory Search
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 84. Next.js Hydration Demo (Episode 84)
+function NextJsHydrationDemo() {
+  const [phase, setPhase] = useState('html'); // 'html', 'downloading', 'hydrated'
+  const [triggerMismatch, setTriggerMismatch] = useState(false);
+  const [isSigned, setIsSigned] = useState(false);
+  const [signatureCount, setSignatureCount] = useState(0);
+  const [log, setLog] = useState('Step 1: Server sends static HTML. Button displays instantly but has no JavaScript brain.');
+
+  const handleStepChange = (targetPhase) => {
+    setPhase(targetPhase);
+    setIsSigned(false);
+    if (targetPhase === 'html') {
+      setLog('Step 1: HTML loaded. Button is static and visually present, but events are detached.');
+    } else if (targetPhase === 'downloading') {
+      setLog('Step 2: Downloading React bundles and client boundaries (use client)...');
+      setTimeout(() => {
+        setPhase('hydrated');
+        setLog('Step 3: Hydration completed! React successfully bound events to server markup.');
+      }, 1500);
+    } else {
+      setLog('Step 3: Hydrated state. Browser interactions are fully live.');
+    }
+  };
+
+  const handleSign = () => {
+    if (phase !== 'hydrated') {
+      setLog('⚠️ Interaction failed! Browser JavaScript has not loaded/hydrated yet.');
+      return;
+    }
+    setIsSigned(true);
+    setSignatureCount(prev => prev + 1);
+    setLog('✅ OTP Verified and signature captured! Handover complete.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Controls */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 min-h-[380px] md:col-span-1 flex flex-col justify-between">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">💧 Hydration Pipeline</h4>
+
+            {/* Pipeline Steps Buttons */}
+            <div className="space-y-2">
+              <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Select Render Step</span>
+              <div className="flex flex-col gap-2">
+                <button
+                  onClick={() => handleStepChange('html')}
+                  className={`w-full py-2 px-3 text-xs text-left rounded-lg border cursor-pointer transition ${
+                    phase === 'html'
+                      ? 'bg-amber-950/20 border-amber-500/40 text-amber-400'
+                      : 'border-slate-800 text-slate-400 hover:border-slate-700'
+                  }`}
+                >
+                  📦 Step 1: Static HTML Sent (Inert)
+                </button>
+                <button
+                  onClick={() => handleStepChange('downloading')}
+                  disabled={phase === 'downloading'}
+                  className={`w-full py-2 px-3 text-xs text-left rounded-lg border cursor-pointer transition ${
+                    phase === 'downloading'
+                      ? 'bg-sky-950/20 border-primary text-primary animate-pulse'
+                      : 'border-slate-800 text-slate-400 hover:border-slate-700'
+                  }`}
+                >
+                  ⏳ Step 2: Download JS Bundle
+                </button>
+                <button
+                  onClick={() => handleStepChange('hydrated')}
+                  className={`w-full py-2 px-3 text-xs text-left rounded-lg border cursor-pointer transition ${
+                    phase === 'hydrated'
+                      ? 'bg-emerald-950/20 border-emerald-500/40 text-emerald-450'
+                      : 'border-slate-800 text-slate-400 hover:border-slate-700'
+                  }`}
+                >
+                  ⚡ Step 3: Hydrated (Interactive)
+                </button>
+              </div>
+            </div>
+
+            {/* Mismatch Simulation Checkbox */}
+            <div className="flex justify-between items-center bg-slate-950 p-3 rounded-lg border border-slate-900">
+              <span className="text-[10px] text-slate-400 font-bold">Simulate Date Mismatch:</span>
+              <button
+                onClick={() => {
+                  setTriggerMismatch(!triggerMismatch);
+                  setLog(triggerMismatch ? 'Removed volatile mismatch.' : '⚠️ Activated volatility! Server renders 12:00:00, Browser renders 12:00:03.');
+                }}
+                className={`w-12 h-6 rounded-full p-1 cursor-pointer transition ${
+                  triggerMismatch ? 'bg-red-650' : 'bg-slate-800'
+                }`}
+              >
+                <div className={`bg-slate-950 w-4 h-4 rounded-full transition-transform ${
+                  triggerMismatch ? 'translate-x-6' : 'translate-x-0'
+                }`} />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Viewport Dashboard */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 flex flex-col justify-between min-h-[380px]">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">Hydration Mismatch Viewport</h4>
+            
+            {/* Viewport content */}
+            <div className="bg-slate-950 border border-slate-900 rounded-xl p-5 min-h-[260px] flex flex-col justify-between font-sans relative">
+              
+              {/* Trigger Mismatch Red Dialog Alert overlay */}
+              {triggerMismatch ? (
+                <div className="flex-1 bg-red-950/15 border border-red-500/40 rounded-lg p-5 flex flex-col justify-center items-center text-center space-y-3">
+                  <span className="text-3xl">😡</span>
+                  <h5 className="text-xs font-bold text-red-400">Unhandled Runtime Error: Hydration Failed</h5>
+                  <div className="bg-slate-950 p-3 rounded border border-slate-900 text-left font-mono text-[9px] text-slate-400 max-w-sm">
+                    <div className="text-red-500 font-bold">Error: Text content did not match.</div>
+                    <div className="mt-1">Server: "Time rendered: 12:00:00"</div>
+                    <div>Client: "Time rendered: 12:00:03"</div>
+                  </div>
+                  <p className="text-[9px] text-slate-500">
+                    Fix by moving volatile date lookups into a client-only `useEffect` handler or passing a static server prop.
+                  </p>
+                </div>
+              ) : (
+                /* Normal flow view */
+                <div className="flex-1 flex flex-col justify-between">
+                  
+                  {/* Top indicators */}
+                  <div className="flex justify-between items-center text-[10px] text-slate-550 border-b border-slate-900 pb-2">
+                    <span>🏠 app/page.tsx</span>
+                    <span className={`font-bold px-2 py-0.5 rounded-full text-[9px] ${
+                      phase === 'hydrated' ? 'bg-emerald-950 text-emerald-450' : 'bg-amber-950 text-amber-450 animate-pulse'
+                    }`}>
+                      {phase === 'html' ? 'Static HTML Only' : phase === 'downloading' ? 'Fetching JS...' : 'Hydrated & Live'}
+                    </span>
+                  </div>
+
+                  {/* Visual container representation */}
+                  <div className="my-6 space-y-4 text-center">
+                    <span className="text-3xl block">📦</span>
+                    <h5 className="text-xs font-bold text-white">Recipient Delivery Package Receipt</h5>
+                    
+                    <div className="max-w-xs mx-auto space-y-3">
+                      {/* Signature button */}
+                      <button
+                        onClick={handleSign}
+                        className={`w-full py-2 font-bold text-xs rounded-lg transition cursor-pointer ${
+                          phase === 'hydrated'
+                            ? 'bg-primary text-slate-950 hover:bg-sky-400'
+                            : 'bg-slate-900 border border-slate-800 text-slate-500 cursor-not-allowed'
+                        }`}
+                      >
+                        {isSigned ? '✓ Signed (Handover Complete)' : 'Sign Receipt (Collect Signature)'}
+                      </button>
+
+                      {phase !== 'hydrated' && (
+                        <div className="text-[9px] text-amber-450 animate-pulse bg-amber-950/15 border border-amber-900/40 p-2 rounded">
+                          ⚠️ Click behaves inertly. JavaScript is not hydrated yet.
+                        </div>
+                      )}
+
+                      {phase === 'hydrated' && (
+                        <div className="text-[10px] text-emerald-450 font-bold font-mono">
+                          Verified transactions: {signatureCount} times
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="bg-slate-900/50 p-2.5 rounded-lg border border-slate-900 text-[10px] text-slate-450 leading-relaxed font-mono">
+                    ℹ️ <span className="text-white">Hydration:</span> Connects React state and events to existing HTML without destroying browser layout structure.
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 85. Next.js 'use client' Demo (Episode 85)
+function NextJsUseClientDemo() {
+  const [hasVipPass, setHasVipPass] = useState(false);
+  const [isCompiled, setIsCompiled] = useState(false);
+  const [clicks, setClicks] = useState(0);
+  const [log, setLog] = useState('Toggle the VIP pass check inside the editor and click Compile Code.');
+
+  const handleCompile = () => {
+    setIsCompiled(true);
+    setClicks(0);
+    if (hasVipPass) {
+      setLog('✅ Compilation successful! Created client boundary, component runs in browser.');
+    } else {
+      setLog('💥 Compilation crashed! React state hooks are not permitted inside Server Components.');
+    }
+  };
+
+  const handleInteract = () => {
+    if (!hasVipPass) return;
+    setClicks(prev => prev + 1);
+    setLog(`🚚 Client Interaction: Click count updated to ${clicks + 1}`);
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Editor controls */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 min-h-[380px] md:col-span-1 flex flex-col justify-between">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">🎫 Code Editor</h4>
+
+            {/* Code view */}
+            <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 font-mono text-[9px] text-slate-400 space-y-1">
+              <div className="flex items-center justify-between pb-1.5 border-b border-slate-900">
+                <span className="text-slate-500">Counter.jsx</span>
+                <span className="text-[8px] bg-slate-900 px-1.5 py-0.5 rounded text-slate-450">JS</span>
+              </div>
+              <div className="pt-1 text-slate-500 flex items-center gap-1.5">
+                <input
+                  type="checkbox"
+                  checked={hasVipPass}
+                  onChange={(e) => {
+                    setHasVipPass(e.target.checked);
+                    setIsCompiled(false);
+                    setLog(e.target.checked ? 'Added "use client" pass to file header.' : 'Removed client directive pass.');
+                  }}
+                  className="cursor-pointer"
+                  id="vip-pass-checkbox"
+                />
+                <label htmlFor="vip-pass-checkbox" className="text-primary font-bold cursor-pointer">
+                  {hasVipPass ? '"use client";' : '// (No pass defined)'}
+                </label>
+              </div>
+              <div className="text-slate-400">import &#123; useState &#125; from "react";</div>
+              <div className="text-slate-400">export default function Counter() &#123;</div>
+              <div className="text-amber-400">&nbsp;&nbsp;const [count, setCount] = useState(0);</div>
+              <div className="text-slate-400">&nbsp;&nbsp;return (</div>
+              <div className="text-sky-400">&nbsp;&nbsp;&nbsp;&nbsp;&lt;button onClick=&#123;() =&gt; setCount(count + 1)&#125;&gt;</div>
+              <div className="text-slate-400">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Clicks: &#123;count&#125;</div>
+              <div className="text-sky-400">&nbsp;&nbsp;&nbsp;&nbsp;&lt;/button&gt;</div>
+              <div className="text-slate-400">&nbsp;&nbsp;);</div>
+              <div className="text-slate-400">&#125;</div>
+            </div>
+
+            <button
+              onClick={handleCompile}
+              className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer"
+            >
+              Compile & Run Code
+            </button>
+          </div>
+        </div>
+
+        {/* Browser viewport */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 flex flex-col justify-between min-h-[380px]">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">Client Boundary Viewport</h4>
+            
+            {/* Viewport content */}
+            <div className="bg-slate-950 border border-slate-900 rounded-xl p-5 min-h-[260px] flex flex-col justify-between font-sans">
+              
+              {!isCompiled && (
+                <div className="flex-1 flex flex-col justify-center items-center text-center py-12">
+                  <span className="text-3xl mb-2">💻</span>
+                  <h5 className="text-sm font-bold text-white">Browser Console Ready</h5>
+                  <p className="text-[10px] text-slate-500">Configure client pass in the sidebar and run the build compiler.</p>
+                </div>
+              )}
+
+              {isCompiled && !hasVipPass && (
+                /* Red boundary error screen */
+                <div className="flex-1 border border-red-500/20 bg-red-950/5 rounded-lg p-5 flex flex-col justify-center items-center text-center space-y-3">
+                  <span className="text-3xl">💥</span>
+                  <h5 className="text-xs font-bold text-red-400">Unhandled Runtime Error</h5>
+                  <div className="bg-slate-950 p-3 rounded border border-slate-900 text-left font-mono text-[9px] text-slate-450 max-w-sm">
+                    <span className="text-red-500 font-bold">Error: useState is not supported in Server Components.</span>
+                    <div className="mt-1">You are importing useState inside a module that has no "use client" pass. Next.js treats files as Server Components by default.</div>
+                  </div>
+                </div>
+              )}
+
+              {isCompiled && hasVipPass && (
+                /* Successful hydrated component run */
+                <div className="flex-1 flex flex-col justify-between py-2">
+                  <div className="flex justify-between items-center text-[10px] text-slate-550 border-b border-slate-900 pb-2">
+                    <span>🗺️ app/components/Counter.jsx</span>
+                    <span className="text-emerald-450 font-bold font-mono">CLIENT BOUNDARY OK</span>
+                  </div>
+
+                  <div className="my-6 text-center space-y-3">
+                    <span className="text-3xl block">🎫</span>
+                    <h5 className="text-xs font-bold text-white">Interactive Client Counter</h5>
+                    
+                    <button
+                      onClick={handleInteract}
+                      className="bg-primary text-slate-950 font-bold text-xs px-5 py-2 rounded-lg hover:bg-sky-400 transition cursor-pointer"
+                    >
+                      Clicks Captured: {clicks}
+                    </button>
+                  </div>
+
+                  <div className="text-[9px] text-slate-500 italic">
+                    React hooks are fully initialized in the browser thread.
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 86. Next.js Component Composition Rules Demo (Episode 86)
+function NextJsCompositionDemo() {
+  const [pattern, setPattern] = useState('direct'); // 'direct', 'props', 'children'
+  const [isVerified, setIsVerified] = useState(false);
+  const [log, setLog] = useState('Select a composition pattern and click Verify Design Rules.');
+
+  const handleVerify = () => {
+    setIsVerified(true);
+    if (pattern === 'direct') {
+      setLog('💥 Build Error! Client Component directly imported Server Component containing secret database tokens.');
+    } else if (pattern === 'props') {
+      setLog('✅ Props pattern passed: Server fetched data and handed over clean JSON props.');
+    } else {
+      setLog('✅ Children pattern passed: Server child nested dynamically inside Client layout container.');
+    }
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Controls */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 min-h-[380px] md:col-span-1 flex flex-col justify-between">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">🔄 Composition Selector</h4>
+
+            {/* Pattern options */}
+            <div className="space-y-2">
+              <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Import Direction</span>
+              <div className="space-y-2.5">
+                <label className="flex items-start gap-2.5 cursor-pointer text-xs text-slate-350 hover:text-white">
+                  <input
+                    type="radio"
+                    name="pattern"
+                    value="direct"
+                    checked={pattern === 'direct'}
+                    onChange={(e) => {
+                      setPattern(e.target.value);
+                      setIsVerified(false);
+                      setLog('Selected Forbidden direct import pattern.');
+                    }}
+                    className="mt-1 cursor-pointer"
+                  />
+                  <div>
+                    <span className="font-bold text-red-400">Direct Import (Forbidden)</span>
+                    <p className="text-[9px] text-slate-500 mt-0.5">Client component directly imports and mounts server-only database code.</p>
+                  </div>
+                </label>
+
+                <label className="flex items-start gap-2.5 cursor-pointer text-xs text-slate-350 hover:text-white">
+                  <input
+                    type="radio"
+                    name="pattern"
+                    value="props"
+                    checked={pattern === 'props'}
+                    onChange={(e) => {
+                      setPattern(e.target.value);
+                      setIsVerified(false);
+                      setLog('Selected safe props passing pattern.');
+                    }}
+                    className="mt-1 cursor-pointer"
+                  />
+                  <div>
+                    <span className="font-bold text-emerald-450">Props passing (Safe)</span>
+                    <p className="text-[9px] text-slate-500 mt-0.5">Server fetches database data first and passes it down as stable JSON.</p>
+                  </div>
+                </label>
+
+                <label className="flex items-start gap-2.5 cursor-pointer text-xs text-slate-350 hover:text-white">
+                  <input
+                    type="radio"
+                    name="pattern"
+                    value="children"
+                    checked={pattern === 'children'}
+                    onChange={(e) => {
+                      setPattern(e.target.value);
+                      setIsVerified(false);
+                      setLog('Selected safe children composition wrapper pattern.');
+                    }}
+                    className="mt-1 cursor-pointer"
+                  />
+                  <div>
+                    <span className="font-bold text-emerald-450">Children Pattern (Safe)</span>
+                    <p className="text-[9px] text-slate-500 mt-0.5">Pass Server Component as children inside a Client wrapper slot.</p>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <button
+              onClick={handleVerify}
+              className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer"
+            >
+              Verify Design Rules
+            </button>
+          </div>
+        </div>
+
+        {/* Viewport Dashboard */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 flex flex-col justify-between min-h-[380px]">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">Architecture Inspector</h4>
+            
+            {/* Viewport content */}
+            <div className="bg-slate-950 border border-slate-900 rounded-xl p-5 min-h-[260px] flex flex-col justify-between font-sans">
+              
+              {!isVerified && (
+                <div className="flex-1 flex flex-col justify-center items-center text-center py-12">
+                  <span className="text-3xl mb-2">🔄</span>
+                  <h5 className="text-sm font-bold text-white">Rule Validator Ready</h5>
+                  <p className="text-[10px] text-slate-500">Pick an import pattern in the sidebar and verify compilation rules.</p>
+                </div>
+              )}
+
+              {isVerified && pattern === 'direct' && (
+                /* Compile Error view */
+                <div className="flex-1 border border-red-500/20 bg-red-950/5 rounded-lg p-5 flex flex-col justify-center items-center text-center space-y-3">
+                  <span className="text-3xl">💥</span>
+                  <h5 className="text-xs font-bold text-red-400">Next.js Compilation Error</h5>
+                  <div className="bg-slate-950 p-3 rounded border border-slate-900 text-left font-mono text-[9px] text-slate-450 max-w-sm">
+                    <span className="text-red-500 font-bold">Error: Direct import of Server Component is prohibited.</span>
+                    <div className="mt-1">Cannot resolve "db.users.findMany()" at client browser thread runtime. Security credentials exposed!</div>
+                  </div>
+                </div>
+              )}
+
+              {isVerified && pattern === 'props' && (
+                /* Props visualization */
+                <div className="flex-1 flex flex-col justify-between py-2">
+                  <div className="flex justify-between items-center text-[10px] text-slate-550 border-b border-slate-900 pb-2">
+                    <span>🏭 Chef ➔ 🍽️ Waiter (Props Flow)</span>
+                    <span className="text-emerald-450 font-bold font-mono">200 OK</span>
+                  </div>
+
+                  <div className="my-4 bg-slate-900/40 border border-slate-850 p-4 rounded-lg space-y-3">
+                    <h6 className="text-[10px] text-primary uppercase font-bold tracking-wider">Rendered UserList (Client Component)</h6>
+                    <div className="grid grid-cols-2 gap-2 text-[10px]">
+                      <div className="bg-slate-950 border border-slate-900 p-2 rounded text-white font-mono">User #1: Satya</div>
+                      <div className="bg-slate-950 border border-slate-900 p-2 rounded text-white font-mono">User #2: Arjun</div>
+                    </div>
+                  </div>
+
+                  <div className="text-[9px] text-slate-500 italic">
+                    Database was queried securely on the server; Clean JSON props were passed down.
+                  </div>
+                </div>
+              )}
+
+              {isVerified && pattern === 'children' && (
+                /* Children composition visualization */
+                <div className="flex-1 flex flex-col justify-between py-2">
+                  <div className="flex justify-between items-center text-[10px] text-slate-550 border-b border-slate-900 pb-2">
+                    <span>📦 Nesting Layout (Children Flow)</span>
+                    <span className="text-emerald-450 font-bold font-mono">200 OK</span>
+                  </div>
+
+                  <div className="my-3 border-2 border-dashed border-emerald-500/30 bg-emerald-950/5 p-4 rounded-lg relative">
+                    <span className="absolute top-1 left-2 text-[8px] font-mono text-emerald-450">🚚 ClientWrapper.tsx</span>
+                    
+                    <div className="mt-3 border-2 border-dashed border-sky-500/30 bg-sky-950/5 p-3 rounded-lg relative">
+                      <span className="absolute top-1 left-2 text-[8px] font-mono text-sky-400">🏭 ServerDetail.tsx (Children slot)</span>
+                      <p className="text-[10px] text-slate-400 mt-2.5">
+                        This block renders static server components safely within the client layout context.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="text-[9px] text-slate-500 italic">
+                    The parent layout wrapper adds interactive buttons without converting children components.
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 87. Next.js Fetch, Cache & Revalidation Demo (Episode 87)
+function NextJsFetchCacheDemo() {
+  const [strategy, setStrategy] = useState('cache'); // 'cache', 'no-store', 'revalidate'
+  const [serverHits, setServerHits] = useState(0);
+  const [cacheHits, setCacheHits] = useState(0);
+  const [latency, setLatency] = useState(0);
+  const [items, setItems] = useState([
+    { id: 1, name: 'iPhone 15 Pro', price: '$999', timestamp: 'Cached at initial render' }
+  ]);
+  const [elapsedSeconds, setElapsedSeconds] = useState(5);
+  const [log, setLog] = useState('Select a caching policy and trigger Send Request.');
+
+  const handleRequest = () => {
+    if (strategy === 'no-store') {
+      setLatency(480);
+      setServerHits(prev => prev + 1);
+      const newTime = new Date().toLocaleTimeString();
+      setItems([
+        { id: 1, name: 'iPhone 15 Pro', price: `$${999 + Math.floor(Math.random() * 50)}`, timestamp: `Fetched fresh at ${newTime}` }
+      ]);
+      setLog('📡 cache: "no-store" bypasses cache. Direct hit to API database.');
+    } else if (strategy === 'cache') {
+      setLatency(5);
+      setCacheHits(prev => prev + 1);
+      setLog('📦 cache: "force-cache" resolved instantly from Ready Stock Room. No server traffic generated.');
+    } else {
+      // revalidate after 5 seconds
+      if (elapsedSeconds >= 5) {
+        setLatency(480);
+        setServerHits(prev => prev + 1);
+        const newTime = new Date().toLocaleTimeString();
+        setItems([
+          { id: 1, name: 'iPhone 15 Pro', price: `$${999 + Math.floor(Math.random() * 50)}`, timestamp: `Revalidated at ${newTime}` }
+        ]);
+        setElapsedSeconds(0);
+        setLog(`🔄 Revalidation window (>5s) expired! Performed background re-fetch and updated cache.`);
+      } else {
+        setLatency(5);
+        setCacheHits(prev => prev + 1);
+        setLog(`📦 Revalidation window (<5s) active (Age: ${elapsedSeconds}s). Returned cached stale data.`);
+      }
+    }
+  };
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setElapsedSeconds(prev => prev + 1);
+    }, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Controls */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 min-h-[380px] md:col-span-1 flex flex-col justify-between">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">📦 Cache Configurator</h4>
+
+            {/* Strategy Selectors */}
+            <div className="space-y-2">
+              <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Fetch Policy</span>
+              <div className="flex flex-col gap-2">
+                <button
+                  onClick={() => {
+                    setStrategy('cache');
+                    setLog('Switched strategy to force-cache.');
+                  }}
+                  className={`w-full py-2 px-3 text-xs text-left rounded-lg border cursor-pointer transition ${
+                    strategy === 'cache'
+                      ? 'bg-emerald-950/20 border-emerald-500/40 text-emerald-450'
+                      : 'border-slate-800 text-slate-400 hover:border-slate-700'
+                  }`}
+                >
+                  ⚡ cache: "force-cache" (Static)
+                </button>
+                <button
+                  onClick={() => {
+                    setStrategy('no-store');
+                    setLog('Switched strategy to no-store.');
+                  }}
+                  className={`w-full py-2 px-3 text-xs text-left rounded-lg border cursor-pointer transition ${
+                    strategy === 'no-store'
+                      ? 'bg-amber-950/20 border-amber-500/40 text-amber-400'
+                      : 'border-slate-800 text-slate-400 hover:border-slate-700'
+                  }`}
+                >
+                  📡 cache: "no-store" (Dynamic)
+                </button>
+                <button
+                  onClick={() => {
+                    setStrategy('revalidate');
+                    setLog('Switched strategy to revalidate: 5.');
+                  }}
+                  className={`w-full py-2 px-3 text-xs text-left rounded-lg border cursor-pointer transition ${
+                    strategy === 'revalidate'
+                      ? 'bg-sky-950/20 border-primary text-primary'
+                      : 'border-slate-800 text-slate-400 hover:border-slate-700'
+                  }`}
+                >
+                  ⏳ revalidate: 5 (Incremental)
+                </button>
+              </div>
+            </div>
+
+            <button
+              onClick={handleRequest}
+              className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer"
+            >
+              Send Request (Refresh)
+            </button>
+          </div>
+        </div>
+
+        {/* Viewport Dashboard */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 flex flex-col justify-between min-h-[380px]">
+          <div>
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">Stock Room Monitor</h4>
+            
+            {/* Monitor Details */}
+            <div className="bg-slate-950 border border-slate-900 rounded-xl p-5 min-h-[260px] flex flex-col justify-between font-sans">
+              
+              <div className="space-y-4">
+                {/* Stats panel */}
+                <div className="grid grid-cols-3 gap-3 border-b border-slate-900 pb-3">
+                  <div className="text-center">
+                    <span className="text-[8px] text-slate-500 block uppercase font-bold">Server Hits</span>
+                    <span className="text-sm font-mono font-bold text-amber-400">{serverHits}</span>
+                  </div>
+                  <div className="text-center">
+                    <span className="text-[8px] text-slate-500 block uppercase font-bold">Cache Hits</span>
+                    <span className="text-sm font-mono font-bold text-emerald-450">{cacheHits}</span>
+                  </div>
+                  <div className="text-center">
+                    <span className="text-[8px] text-slate-500 block uppercase font-bold">Latency</span>
+                    <span className="text-sm font-mono font-bold text-white">{latency}ms</span>
+                  </div>
+                </div>
+
+                {/* Simulated product card */}
+                {items.map(item => (
+                  <div key={item.id} className="bg-slate-900/50 p-4 rounded-lg border border-slate-850 space-y-2">
+                    <div className="flex justify-between items-center text-xs text-white">
+                      <span className="font-bold text-primary">{item.name}</span>
+                      <span className="font-mono text-emerald-450 font-bold">{item.price}</span>
+                    </div>
+                    <div className="text-[9px] text-slate-500 font-mono">
+                      Timestamp: {item.timestamp}
+                    </div>
+                  </div>
+                ))}
+
+                {/* Timeline revalidate indicator */}
+                {strategy === 'revalidate' && (
+                  <div className="p-3 bg-slate-900/30 rounded border border-slate-850 space-y-1.5">
+                    <div className="flex justify-between text-[9px] text-slate-400">
+                      <span>Cache Age: {Math.min(5, elapsedSeconds)}s / 5s limit</span>
+                      <span className={elapsedSeconds >= 5 ? 'text-amber-400 font-bold animate-pulse' : 'text-slate-500'}>
+                        {elapsedSeconds >= 5 ? 'STALE' : 'FRESH'}
+                      </span>
+                    </div>
+                    <div className="w-full bg-slate-950 h-1.5 rounded-full overflow-hidden">
+                      <div
+                        className="bg-primary h-full transition-all duration-1000"
+                        style={{ width: `${(Math.min(5, elapsedSeconds) / 5) * 100}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="text-[9px] text-slate-500 italic mt-4">
+                Strategy Config: {strategy === 'cache' ? 'cache: "force-cache"' : strategy === 'no-store' ? 'cache: "no-store"' : 'next: { revalidate: 5 }'}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 88. Next.js revalidatePath & revalidateTag Demo (Episode 88)
+function NextJsRevalidationDemo() {
+  const [mode, setMode] = useState('path'); // 'path' or 'tag'
+  const [shelves, setShelves] = useState([
+    { id: 'mobiles', name: 'Mobiles', price: '₹89,999', stale: true, tagged: true },
+    { id: 'laptops', name: 'Laptops', price: '₹65,000', stale: false, tagged: false },
+    { id: 'accessories', name: 'Accessories', price: '₹2,499', stale: false, tagged: false },
+    { id: 'featured', name: 'Featured', price: '₹89,999', stale: true, tagged: true },
+    { id: 'offers', name: 'Offers', price: '₹89,999', stale: true, tagged: true }
+  ]);
+  const [revalidated, setRevalidated] = useState(false);
+  const [log, setLog] = useState('Choose revalidation strategy and click Trigger to clear stale cache.');
+
+  const handleRevalidate = () => {
+    if (mode === 'path') {
+      setShelves(prev => prev.map(s =>
+        s.id === 'mobiles' ? { ...s, price: '₹84,999', stale: false } : s
+      ));
+      setRevalidated(true);
+      setLog('📄 revalidatePath("/products") → Only the Mobiles shelf was refreshed. Other shelves untouched.');
+    } else {
+      setShelves(prev => prev.map(s =>
+        s.tagged ? { ...s, price: '₹84,999', stale: false } : s
+      ));
+      setRevalidated(true);
+      setLog('🏷️ revalidateTag("products") → All shelves tagged with "products" were refreshed across pages.');
+    }
+  };
+
+  const handleReset = () => {
+    setShelves([
+      { id: 'mobiles', name: 'Mobiles', price: '₹89,999', stale: true, tagged: true },
+      { id: 'laptops', name: 'Laptops', price: '₹65,000', stale: false, tagged: false },
+      { id: 'accessories', name: 'Accessories', price: '₹2,499', stale: false, tagged: false },
+      { id: 'featured', name: 'Featured', price: '₹89,999', stale: true, tagged: true },
+      { id: 'offers', name: 'Offers', price: '₹89,999', stale: true, tagged: true }
+    ]);
+    setRevalidated(false);
+    setLog('Reset complete. Admin updated iPhone price from ₹89,999 to ₹84,999. Trigger revalidation to apply.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Controls */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 min-h-[380px] md:col-span-1 flex flex-col justify-between">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">🏷️ Revalidation Strategy</h4>
+            <div className="space-y-2">
+              <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Method</span>
+              <div className="flex flex-col gap-2">
+                <button
+                  onClick={() => { setMode('path'); setLog('Switched to revalidatePath mode.'); }}
+                  className={`w-full py-2 px-3 text-xs text-left rounded-lg border cursor-pointer transition ${
+                    mode === 'path'
+                      ? 'bg-sky-950/20 border-primary text-primary'
+                      : 'border-slate-800 text-slate-400 hover:border-slate-700'
+                  }`}
+                >
+                  📄 revalidatePath("/products")
+                </button>
+                <button
+                  onClick={() => { setMode('tag'); setLog('Switched to revalidateTag mode.'); }}
+                  className={`w-full py-2 px-3 text-xs text-left rounded-lg border cursor-pointer transition ${
+                    mode === 'tag'
+                      ? 'bg-amber-950/20 border-amber-500/40 text-amber-400'
+                      : 'border-slate-800 text-slate-400 hover:border-slate-700'
+                  }`}
+                >
+                  🏷️ revalidateTag("products")
+                </button>
+              </div>
+            </div>
+            <button onClick={handleRevalidate} className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer">
+              Trigger Revalidation
+            </button>
+            <button onClick={handleReset} className="w-full py-1.5 border border-slate-800 text-slate-400 text-[10px] rounded-lg hover:border-slate-700 cursor-pointer">
+              Reset Warehouse
+            </button>
+          </div>
+        </div>
+
+        {/* Warehouse Shelves */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 min-h-[380px]">
+          <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">📦 Warehouse Shelves</h4>
+          <div className="space-y-2">
+            {shelves.map(shelf => (
+              <div key={shelf.id} className={`flex items-center justify-between p-3 rounded-lg border text-xs ${
+                shelf.stale
+                  ? 'border-red-500/30 bg-red-950/10'
+                  : revalidated && ((mode === 'path' && shelf.id === 'mobiles') || (mode === 'tag' && shelf.tagged))
+                    ? 'border-emerald-500/30 bg-emerald-950/10'
+                    : 'border-slate-800 bg-slate-950/50'
+              }`}>
+                <div className="flex items-center gap-2">
+                  <span className="text-white font-bold">{shelf.name}</span>
+                  {shelf.tagged && <span className="text-[8px] bg-amber-500/20 text-amber-400 px-1.5 py-0.5 rounded font-mono">tag:products</span>}
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className={`font-mono font-bold ${shelf.stale ? 'text-red-400' : 'text-emerald-450'}`}>{shelf.price}</span>
+                  <span className={`text-[8px] font-bold uppercase ${shelf.stale ? 'text-red-400' : 'text-emerald-450'}`}>
+                    {shelf.stale ? 'STALE' : 'FRESH'}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 text-[9px] text-slate-500 italic">
+            {mode === 'path' ? 'Path mode targets only /products route (Mobiles shelf).' : 'Tag mode targets all fetches tagged with "products" across all pages.'}
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 89. Next.js Route Handlers Demo (Episode 89)
+function NextJsRouteHandlersDemo() {
+  const [method, setMethod] = useState('GET');
+  const [requestBody, setRequestBody] = useState('{"name":"iPhone 16","price":999}');
+  const [response, setResponse] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [log, setLog] = useState('Select an HTTP method and send a request to the simulated route handler.');
+
+  const simulatedDB = useRef([
+    { id: 1, name: 'iPhone 15 Pro', price: 999 },
+    { id: 2, name: 'MacBook Air', price: 1299 }
+  ]);
+
+  const handleSend = () => {
+    setIsLoading(true);
+    setResponse(null);
+    const delay = 300 + Math.floor(Math.random() * 200);
+
+    setTimeout(() => {
+      if (method === 'GET') {
+        setResponse({ status: 200, body: { products: simulatedDB.current } });
+        setLog('📥 GET /api/products → route.ts GET() executed. Returned product list from simulated DB.');
+      } else if (method === 'POST') {
+        try {
+          const parsed = JSON.parse(requestBody);
+          const newItem = { id: simulatedDB.current.length + 1, ...parsed };
+          simulatedDB.current = [...simulatedDB.current, newItem];
+          setResponse({ status: 201, body: { message: 'Created', data: newItem } });
+          setLog('📤 POST /api/products → route.ts POST() executed. New product inserted into simulated DB.');
+        } catch {
+          setResponse({ status: 400, body: { error: 'Invalid JSON body' } });
+          setLog('❌ POST failed: Could not parse request body as JSON.');
+        }
+      } else if (method === 'DELETE') {
+        const removed = simulatedDB.current[simulatedDB.current.length - 1];
+        simulatedDB.current = simulatedDB.current.slice(0, -1);
+        setResponse({ status: 200, body: { message: 'Deleted', removed } });
+        setLog('🗑️ DELETE /api/products → route.ts DELETE() executed. Last product removed from simulated DB.');
+      }
+      setIsLoading(false);
+    }, delay);
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Request Builder */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 min-h-[380px] md:col-span-1 flex flex-col justify-between">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">🚪 API Request Builder</h4>
+            <div className="space-y-2">
+              <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">HTTP Method</span>
+              <div className="flex gap-2">
+                {['GET', 'POST', 'DELETE'].map(m => (
+                  <button
+                    key={m}
+                    onClick={() => setMethod(m)}
+                    className={`flex-1 py-1.5 text-[10px] font-bold rounded-lg border cursor-pointer transition ${
+                      method === m
+                        ? m === 'GET' ? 'bg-emerald-950/20 border-emerald-500/40 text-emerald-450'
+                          : m === 'POST' ? 'bg-sky-950/20 border-primary text-primary'
+                          : 'bg-red-950/20 border-red-500/40 text-red-400'
+                        : 'border-slate-800 text-slate-400 hover:border-slate-700'
+                    }`}
+                  >
+                    {m}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="bg-slate-950 border border-slate-900 rounded-lg p-2">
+              <span className="text-[8px] text-slate-500 block mb-1">Endpoint</span>
+              <span className="text-[10px] text-primary font-mono">/api/products</span>
+            </div>
+            {method === 'POST' && (
+              <div className="space-y-1">
+                <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Request Body</span>
+                <textarea
+                  value={requestBody}
+                  onChange={e => setRequestBody(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-900 rounded-lg p-2 text-[10px] text-white font-mono resize-none h-16"
+                />
+              </div>
+            )}
+            <button onClick={handleSend} disabled={isLoading} className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer disabled:opacity-50">
+              {isLoading ? 'Processing...' : 'Send Request'}
+            </button>
+          </div>
+        </div>
+
+        {/* Response Viewer */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 min-h-[380px]">
+          <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">📡 Route Handler Response</h4>
+          <div className="bg-slate-950 border border-slate-900 rounded-xl p-4 min-h-[280px] flex flex-col justify-between font-mono">
+            {response ? (
+              <div className="space-y-3">
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="text-slate-400">Status:</span>
+                  <span className={`font-bold ${response.status < 300 ? 'text-emerald-450' : 'text-red-400'}`}>
+                    {response.status} {response.status === 200 ? 'OK' : response.status === 201 ? 'Created' : 'Error'}
+                  </span>
+                </div>
+                <div className="text-[9px] text-slate-400">Response Body:</div>
+                <pre className="text-[10px] text-sky-300 bg-slate-900/50 p-3 rounded-lg overflow-auto max-h-[180px] whitespace-pre-wrap">
+                  {JSON.stringify(response.body, null, 2)}
+                </pre>
+              </div>
+            ) : (
+              <div className="flex items-center justify-center h-full text-slate-600 text-xs">
+                Send a request to see the response here
+              </div>
+            )}
+            <div className="text-[9px] text-slate-500 italic mt-3">
+              File: app/api/products/route.ts → {method}() handler
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 90. Next.js Request Lifecycle Demo (Episode 90)
+function NextJsLifecycleDemo() {
+  const [activeStep, setActiveStep] = useState(-1);
+  const [isRunning, setIsRunning] = useState(false);
+  const [payload, setPayload] = useState(null);
+  const [log, setLog] = useState('Click "Send Request" to trace a complete request lifecycle from Browser to Database and back.');
+
+  const steps = [
+    { label: 'Browser', icon: '🌍', detail: 'User clicks button → fetch("/api/products") fires', color: 'sky' },
+    { label: 'Route Handler', icon: '🚪', detail: 'app/api/products/route.ts → GET() invoked', color: 'violet' },
+    { label: 'Service Layer', icon: '🧠', detail: 'ProductService.getAll() → business logic runs', color: 'amber' },
+    { label: 'Database', icon: '🗄️', detail: 'db.product.findMany() → query executes', color: 'emerald' },
+    { label: 'Service Layer', icon: '🧠', detail: 'Raw data formatted → returns to handler', color: 'amber' },
+    { label: 'Route Handler', icon: '🚪', detail: 'Response.json(data) → JSON serialized', color: 'violet' },
+    { label: 'Browser', icon: '🌍', detail: 'JSON received → React setState → UI updates', color: 'sky' }
+  ];
+
+  const colorMap = {
+    sky: { bg: 'bg-sky-950/20', border: 'border-primary', text: 'text-primary' },
+    violet: { bg: 'bg-violet-950/20', border: 'border-violet-500/40', text: 'text-violet-400' },
+    amber: { bg: 'bg-amber-950/20', border: 'border-amber-500/40', text: 'text-amber-400' },
+    emerald: { bg: 'bg-emerald-950/20', border: 'border-emerald-500/40', text: 'text-emerald-450' }
+  };
+
+  const runLifecycle = useCallback(() => {
+    setIsRunning(true);
+    setActiveStep(-1);
+    setPayload(null);
+
+    const msgs = [
+      'fetch("/api/products") sent from browser...',
+      'Route Handler received request, routing to GET()...',
+      'Service layer processing business logic...',
+      'Database query: SELECT * FROM products...',
+      'Data returned, formatting response...',
+      'JSON payload serialized: Response.json({...})...',
+      'UI updated! Products rendered on screen.'
+    ];
+
+    const data = [
+      '→ GET /api/products',
+      '→ route.ts matched',
+      '→ ProductService.getAll()',
+      '→ [{id:1, name:"iPhone"}, {id:2, name:"MacBook"}]',
+      '→ return products[]',
+      '→ {status: 200, body: {products: [...]}}',
+      '→ setState(products) → re-render'
+    ];
+
+    let i = 0;
+    const interval = setInterval(() => {
+      if (i < steps.length) {
+        setActiveStep(i);
+        setPayload(data[i]);
+        setLog(msgs[i]);
+        i++;
+      } else {
+        clearInterval(interval);
+        setIsRunning(false);
+      }
+    }, 800);
+  }, [steps.length]);
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Controls */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 min-h-[380px] md:col-span-1 flex flex-col justify-between">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">🔄 Lifecycle Controller</h4>
+            <div className="bg-slate-950 border border-slate-900 rounded-lg p-3 space-y-2">
+              <span className="text-[9px] text-slate-500 block">Request</span>
+              <span className="text-[10px] text-primary font-mono font-bold">GET /api/products</span>
+            </div>
+            <button
+              onClick={runLifecycle}
+              disabled={isRunning}
+              className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer disabled:opacity-50"
+            >
+              {isRunning ? 'Tracing...' : 'Send Request'}
+            </button>
+            {payload && (
+              <div className="bg-slate-950 border border-slate-900 rounded-lg p-3">
+                <span className="text-[8px] text-slate-500 block mb-1">Current Payload</span>
+                <span className="text-[10px] text-emerald-450 font-mono">{payload}</span>
+              </div>
+            )}
+          </div>
+          <div className="text-[9px] text-slate-500 italic mt-4">
+            ❌ Never let the browser talk directly to the database.
+          </div>
+        </div>
+
+        {/* Pipeline Visualizer */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 min-h-[380px]">
+          <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">📡 Request Pipeline</h4>
+          <div className="space-y-2">
+            {steps.map((step, idx) => {
+              const c = colorMap[step.color];
+              const isActive = idx === activeStep;
+              const isPast = idx < activeStep;
+              return (
+                <div key={idx} className="flex items-center gap-3">
+                  {/* Connector line */}
+                  <div className="flex flex-col items-center w-6">
+                    <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] border ${
+                      isActive ? `${c.bg} ${c.border} ${c.text} animate-pulse` :
+                      isPast ? `${c.bg} ${c.border} ${c.text}` :
+                      'border-slate-800 text-slate-600'
+                    }`}>
+                      {step.icon}
+                    </div>
+                    {idx < steps.length - 1 && (
+                      <div className={`w-px h-3 ${isPast || isActive ? 'bg-slate-600' : 'bg-slate-800'}`} />
+                    )}
+                  </div>
+                  {/* Step content */}
+                  <div className={`flex-1 p-2.5 rounded-lg border text-xs transition-all duration-300 ${
+                    isActive ? `${c.bg} ${c.border}` :
+                    isPast ? 'bg-slate-900/30 border-slate-800' :
+                    'border-slate-900 bg-slate-950/30'
+                  }`}>
+                    <span className={`font-bold ${isActive || isPast ? c.text : 'text-slate-600'}`}>{step.label}</span>
+                    <span className={`block text-[9px] mt-0.5 ${isActive ? 'text-slate-300' : 'text-slate-600'}`}>
+                      {step.detail}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 91. Next.js Server Actions Demo (Episode 91)
+function NextJsServerActionsDemo() {
+  const [approach, setApproach] = useState('api'); // 'api' or 'action'
+  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+  const [submitted, setSubmitted] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [steps, setSteps] = useState([]);
+  const [log, setLog] = useState('Choose between API Route or Server Action approach, fill the form, and submit.');
+
+  const handleSubmit = () => {
+    if (!formData.name || !formData.email) {
+      setLog('⚠️ Please fill in Name and Email fields before submitting.');
+      return;
+    }
+    setIsLoading(true);
+    setSubmitted(false);
+    setSteps([]);
+
+    if (approach === 'api') {
+      const apiSteps = [
+        { label: 'Client: onClick handler fires', delay: 400 },
+        { label: 'fetch("/api/contact", { method: "POST", body: JSON.stringify(data) })', delay: 800 },
+        { label: 'Route Handler: app/api/contact/route.ts → POST()', delay: 1200 },
+        { label: 'Validation + DB Insert', delay: 1600 },
+        { label: 'Response.json({ success: true })', delay: 2000 },
+        { label: 'Client: setState → UI updated', delay: 2400 }
+      ];
+      apiSteps.forEach(s => {
+        setTimeout(() => setSteps(prev => [...prev, s.label]), s.delay);
+      });
+      setTimeout(() => {
+        setSubmitted(true);
+        setIsLoading(false);
+        setLog('📡 API Route path: 6 steps through fetch() → Route Handler → DB → JSON → Client. Requires endpoint creation.');
+      }, 2800);
+    } else {
+      const actionSteps = [
+        { label: '<form action={saveContact}> submitted', delay: 400 },
+        { label: '"use server" → saveContact() invoked directly', delay: 800 },
+        { label: 'DB Insert + revalidatePath("/contacts")', delay: 1200 },
+        { label: 'UI updated automatically', delay: 1600 }
+      ];
+      actionSteps.forEach(s => {
+        setTimeout(() => setSteps(prev => [...prev, s.label]), s.delay);
+      });
+      setTimeout(() => {
+        setSubmitted(true);
+        setIsLoading(false);
+        setLog('⚡ Server Action path: 4 steps. No fetch(), no endpoint, no JSON parsing. Direct server function invocation.');
+      }, 2000);
+    }
+  };
+
+  const handleReset = () => {
+    setFormData({ name: '', email: '', message: '' });
+    setSubmitted(false);
+    setSteps([]);
+    setLog('Form reset. Try the other approach to compare.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Controls + Form */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 min-h-[380px] md:col-span-1 flex flex-col justify-between">
+          <div className="space-y-3">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">📨 Submission Strategy</h4>
+            <div className="flex gap-2">
+              <button
+                onClick={() => { setApproach('api'); setLog('Switched to API Route approach.'); }}
+                className={`flex-1 py-1.5 text-[10px] font-bold rounded-lg border cursor-pointer transition ${
+                  approach === 'api' ? 'bg-amber-950/20 border-amber-500/40 text-amber-400' : 'border-slate-800 text-slate-400 hover:border-slate-700'
+                }`}
+              >
+                📡 API Route
+              </button>
+              <button
+                onClick={() => { setApproach('action'); setLog('Switched to Server Action approach.'); }}
+                className={`flex-1 py-1.5 text-[10px] font-bold rounded-lg border cursor-pointer transition ${
+                  approach === 'action' ? 'bg-emerald-950/20 border-emerald-500/40 text-emerald-450' : 'border-slate-800 text-slate-400 hover:border-slate-700'
+                }`}
+              >
+                ⚡ Server Action
+              </button>
+            </div>
+            {/* Mini Form */}
+            <div className="space-y-2">
+              <input
+                type="text"
+                placeholder="Name"
+                value={formData.name}
+                onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))}
+                className="w-full bg-slate-950 border border-slate-900 rounded-lg px-3 py-1.5 text-[10px] text-white placeholder-slate-600"
+              />
+              <input
+                type="email"
+                placeholder="Email"
+                value={formData.email}
+                onChange={e => setFormData(prev => ({ ...prev, email: e.target.value }))}
+                className="w-full bg-slate-950 border border-slate-900 rounded-lg px-3 py-1.5 text-[10px] text-white placeholder-slate-600"
+              />
+              <textarea
+                placeholder="Message"
+                value={formData.message}
+                onChange={e => setFormData(prev => ({ ...prev, message: e.target.value }))}
+                className="w-full bg-slate-950 border border-slate-900 rounded-lg px-3 py-1.5 text-[10px] text-white placeholder-slate-600 resize-none h-12"
+              />
+            </div>
+            <button
+              onClick={handleSubmit}
+              disabled={isLoading}
+              className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer disabled:opacity-50"
+            >
+              {isLoading ? 'Submitting...' : 'Submit Form'}
+            </button>
+            {submitted && (
+              <button onClick={handleReset} className="w-full py-1.5 border border-slate-800 text-slate-400 text-[10px] rounded-lg hover:border-slate-700 cursor-pointer">
+                Reset
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Pipeline Trace */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 min-h-[380px]">
+          <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">
+            {approach === 'api' ? '📡 API Route Pipeline' : '⚡ Server Action Pipeline'}
+          </h4>
+          <div className="bg-slate-950 border border-slate-900 rounded-xl p-4 min-h-[280px] flex flex-col justify-between">
+            <div className="space-y-2">
+              {steps.map((step, idx) => (
+                <div key={idx} className={`flex items-center gap-2 text-[10px] p-2 rounded-lg border ${
+                  approach === 'api'
+                    ? 'border-amber-500/20 bg-amber-950/10 text-amber-300'
+                    : 'border-emerald-500/20 bg-emerald-950/10 text-emerald-350'
+                }`}>
+                  <span className="text-slate-500 font-mono text-[8px] w-4">{idx + 1}.</span>
+                  <span className="font-mono">{step}</span>
+                </div>
+              ))}
+              {submitted && (
+                <div className="mt-3 p-3 rounded-lg border border-emerald-500/30 bg-emerald-950/10 text-xs text-emerald-450 font-bold text-center">
+                  ✅ Form submitted successfully!
+                </div>
+              )}
+              {steps.length === 0 && !isLoading && (
+                <div className="flex items-center justify-center h-[200px] text-slate-600 text-xs">
+                  Submit a form to trace the execution pipeline
+                </div>
+              )}
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-3 text-[9px]">
+              <div className={`p-2 rounded border text-center ${approach === 'api' ? 'border-amber-500/30 text-amber-400' : 'border-slate-800 text-slate-600'}`}>
+                API: {approach === 'api' ? '6' : '–'} steps
+              </div>
+              <div className={`p-2 rounded border text-center ${approach === 'action' ? 'border-emerald-500/30 text-emerald-450' : 'border-slate-800 text-slate-600'}`}>
+                Action: {approach === 'action' ? '4' : '–'} steps
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
 export default LiveDemo;
+
 
 
 
