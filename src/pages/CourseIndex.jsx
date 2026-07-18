@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, ArrowLeft, Code2, Zap, Clock, Sparkles, Lock, ThumbsUp, CheckCircle, ArrowRight, Flame, Terminal, Globe, Cpu, Server } from 'lucide-react';
+import { BookOpen, ArrowLeft, Code2, Zap, Clock, Sparkles, Lock, ThumbsUp, CheckCircle, ArrowRight, Flame, Globe, Cpu, Server, Terminal } from 'lucide-react';
 import { episodes } from '../data/episodes';
 
 function CourseIndex() {
@@ -71,6 +71,44 @@ function CourseIndex() {
         }
       ]
     },
+    typescript: {
+      name: 'TypeScript',
+      title: 'TypeScript Stories (Static Type Systems)',
+      desc: 'Learn static type systems, union types, utility types, mapped types, and generics.',
+      languageKey: 'TypeScript',
+      icon: Terminal,
+      color: 'from-blue-400 to-indigo-500 shadow-indigo-500/10',
+      active: true,
+      syllabus: [
+        {
+          category: 'TypeScript Basics',
+          desc: 'Basic types, type inference, interfaces, type aliases, union types, and dynamic checking.'
+        },
+        {
+          category: 'TypeScript Advanced',
+          desc: 'Keyof & typeof dynamic operations, conditional types, mapped types, utility types, and generics.'
+        }
+      ]
+    },
+    nextjs: {
+      name: 'Next.js',
+      title: 'Next.js Stories (Full Stack Web Apps)',
+      desc: 'Master Server Components, client boundaries, routing, and complete request lifecycles.',
+      languageKey: 'Next.js',
+      icon: Zap,
+      color: 'from-emerald-400 to-teal-500 shadow-emerald-500/10',
+      active: true,
+      syllabus: [
+        {
+          category: 'Next.js Basics',
+          desc: 'Server components vs Client components, layout architecture, routing mechanisms, and data revalidation.'
+        },
+        {
+          category: 'Next.js Advanced',
+          desc: 'Server Actions, request lifecycles, and form state tracking with useFormStatus and useActionState.'
+        }
+      ]
+    },
     dotnet: {
       name: '.NET Internals',
       title: '.NET Internals Stories (CLR & C# Runtime)',
@@ -109,26 +147,18 @@ function CourseIndex() {
         }
       ]
     },
-    python: {
-      name: 'Python',
-      title: 'Python Stories (Python Programming)',
-      desc: 'Learn syntax, data structures, functions, and object-oriented programming.',
-      languageKey: 'Python',
-      icon: Terminal,
-      color: 'from-blue-400 to-indigo-500 shadow-indigo-500/10',
-      active: false,
+    ai: {
+      name: 'AI & LLMs',
+      title: 'AI & LLMs Stories (Artificial Intelligence)',
+      desc: 'Understand neural networks, machine learning departments, tokenization, embeddings, and context limits.',
+      languageKey: 'AI & LLMs',
+      icon: Cpu,
+      color: 'from-rose-400 to-pink-500 shadow-rose-500/10',
+      active: true,
       syllabus: [
         {
-          category: 'Python Basics',
-          desc: 'Syntax, Variables, Conditions, and Loops.'
-        },
-        {
-          category: 'Data Structures',
-          desc: 'Lists, Tuples, Dictionaries, and Sets.'
-        },
-        {
-          category: 'Advanced Python',
-          desc: 'Functions, Decorators, OOP, and File Handling.'
+          category: 'Artificial Intelligence',
+          desc: 'Explore Artificial Intelligence vs Machine Learning, Neural Network departments, Tokenization, Context Windows, and Vector Embeddings.'
         }
       ]
     }

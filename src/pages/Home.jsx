@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { BookOpen, Code2, Play, Lightbulb, ArrowRight, Flame, Terminal, Globe, Cpu, Server } from 'lucide-react';
+import { BookOpen, Code2, Play, Lightbulb, ArrowRight, Flame, Globe, Cpu, Server, Terminal, Zap } from 'lucide-react';
 import { episodes } from '../data/episodes';
 
 function Home() {
@@ -36,6 +36,24 @@ function Home() {
       status: 'Active'
     },
     {
+      id: 'typescript',
+      name: 'TypeScript Stories',
+      desc: 'Learn static type systems, union types, utility types, mapped types, and generics.',
+      count: episodes.filter(e => e.language === 'TypeScript').length,
+      icon: Terminal,
+      accent: '#3178c6',
+      status: 'Active'
+    },
+    {
+      id: 'nextjs',
+      name: 'Next.js Stories',
+      desc: 'Master Server Components, client boundaries, routing, and complete request lifecycles.',
+      count: episodes.filter(e => e.language === 'Next.js').length,
+      icon: Zap,
+      accent: '#10b981',
+      status: 'Active'
+    },
+    {
       id: 'dotnet',
       name: '.NET Internals',
       desc: 'Understand the CLR, IL code, compilation, Garbage Collection, and .NET memory management.',
@@ -54,13 +72,13 @@ function Home() {
       status: 'Active'
     },
     {
-      id: 'python',
-      name: 'Python Stories',
-      desc: 'Learn data structures, functions, and OOP with simple relatable stories.',
-      count: 0,
-      icon: Terminal,
-      accent: '#60a5fa',
-      status: 'Coming Soon'
+      id: 'ai',
+      name: 'AI & LLMs Stories',
+      desc: 'Understand neural networks, machine learning departments, tokenization, embeddings, and context limits.',
+      count: episodes.filter(e => e.language === 'AI & LLMs').length,
+      icon: Cpu,
+      accent: '#f43f5e',
+      status: 'Active'
     }
   ];
 

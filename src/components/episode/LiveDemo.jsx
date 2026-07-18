@@ -190,6 +190,44 @@ function LiveDemo({ type }) {
       return <NextJsLifecycleDemo />;
     case 'nextjs-server-actions-demo':
       return <NextJsServerActionsDemo />;
+    case 'nextjs-form-status-demo':
+      return <NextJsFormStatusDemo />;
+    case 'nextjs-build-deploy-demo':
+      return <NextJsBuildDeployDemo />;
+    case 'ts-why-typescript-demo':
+      return <TsWhyTypeScriptDemo />;
+    case 'ts-inference-primitives-demo':
+      return <TsInferencePrimitivesDemo />;
+    case 'ts-union-literal-demo':
+      return <TsUnionLiteralDemo />;
+    case 'ts-aliases-interfaces-demo':
+      return <TsAliasesInterfacesDemo />;
+    case 'ts-functions-demo':
+      return <TsFunctionsDemo />;
+    case 'ts-classes-modifiers-demo':
+      return <TsClassesModifiersDemo />;
+    case 'ts-inheritance-demo':
+      return <TsInheritanceDemo />;
+    case 'ts-any-unknown-never-demo':
+      return <TsAnyUnknownNeverDemo />;
+    case 'ts-generics-demo':
+      return <TsGenericsDemo />;
+    case 'ts-utility-types-demo':
+      return <TsUtilityTypesDemo />;
+    case 'ts-keyof-typeof-demo':
+      return <TsKeyofTypeofDemo />;
+    case 'ts-conditional-mapped-demo':
+      return <TsConditionalMappedDemo />;
+    case 'ai-intro-demo':
+      return <AiIntroDemo />;
+    case 'ai-hierarchy-demo':
+      return <AiHierarchyDemo />;
+    case 'ai-tokens-demo':
+      return <AiTokensDemo />;
+    case 'ai-context-demo':
+      return <AiContextDemo />;
+    case 'ai-embeddings-demo':
+      return <AiEmbeddingsDemo />;
     default:
       return null;
   }
@@ -14110,7 +14148,4847 @@ function NextJsServerActionsDemo() {
 
 export default LiveDemo;
 
+// 92. Next.js useFormStatus & useActionState Demo (Episode 92)
+function NextJsFormStatusDemo() {
+  const [mode, setMode] = useState('without'); // 'without' or 'with'
+  const [formData, setFormData] = useState({ name: '', email: '', password: '' });
+  const [isPending, setIsPending] = useState(false);
+  const [actionResult, setActionResult] = useState(null);
+  const [duplicateCount, setDuplicateCount] = useState(0);
+  const [log, setLog] = useState('Compare form behavior with and without useFormStatus/useActionState hooks.');
 
+  const handleSubmit = () => {
+    if (!formData.name || !formData.email || !formData.password) {
+      if (mode === 'with') {
+        setActionResult({ error: 'All fields are required.' });
+        setLog('❌ useActionState returned validation error: "All fields are required."');
+      } else {
+        setLog('⚠️ No validation feedback — user sees nothing. Confusion ensues.');
+      }
+      return;
+    }
+
+    if (mode === 'without') {
+      // Without hooks: no pending state, duplicates possible
+      setDuplicateCount(prev => prev + 1);
+      setIsPending(true);
+      setTimeout(() => {
+        setIsPending(false);
+        setActionResult({ success: true });
+        setLog(`😨 Without hooks: Record #${duplicateCount + 1} created. Button was never disabled — user could click multiple times!`);
+      }, 2000);
+    } else {
+      // With hooks: pending state, single submission
+      if (isPending) return; // Already processing
+      setIsPending(true);
+      setActionResult(null);
+      setDuplicateCount(0);
+
+      // Simulate validation
+      if (!formData.email.includes('@')) {
+        setTimeout(() => {
+          setIsPending(false);
+          setActionResult({ error: 'Invalid email format.' });
+          setLog('📄 useActionState returned: { error: "Invalid email format." } — displayed to user.');
+        }, 1000);
+        return;
+      }
+
+      setTimeout(() => {
+        setIsPending(false);
+        setActionResult({ success: true, message: 'Account created successfully!' });
+        setLog('✅ useFormStatus tracked pending → useActionState returned { success: true }. Professional UX delivered.');
+      }, 2000);
+    }
+  };
+
+  const handleReset = () => {
+    setFormData({ name: '', email: '', password: '' });
+    setIsPending(false);
+    setActionResult(null);
+    setDuplicateCount(0);
+    setLog('Form reset. Switch modes to compare behavior.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Controls + Form */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 min-h-[420px] md:col-span-1 flex flex-col justify-between">
+          <div className="space-y-3">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">📝 Registration Form</h4>
+            <div className="flex gap-2">
+              <button
+                onClick={() => { setMode('without'); handleReset(); setLog('Switched to mode WITHOUT hooks. Try submitting rapidly.'); }}
+                className={`flex-1 py-1.5 text-[10px] font-bold rounded-lg border cursor-pointer transition ${
+                  mode === 'without' ? 'bg-red-950/20 border-red-500/40 text-red-400' : 'border-slate-800 text-slate-400 hover:border-slate-700'
+                }`}
+              >
+                ❌ No Hooks
+              </button>
+              <button
+                onClick={() => { setMode('with'); handleReset(); setLog('Switched to mode WITH hooks. Notice button disabling and validation.'); }}
+                className={`flex-1 py-1.5 text-[10px] font-bold rounded-lg border cursor-pointer transition ${
+                  mode === 'with' ? 'bg-emerald-950/20 border-emerald-500/40 text-emerald-450' : 'border-slate-800 text-slate-400 hover:border-slate-700'
+                }`}
+              >
+                ✅ With Hooks
+              </button>
+            </div>
+
+            {/* Form Fields */}
+            <div className="space-y-2">
+              <input
+                type="text" placeholder="Name" value={formData.name}
+                onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))}
+                className="w-full bg-slate-950 border border-slate-900 rounded-lg px-3 py-1.5 text-[10px] text-white placeholder-slate-600"
+              />
+              <input
+                type="email" placeholder="Email" value={formData.email}
+                onChange={e => setFormData(prev => ({ ...prev, email: e.target.value }))}
+                className="w-full bg-slate-950 border border-slate-900 rounded-lg px-3 py-1.5 text-[10px] text-white placeholder-slate-600"
+              />
+              <input
+                type="password" placeholder="Password" value={formData.password}
+                onChange={e => setFormData(prev => ({ ...prev, password: e.target.value }))}
+                className="w-full bg-slate-950 border border-slate-900 rounded-lg px-3 py-1.5 text-[10px] text-white placeholder-slate-600"
+              />
+            </div>
+
+            {/* Submit Button — changes based on mode */}
+            <button
+              onClick={handleSubmit}
+              disabled={mode === 'with' && isPending}
+              className={`w-full py-2 font-bold text-xs rounded-lg cursor-pointer transition ${
+                mode === 'with' && isPending
+                  ? 'bg-slate-700 text-slate-400 cursor-not-allowed'
+                  : 'bg-primary text-slate-950 hover:bg-sky-400'
+              }`}
+            >
+              {mode === 'with' && isPending ? '⏳ Creating Account...' : 'Create Account'}
+            </button>
+
+            {/* Action Result (useActionState feedback) */}
+            {actionResult && mode === 'with' && (
+              <div className={`p-2 rounded-lg border text-[10px] font-bold text-center ${
+                actionResult.error
+                  ? 'border-red-500/30 bg-red-950/10 text-red-400'
+                  : 'border-emerald-500/30 bg-emerald-950/10 text-emerald-450'
+              }`}>
+                {actionResult.error || actionResult.message}
+              </div>
+            )}
+
+            <button onClick={handleReset} className="w-full py-1.5 border border-slate-800 text-slate-400 text-[10px] rounded-lg hover:border-slate-700 cursor-pointer">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        {/* Status Dashboard */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 min-h-[420px]">
+          <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider mb-4">
+            {mode === 'without' ? '😨 Without Hooks — Chaos Mode' : '✅ With Hooks — Professional Mode'}
+          </h4>
+          <div className="space-y-4">
+            {/* useFormStatus Panel */}
+            <div className={`p-4 rounded-xl border ${
+              mode === 'with' ? 'border-sky-500/30 bg-sky-950/10' : 'border-slate-800 bg-slate-950/30'
+            }`}>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[10px] font-bold text-sky-400 font-mono">useFormStatus()</span>
+                <span className={`text-[8px] font-bold uppercase px-2 py-0.5 rounded ${
+                  mode === 'with' ? 'bg-sky-500/20 text-sky-400' : 'bg-slate-800 text-slate-600'
+                }`}>
+                  {mode === 'with' ? 'ACTIVE' : 'DISABLED'}
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 text-[9px]">
+                <div className="p-2 rounded border border-slate-800 bg-slate-950/50">
+                  <span className="text-slate-500 block">pending</span>
+                  <span className={`font-mono font-bold ${isPending && mode === 'with' ? 'text-amber-400' : 'text-slate-600'}`}>
+                    {mode === 'with' ? (isPending ? 'true' : 'false') : '—'}
+                  </span>
+                </div>
+                <div className="p-2 rounded border border-slate-800 bg-slate-950/50">
+                  <span className="text-slate-500 block">Button</span>
+                  <span className={`font-mono font-bold ${
+                    mode === 'with' ? (isPending ? 'text-red-400' : 'text-emerald-450') : 'text-slate-600'
+                  }`}>
+                    {mode === 'with' ? (isPending ? 'Disabled' : 'Enabled') : 'Always On'}
+                  </span>
+                </div>
+                <div className="p-2 rounded border border-slate-800 bg-slate-950/50">
+                  <span className="text-slate-500 block">Label</span>
+                  <span className={`font-mono font-bold ${mode === 'with' ? 'text-primary' : 'text-slate-600'}`}>
+                    {mode === 'with' ? (isPending ? '"Saving..."' : '"Save"') : '"Save"'}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* useActionState Panel */}
+            <div className={`p-4 rounded-xl border ${
+              mode === 'with' ? 'border-violet-500/30 bg-violet-950/10' : 'border-slate-800 bg-slate-950/30'
+            }`}>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[10px] font-bold text-violet-400 font-mono">useActionState()</span>
+                <span className={`text-[8px] font-bold uppercase px-2 py-0.5 rounded ${
+                  mode === 'with' ? 'bg-violet-500/20 text-violet-400' : 'bg-slate-800 text-slate-600'
+                }`}>
+                  {mode === 'with' ? 'ACTIVE' : 'DISABLED'}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-[9px]">
+                <div className="p-2 rounded border border-slate-800 bg-slate-950/50">
+                  <span className="text-slate-500 block">state.error</span>
+                  <span className={`font-mono font-bold ${
+                    actionResult?.error && mode === 'with' ? 'text-red-400' : 'text-slate-600'
+                  }`}>
+                    {mode === 'with' && actionResult?.error ? `"${actionResult.error}"` : 'null'}
+                  </span>
+                </div>
+                <div className="p-2 rounded border border-slate-800 bg-slate-950/50">
+                  <span className="text-slate-500 block">state.success</span>
+                  <span className={`font-mono font-bold ${
+                    actionResult?.success && mode === 'with' ? 'text-emerald-450' : 'text-slate-600'
+                  }`}>
+                    {mode === 'with' && actionResult?.success ? 'true' : 'null'}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Duplicate Counter (without hooks mode) */}
+            {mode === 'without' && (
+              <div className={`p-4 rounded-xl border ${
+                duplicateCount > 1 ? 'border-red-500/30 bg-red-950/10' : 'border-slate-800 bg-slate-950/30'
+              }`}>
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-bold text-red-400">😨 Database Records Created</span>
+                  <span className={`text-lg font-mono font-bold ${duplicateCount > 1 ? 'text-red-400 animate-pulse' : 'text-slate-500'}`}>
+                    {duplicateCount}
+                  </span>
+                </div>
+                {duplicateCount > 1 && (
+                  <span className="text-[9px] text-red-400/70 block mt-1">
+                    User clicked {duplicateCount} times during processing! No pending state = duplicate records.
+                  </span>
+                )}
+              </div>
+            )}
+
+            {/* Responsibility comparison */}
+            <div className="grid grid-cols-2 gap-3 text-[9px]">
+              <div className={`p-2.5 rounded-lg border text-center ${
+                mode === 'with' ? 'border-sky-500/20 bg-sky-950/5' : 'border-slate-800'
+              }`}>
+                <span className="font-bold text-sky-400 block mb-1">⏳ useFormStatus</span>
+                <span className="text-slate-500">What is happening NOW</span>
+              </div>
+              <div className={`p-2.5 rounded-lg border text-center ${
+                mode === 'with' ? 'border-violet-500/20 bg-violet-950/5' : 'border-slate-800'
+              }`}>
+                <span className="font-bold text-violet-400 block mb-1">📄 useActionState</span>
+                <span className="text-slate-500">What HAPPENED (result)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 93. Next.js Build & Deployment Demo (Episode 93)
+function NextJsBuildDeployDemo() {
+  const [activeTab, setActiveTab] = useState('terminal'); // 'terminal', 'env', 'metrics'
+  const [buildStatus, setBuildStatus] = useState('idle'); // 'idle', 'building', 'built', 'deploying', 'deployed'
+  const [buildLogs, setBuildLogs] = useState([]);
+  const [envVars] = useState({
+    DATABASE_URL: 'postgresql://***:***@localhost:5432/db',
+    API_KEY: 'sk_test_51Nz...',
+    NEXT_PUBLIC_ANALYTICS: 'UA-123456-1'
+  });
+  const [envMode, setEnvMode] = useState('dev'); // 'dev' (local file), 'prod' (secured panel)
+  const [log, setLog] = useState('Run npm run build to compile and optimize the app for production.');
+
+  const runBuild = () => {
+    setBuildStatus('building');
+    setBuildLogs([]);
+    setLog('🔨 Creating an optimized production build...');
+    
+    const logs = [
+      '▶ next build',
+      '   ▲ Next.js 14.2.0',
+      '   - Env variables loaded from .env.production',
+      '◯  (Static)  prerendered as static content',
+      'ƒ  (Dynamic) server-rendered on demand',
+      '●  (SSG)     prerendered as static HTML (ISR)',
+      '📦 Bundling JavaScript production files...',
+      '🚀 Optimizing images, styles, and web assets...',
+      '✓ Compiled successfully in 2.4s',
+      'Page                                       Size     First Load JS',
+      '┌ ◯ /                                      12.4 kB         82.6 kB',
+      '├ ◯ /products                              8.2 kB          78.4 kB',
+      '├ ƒ /api/products                          0 B             0 kB',
+      '└ ● /products/[id]                         1.5 kB          81.2 kB',
+      '✓ SSG Prerendering complete. Production bundle ready in .next/ folder!'
+    ];
+
+    logs.forEach((l, idx) => {
+      setTimeout(() => {
+        setBuildLogs(prev => [...prev, l]);
+      }, (idx + 1) * 200);
+    });
+
+    setTimeout(() => {
+      setBuildStatus('built');
+      setLog('📦 Build complete! Next.js generated highly optimized bundles inside .next/ folder.');
+    }, logs.length * 200 + 100);
+  };
+
+  const runDeploy = () => {
+    if (buildStatus !== 'built') {
+      setLog('⚠️ Build the application first before triggering deployment.');
+      return;
+    }
+    setBuildStatus('deploying');
+    setBuildLogs(prev => [...prev, '', '🚀 Initiating Vercel Cloud deployment...', '  Checking git commit hash...', '  Uploading .next production build artifacts...']);
+    
+    const deployLogs = [
+      '  Creating serverless functions & static assets routing...',
+      '  Configuring global edge delivery network CDNs...',
+      '  Verifying environment variables integration...',
+      '🎉 Deployment successful! Site is live globally at code-kathalu.vercel.app'
+    ];
+
+    deployLogs.forEach((l, idx) => {
+      setTimeout(() => {
+        setBuildLogs(prev => [...prev, l]);
+      }, (idx + 1) * 300);
+    });
+
+    setTimeout(() => {
+      setBuildStatus('deployed');
+      setLog('🌍 Deployment successful! Your app is now live on the Global CDN.');
+    }, deployLogs.length * 300 + 100);
+  };
+
+  const resetAll = () => {
+    setBuildStatus('idle');
+    setBuildLogs([]);
+    setLog('Simulator reset. Run Build to begin.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Operations Panel */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 min-h-[420px] md:col-span-1 flex flex-col justify-between">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">🚀 Deploy Command Center</h4>
+            
+            <div className="space-y-2">
+              <button 
+                onClick={runBuild} 
+                disabled={buildStatus === 'building' || buildStatus === 'deploying'}
+                className="w-full py-2.5 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${buildStatus === 'building' ? 'animate-spin' : ''}`} />
+                {buildStatus === 'building' ? 'Building...' : 'Run Production Build'}
+              </button>
+
+              <button 
+                onClick={runDeploy} 
+                disabled={buildStatus !== 'built' || buildStatus === 'deploying'}
+                className="w-full py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-lg cursor-pointer disabled:opacity-50 disabled:bg-slate-800 disabled:text-slate-500 flex items-center justify-center gap-2"
+              >
+                <Globe className="h-3.5 w-3.5" />
+                {buildStatus === 'deploying' ? 'Deploying...' : 'Deploy to Production'}
+              </button>
+            </div>
+
+            <div className="border-t border-slate-900 pt-4 space-y-2">
+              <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Environment Configuration</span>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => { setEnvMode('dev'); setLog('Local mode: Env loaded from .env.local on your laptop.'); }}
+                  className={`flex-1 py-1.5 text-[9px] font-bold rounded-lg border cursor-pointer transition ${
+                    envMode === 'dev' ? 'bg-amber-950/20 border-amber-500/40 text-amber-400' : 'border-slate-800 text-slate-400'
+                  }`}
+                >
+                  💻 Local Env
+                </button>
+                <button
+                  onClick={() => { setEnvMode('prod'); setLog('Production mode: Env injected securely by Hosting provider, never exposed.'); }}
+                  className={`flex-1 py-1.5 text-[9px] font-bold rounded-lg border cursor-pointer transition ${
+                    envMode === 'prod' ? 'bg-emerald-950/20 border-emerald-500/40 text-emerald-450' : 'border-slate-800 text-slate-400'
+                  }`}
+                >
+                  🔒 Secure Prod Env
+                </button>
+              </div>
+            </div>
+
+            <button onClick={resetAll} className="w-full py-1.5 border border-slate-800 text-slate-400 text-[10px] rounded-lg hover:border-slate-700 cursor-pointer">
+              Reset Simulator
+            </button>
+          </div>
+          <div className="text-[9px] text-slate-555 italic mt-4">
+            🏗️ npm run dev (Dev mode) vs npm run build (Optimized Prod)
+          </div>
+        </div>
+
+        {/* Dashboard Output (Terminal / Env Variables / Metrics) */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 min-h-[420px] flex flex-col justify-between">
+          <div className="space-y-4 flex-1 flex flex-col">
+            {/* Tabs */}
+            <div className="flex border-b border-slate-900">
+              {['terminal', 'env', 'metrics'].map(tab => (
+                <button
+                  key={tab}
+                  onClick={() => setActiveTab(tab)}
+                  className={`px-4 py-2 text-xs font-bold font-heading uppercase tracking-wider border-b-2 cursor-pointer transition-all ${
+                    activeTab === tab 
+                      ? 'border-primary text-primary' 
+                      : 'border-transparent text-slate-500 hover:text-slate-300'
+                  }`}
+                >
+                  {tab === 'terminal' ? '💻 Output Terminal' : tab === 'env' ? '🔑 Secret Config' : '📊 Prod Metrics'}
+                </button>
+              ))}
+            </div>
+
+            {/* Tab content */}
+            <div className="flex-1 bg-slate-950 border border-slate-900 rounded-xl p-4 font-mono text-[10px] min-h-[260px] overflow-auto whitespace-pre-wrap">
+              {activeTab === 'terminal' && (
+                <div className="space-y-1 text-slate-300">
+                  {buildLogs.length > 0 ? (
+                    buildLogs.map((line, idx) => (
+                      <div key={idx} className={line.startsWith('✓') || line.startsWith('🎉') || line.includes('successful') ? 'text-emerald-450 font-bold' : line.startsWith('▶') ? 'text-sky-400 font-bold' : ''}>
+                        {line}
+                      </div>
+                    ))
+                  ) : (
+                    <div className="text-slate-600 text-center py-16 font-sans">
+                      Terminal Idle. Run Production Build command to see Next.js compilation logs.
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {activeTab === 'env' && (
+                <div className="space-y-3">
+                  <div className="flex justify-between items-center text-slate-500 border-b border-slate-900 pb-2">
+                    <span>Variable Name</span>
+                    <span>Value (Status: {envMode === 'dev' ? 'Exposed Local' : 'Encrypted Cloud'})</span>
+                  </div>
+                  {Object.entries(envVars).map(([key, val]) => (
+                    <div key={key} className="flex justify-between items-center py-1.5 border-b border-slate-900/50">
+                      <span className="text-primary font-bold">{key}</span>
+                      <span className={envMode === 'dev' ? 'text-amber-400' : 'text-slate-555'}>
+                        {envMode === 'dev' ? val : '•••••••••••••••• (Injected at Runtime)'}
+                      </span>
+                    </div>
+                  ))}
+                  <div className="text-[9px] text-slate-555 italic mt-4 font-sans leading-relaxed">
+                    💡 {envMode === 'dev' 
+                      ? '⚠️ Warning: Local environment variables live on your hard drive in a plain-text file. Never commit them to Git!' 
+                      : '✅ Secure: Variables are stored directly in Vercel/Azure hosting dashboard and injected on the server node at boot time.'}
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'metrics' && (
+                <div className="space-y-4 font-sans">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="p-3 border border-slate-900 rounded-lg bg-slate-900/10">
+                      <span className="text-slate-500 block text-[9px] font-bold">Development mode (dev)</span>
+                      <div className="flex flex-col mt-2 space-y-1 font-mono text-[9px]">
+                        <div className="flex justify-between">
+                          <span className="text-slate-400">Bundle Size:</span>
+                          <span className="text-amber-400">2.1 MB</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-slate-400">Hydration Latency:</span>
+                          <span className="text-amber-400">450ms</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-slate-400">Dev Server Port:</span>
+                          <span className="text-amber-400">localhost:3000</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="p-3 border border-slate-900 rounded-lg bg-slate-900/10">
+                      <span className="text-primary block text-[9px] font-bold">Production mode (build)</span>
+                      <div className="flex flex-col mt-2 space-y-1 font-mono text-[9px]">
+                        <div className="flex justify-between">
+                          <span className="text-slate-400">Bundle Size:</span>
+                          <span className="text-emerald-450 font-bold">142 kB (optimized)</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-slate-400">Hydration Latency:</span>
+                          <span className="text-emerald-450 font-bold">15ms (static/SSR)</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-slate-400">Deployment Target:</span>
+                          <span className="text-emerald-450 font-bold">Global Edge CDN</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="text-[9px] text-slate-555 italic mt-4 font-sans leading-relaxed">
+                    💡 Next.js production builds tree-shake dead code, compress bundles, optimize images, and generate pre-rendered static content chunks to deliver instant load speeds.
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 94. TypeScript Intro Demo (Episode 94)
+function TsWhyTypeScriptDemo() {
+  const [compilerMode, setCompilerMode] = useState('js'); // 'js' or 'ts'
+  const [selectedPayload, setSelectedPayload] = useState('valid'); // 'valid', 'number-name', 'missing-prop', 'null-val'
+  const [output, setOutput] = useState(null); // { type: 'success'|'error', text: string }
+  const [compileStatus, setCompileStatus] = useState('idle'); // 'idle', 'error', 'success'
+  const [log, setLog] = useState('Select an input payload and compiler mode to see the differences.');
+
+  const payloads = {
+    valid: { label: '{ name: "Rahul" }', desc: 'Valid string name' },
+    'number-name': { label: '{ name: 123 }', desc: 'Number type name' },
+    'missing-prop': { label: '{ username: "Rahul" }', desc: 'Missing "name" property' },
+    'null-val': { label: 'null', desc: 'Null value' }
+  };
+
+  const getDiagnostics = () => {
+    if (compilerMode === 'js') return null;
+    switch (selectedPayload) {
+      case 'number-name':
+        return {
+          file: 'login.ts',
+          line: 6,
+          message: "Type 'number' is not assignable to type 'string'.",
+          code: 'login({ name: 123 });\n              ~~~'
+        };
+      case 'missing-prop':
+        return {
+          file: 'login.ts',
+          line: 6,
+          message: "Argument of type '{ username: string; }' is not assignable to parameter of type '{ name: string; }'. Property 'name' is missing.",
+          code: 'login({ username: "Rahul" });\n      ~~~~~~~~~~~~~~~~~~~~~'
+        };
+      case 'null-val':
+        return {
+          file: 'login.ts',
+          line: 6,
+          message: "Argument of type 'null' is not assignable to parameter of type '{ name: string; }'.",
+          code: 'login(null);\n      ~~~~'
+        };
+      default:
+        return null;
+    }
+  };
+
+  const handleRun = () => {
+    setOutput(null);
+
+    // In JS mode, run immediately and crash at runtime
+    if (compilerMode === 'js') {
+      setLog('🏃 Running JavaScript execution...');
+      setTimeout(() => {
+        switch (selectedPayload) {
+          case 'valid':
+            setOutput({ type: 'success', text: 'RAHUL' });
+            setLog('✅ JavaScript executed successfully. Output: "RAHUL"');
+            break;
+          case 'number-name':
+            setOutput({ type: 'error', text: 'TypeError: user.name.toUpperCase is not a function' });
+            setLog('💥 Runtime Crash! JavaScript executed the function blindly and crashed.');
+            break;
+          case 'missing-prop':
+            setOutput({ type: 'error', text: "TypeError: Cannot read properties of undefined (reading 'toUpperCase')" });
+            setLog('💥 Runtime Crash! Cannot read properties of undefined.');
+            break;
+          case 'null-val':
+            setOutput({ type: 'error', text: "TypeError: Cannot read properties of null (reading 'name')" });
+            setLog('💥 Runtime Crash! Cannot read properties of null.');
+            break;
+          default:
+            break;
+        }
+      }, 500);
+    } else {
+      // TS mode
+      const diag = getDiagnostics();
+      if (diag) {
+        setLog('❌ Compilation failed! TypeScript refused to build.');
+        setCompileStatus('error');
+      } else {
+        setLog('⚙️ TypeScript compilation successful. Running compiled JS...');
+        setCompileStatus('success');
+        setTimeout(() => {
+          setOutput({ type: 'success', text: 'RAHUL' });
+          setLog('✅ Compiled successfully. Output: "RAHUL"');
+        }, 500);
+      }
+    }
+  };
+
+  const handleSetMode = (m) => {
+    setCompilerMode(m);
+    setOutput(null);
+    setCompileStatus('idle');
+  };
+
+  const handleSetPayload = (p) => {
+    setSelectedPayload(p);
+    setOutput(null);
+    setCompileStatus('idle');
+  };
+
+  const diag = getDiagnostics();
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Controls Panel */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 min-h-[420px] md:col-span-1 flex flex-col justify-between">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">👮 Compiler Checkpoint</h4>
+
+            {/* Mode selection */}
+            <div className="space-y-2">
+              <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block font-sans">Language Mode</span>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => handleSetMode('js')}
+                  className={`flex-1 py-2 text-xs font-bold rounded-lg border cursor-pointer transition ${
+                    compilerMode === 'js' ? 'bg-amber-950/20 border-amber-500/40 text-amber-400' : 'border-slate-800 text-slate-400'
+                  }`}
+                >
+                  🟡 JavaScript (Friendly)
+                </button>
+                <button
+                  onClick={() => handleSetMode('ts')}
+                  className={`flex-1 py-2 text-xs font-bold rounded-lg border cursor-pointer transition ${
+                    compilerMode === 'ts' ? 'bg-sky-950/20 border-primary text-primary' : 'border-slate-800 text-slate-400'
+                  }`}
+                >
+                  🔵 TypeScript (Strict)
+                </button>
+              </div>
+            </div>
+
+            {/* Input payload selector */}
+            <div className="space-y-2">
+              <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block font-sans">Choose Input Payload</span>
+              <div className="flex flex-col gap-2">
+                {Object.entries(payloads).map(([key, item]) => (
+                  <button
+                    key={key}
+                    onClick={() => handleSetPayload(key)}
+                    className={`w-full py-2 px-3 text-xs text-left rounded-lg border cursor-pointer transition flex justify-between items-center ${
+                      selectedPayload === key
+                        ? 'bg-slate-900 border-slate-700 text-white'
+                        : 'border-slate-800 text-slate-400 hover:border-slate-750'
+                    }`}
+                  >
+                    <span className="font-mono">{item.label}</span>
+                    <span className="text-[8px] text-slate-500 font-sans">{item.desc}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <button
+              onClick={handleRun}
+              className={`w-full py-2.5 font-bold text-xs rounded-lg cursor-pointer transition flex items-center justify-center gap-2 ${
+                compilerMode === 'ts' && diag
+                  ? 'bg-red-950/20 border border-red-500/40 text-red-400 cursor-not-allowed'
+                  : 'bg-primary text-slate-950 hover:bg-sky-400'
+              }`}
+              disabled={compilerMode === 'ts' && !!diag}
+            >
+              <Play className="h-3.5 w-3.5" />
+              {compilerMode === 'ts' && diag ? 'Compilation Failed' : 'Run Code'}
+            </button>
+          </div>
+
+          <div className="text-[9px] text-slate-500 italic mt-4">
+            👮 Catch errors before running.
+          </div>
+        </div>
+
+        {/* Diagnostic / Console Output */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 min-h-[420px] flex flex-col justify-between">
+          <div className="space-y-4 flex-1 flex flex-col">
+            {/* Editor mock tab header */}
+            <div className="flex border-b border-slate-900 justify-between items-center pb-2">
+              <span className="text-xs font-bold text-slate-400 font-sans">
+                📄 {compilerMode === 'js' ? 'index.js' : 'index.ts'}
+              </span>
+              <span className={`text-[8px] font-bold px-2 py-0.5 rounded ${
+                compilerMode === 'ts' ? 'bg-sky-500/20 text-sky-400' : 'bg-amber-500/20 text-amber-400'
+              }`}>
+                {compilerMode === 'ts' ? 'STATICALLY TYPED' : 'DYNAMICALLY TYPED'}
+              </span>
+            </div>
+
+            {/* Code editor / Error display panel */}
+            <div className="flex-1 bg-slate-950 border border-slate-900 rounded-xl p-4 font-mono text-[10px] min-h-[260px] flex flex-col justify-between">
+              <div className="space-y-3">
+                {/* Code segment */}
+                <div className="text-slate-400 bg-slate-900/30 p-3 rounded-lg border border-slate-900">
+                  <div>
+                    {compilerMode === 'js'
+                      ? 'function login(user) {\n  return user.name.toUpperCase();\n}'
+                      : 'interface User {\n  name: string;\n}\n\nfunction login(user: User) {\n  return user.name.toUpperCase();\n}'}
+                  </div>
+                  <div className="mt-2 text-slate-500">
+                    {`login(${payloads[selectedPayload].label});`}
+                  </div>
+                </div>
+
+                {/* Compile Diagnostics (TypeScript compile error) */}
+                {compilerMode === 'ts' && diag && (
+                  <div className="p-3 border border-red-500/20 bg-red-950/10 rounded-lg text-red-400 space-y-1">
+                    <div className="font-bold flex items-center gap-1.5 text-[9px] uppercase tracking-wider">
+                      <span>❌ Compile Error</span>
+                      <span className="text-[8px] text-slate-500 font-mono font-normal">[{diag.file}:{diag.line}]</span>
+                    </div>
+                    <div className="text-[10px] whitespace-pre-wrap">{diag.message}</div>
+                    <pre className="text-[9px] text-slate-400 bg-slate-950 p-2 rounded mt-1.5 border border-slate-900/50">
+                      {diag.code}
+                    </pre>
+                  </div>
+                )}
+
+                {/* Compilation Success (TypeScript) */}
+                {compilerMode === 'ts' && compileStatus === 'success' && (
+                  <div className="p-3 border border-emerald-500/20 bg-emerald-950/10 rounded-lg text-emerald-450 text-[10px]">
+                    ✓ Compile succeeded. JavaScript output file created.
+                  </div>
+                )}
+
+                {/* Execution Output */}
+                {output && (
+                  <div className={`p-3 border rounded-lg ${
+                    output.type === 'error'
+                      ? 'border-red-500/30 bg-red-950/20 text-red-400 font-bold'
+                      : 'border-emerald-500/30 bg-emerald-950/10 text-emerald-450 font-bold'
+                  }`}>
+                    <div className="text-[8px] text-slate-500 uppercase tracking-wider mb-1">
+                      {output.type === 'error' ? '💥 Runtime Error Output' : '🖥️ Console Output'}
+                    </div>
+                    <div>{output.text}</div>
+                  </div>
+                )}
+
+                {!diag && !output && (
+                  <div className="text-slate-600 text-center py-12 font-sans">
+                    Click "Run Code" to start execution trace.
+                  </div>
+                )}
+              </div>
+
+              {/* Memory Aid */}
+              <div className="text-[8px] text-slate-500 font-sans border-t border-slate-900 pt-3 flex justify-between">
+                <span>⚡ TypeScript compiler prevents bad data from ever hitting runtime.</span>
+                <span>tsc version 5.0+</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 95. TypeScript Inference & Primitives Demo (Episode 95)
+function TsInferencePrimitivesDemo() {
+  const [inferenceMode, setInferenceMode] = useState('inferred'); // 'inferred' or 'explicit'
+  const [selectedVar, setSelectedVar] = useState('age'); // 'age', 'name', 'isAdmin', 'selectedUser', 'data'
+  const [reassignVal, setReassignVal] = useState('string'); // 'number', 'string', 'boolean', 'null'
+  const [reassignOutput, setReassignOutput] = useState(null); // { error: boolean, msg: string }
+  const [activeTab, setActiveTab] = useState('primitives'); // 'primitives', 'hotel-analogy'
+  const [activePrimitive, setActivePrimitive] = useState('string'); // 'string', 'number', 'boolean', 'null', 'undefined', 'bigint', 'symbol'
+  const [log, setLog] = useState('Check how TypeScript infers types automatically or explicitly.');
+
+  const variables = {
+    age: { val: '25', inferred: 'number', explicit: 'let age: number = 25;' },
+    name: { val: '"Satya"', inferred: 'string', explicit: 'let name: string = "Satya";' },
+    isAdmin: { val: 'false', inferred: 'boolean', explicit: 'let isAdmin: boolean = false;' },
+    selectedUser: { val: 'null', inferred: 'any', explicit: 'let selectedUser: null = null;' },
+    data: { val: undefined, inferred: 'any', explicit: 'let data: any;' }
+  };
+
+  const primitives = {
+    string: {
+      type: 'string',
+      example: 'let name: string = "Satya";',
+      desc: 'Text values enclosed in single or double quotes.',
+      hotel: 'Room occupied by a guest with a specific name.'
+    },
+    number: {
+      type: 'number',
+      example: 'let salary: number = 98000;',
+      desc: 'Double-precision 64-bit floating point values.',
+      hotel: 'Room tariff / numeric count of occupants.'
+    },
+    boolean: {
+      type: 'boolean',
+      example: 'let isAdmin: boolean = false;',
+      desc: 'Simple true or false logical flags.',
+      hotel: 'Room keycard access active? (True/False)'
+    },
+    null: {
+      type: 'null',
+      example: 'let user: null = null;',
+      desc: 'Intended absence of any object value.',
+      hotel: 'Room is cleaned and deliberately kept empty (No guests assigned yet).'
+    },
+    undefined: {
+      type: 'undefined',
+      example: 'let address: undefined = undefined;',
+      desc: 'Uninitialized value variable default.',
+      hotel: 'Room has not been assigned a status yet (Forgot to check).'
+    },
+    bigint: {
+      type: 'bigint',
+      example: 'let population: bigint = 9007199254740993n;',
+      desc: 'Very large integers beyond standard Number range.',
+      hotel: 'Database of all global rooms in the hotel chain.'
+    },
+    symbol: {
+      type: 'symbol',
+      example: 'const id: symbol = Symbol("id");',
+      desc: 'Unique and immutable primitive identifier.',
+      hotel: 'One-of-a-kind physical master key card.'
+    }
+  };
+
+  const handleModeChange = (mode) => {
+    setInferenceMode(mode);
+    setLog(`Switched view to ${mode} typing mode.`);
+  };
+
+  const handleVarSelect = (v) => {
+    setSelectedVar(v);
+    setReassignOutput(null);
+    setLog(`Selected variable: "${v}". Check its declaration structure.`);
+  };
+
+  const handleTestReassignment = () => {
+    const currentInferred = variables[selectedVar].inferred;
+    
+    let isError = false;
+    let errorMsg = '';
+
+    if (currentInferred === 'any') {
+      isError = false;
+      errorMsg = `✓ Allowed! Variable "${selectedVar}" is typed "any", so any value assignment works.`;
+    } else if (currentInferred !== reassignVal) {
+      isError = true;
+      errorMsg = `❌ Type Error: Type '${reassignVal}' is not assignable to type '${currentInferred}'.`;
+    } else {
+      isError = false;
+      errorMsg = `✓ Allowed! Value of type '${reassignVal}' matches the declared/inferred type.`;
+    }
+
+    setReassignOutput({ error: isError, msg: errorMsg });
+    setLog(isError ? '❌ Reassignment failed: Type Mismatch.' : '✅ Reassignment successful: Type Matches.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Left Control Panel */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 min-h-[420px] md:col-span-1 flex flex-col justify-between">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">🧠 Mind Reader Simulator</h4>
+
+            {/* Inference Toggler */}
+            <div className="space-y-2">
+              <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Typing Display</span>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => handleModeChange('inferred')}
+                  className={`flex-1 py-1.5 text-[9px] font-bold rounded-lg border cursor-pointer transition ${
+                    inferenceMode === 'inferred' ? 'bg-sky-955/20 border-primary text-primary' : 'border-slate-800 text-slate-400'
+                  }`}
+                >
+                  🧠 Inferred Type
+                </button>
+                <button
+                  onClick={() => handleModeChange('explicit')}
+                  className={`flex-1 py-1.5 text-[9px] font-bold rounded-lg border cursor-pointer transition ${
+                    inferenceMode === 'explicit' ? 'bg-violet-955/20 border-violet-500/40 text-violet-400' : 'border-slate-800 text-slate-400'
+                  }`}
+                >
+                  🏷️ Explicit Type
+                </button>
+              </div>
+            </div>
+
+            {/* Variable List */}
+            <div className="space-y-2">
+              <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Select Variable</span>
+              <div className="grid grid-cols-2 gap-2">
+                {Object.keys(variables).map(v => (
+                  <button
+                    key={v}
+                    onClick={() => handleVarSelect(v)}
+                    className={`py-1.5 px-2 text-left rounded-lg text-[10px] font-mono border cursor-pointer transition ${
+                      selectedVar === v
+                        ? 'bg-slate-900 border-slate-700 text-white font-bold'
+                        : 'border-slate-800 text-slate-400 hover:border-slate-750'
+                    }`}
+                  >
+                    let {v}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Reassignment Tester */}
+            <div className="border-t border-slate-900 pt-4 space-y-2">
+              <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Try Reassigning Value</span>
+              <div className="flex gap-2">
+                <select
+                  value={reassignVal}
+                  onChange={e => { setReassignVal(e.target.value); setReassignOutput(null); }}
+                  className="flex-1 bg-slate-950 border border-slate-900 rounded-lg px-2 py-1.5 text-[10px] text-white cursor-pointer"
+                >
+                  <option value="number">Number (30)</option>
+                  <option value="string">String ("Hello")</option>
+                  <option value="boolean">Boolean (true)</option>
+                  <option value="null">Null (null)</option>
+                </select>
+                <button
+                  onClick={handleTestReassignment}
+                  className="py-1.5 px-3 bg-primary text-slate-950 font-bold text-[10px] rounded-lg hover:bg-sky-400 cursor-pointer"
+                >
+                  Test
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="text-[9px] text-slate-500 italic mt-4 font-sans">
+            Inferred type is automatically detected from the initial value.
+          </div>
+        </div>
+
+        {/* Right Output Dashboard */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 min-h-[420px] flex flex-col justify-between">
+          <div className="space-y-4 flex-1 flex flex-col">
+            {/* Tab selection */}
+            <div className="flex border-b border-slate-900">
+              {['primitives', 'hotel-analogy'].map(tab => (
+                <button
+                  key={tab}
+                  onClick={() => setActiveTab(tab)}
+                  className={`px-4 py-2 text-xs font-bold font-heading uppercase tracking-wider border-b-2 cursor-pointer transition-all ${
+                    activeTab === tab 
+                      ? 'border-primary text-primary' 
+                      : 'border-transparent text-slate-500 hover:text-slate-300'
+                  }`}
+                >
+                  {tab === 'primitives' ? '🏷️ Primitive Reference' : '🏨 Hotel Analogy'}
+                </button>
+              ))}
+            </div>
+
+            {/* Tab Contents */}
+            <div className="flex-1 bg-slate-950 border border-slate-900 rounded-xl p-4 font-mono text-[10px] min-h-[260px] overflow-auto">
+              {activeTab === 'primitives' && (
+                <div className="space-y-4">
+                  {/* Declaration Block */}
+                  <div className="bg-slate-900/30 p-3 rounded-lg border border-slate-900 text-slate-300">
+                    <div className="text-slate-500">// TypeScript Declaration File</div>
+                    <div className="mt-1">
+                      {inferenceMode === 'inferred' ? (
+                        <>
+                          let {selectedVar} = {variables[selectedVar].val !== undefined ? variables[selectedVar].val : 'undefined'};{' '}
+                          <span className="text-sky-400 font-bold italic">// Inferred as: {variables[selectedVar].inferred}</span>
+                        </>
+                      ) : (
+                        <span className="text-violet-400 font-bold">{variables[selectedVar].explicit}</span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Reassignment Output Diagnostic */}
+                  {reassignOutput && (
+                    <div className={`p-3 border rounded-lg ${
+                      reassignOutput.error
+                        ? 'border-red-500/20 bg-red-950/10 text-red-400 font-bold'
+                        : 'border-emerald-500/20 bg-emerald-950/10 text-emerald-450 font-bold'
+                    }`}>
+                      <div className="text-[8px] text-slate-500 uppercase tracking-wider mb-1">
+                        {reassignOutput.error ? '❌ TypeScript Compiler Error' : '✓ Safe Code'}
+                      </div>
+                      <div className="text-[10px] whitespace-pre-wrap">{reassignOutput.msg}</div>
+                    </div>
+                  )}
+
+                  {/* Primitive list tags */}
+                  <div className="space-y-2">
+                    <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block font-sans">JavaScript Primitives Reference</span>
+                    <div className="flex flex-wrap gap-1.5 font-sans">
+                      {Object.keys(primitives).map(p => (
+                        <button
+                          key={p}
+                          onClick={() => setActivePrimitive(p)}
+                          className={`py-1 px-2.5 rounded-full text-[9px] font-bold cursor-pointer transition ${
+                            activePrimitive === p
+                              ? 'bg-primary text-slate-950'
+                              : 'bg-slate-900 border border-slate-800 text-slate-400 hover:border-slate-700'
+                          }`}
+                        >
+                          {p}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="p-3 bg-slate-900/10 border border-slate-900 rounded-lg space-y-1 mt-2">
+                      <div className="text-primary font-bold text-[10px]">{primitives[activePrimitive].type.toUpperCase()} TYPE</div>
+                      <div className="text-slate-400 font-mono text-[9px]">{primitives[activePrimitive].example}</div>
+                      <div className="text-[9px] text-slate-500 font-sans leading-normal pt-1">{primitives[activePrimitive].desc}</div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'hotel-analogy' && (
+                <div className="space-y-4 font-sans leading-relaxed">
+                  <div className="flex items-start gap-3 p-3 bg-slate-900/25 border border-slate-900 rounded-lg">
+                    <div className="text-2xl mt-1">🏨</div>
+                    <div>
+                      <h5 className="text-xs font-bold text-white font-heading">Null vs Undefined Room Status</h5>
+                      <p className="text-[9px] text-slate-500 mt-1">
+                        Understanding the difference in variables is essential.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3 text-[9px]">
+                    <div className="p-3 border border-slate-900 bg-slate-900/5 rounded-lg space-y-1.5">
+                      <span className="font-bold text-amber-400">❓ Undefined order</span>
+                      <p className="text-slate-555">Customer walked into the restaurant, but receptionist has not assigned a waiter or order status yet. Default initial state.</p>
+                      <span className="text-[8px] font-mono text-slate-600 block bg-slate-950 p-1 rounded">let order; // undefined</span>
+                    </div>
+
+                    <div className="p-3 border border-slate-900 bg-slate-900/5 rounded-lg space-y-1.5">
+                      <span className="font-bold text-emerald-450">✓ Null order</span>
+                      <p className="text-slate-555">Customer explicitly cancelled the order. The waiter deliberately clears the status and assigns it to empty. Explicit empty state.</p>
+                      <span className="text-[8px] font-mono text-slate-600 block bg-slate-950 p-1 rounded">let order = null;</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 96. TypeScript Union & Literal Types Demo (Episode 96)
+function TsUnionLiteralDemo() {
+  const [demoMode, setDemoMode] = useState('union'); // 'union', 'literal', 'narrowing'
+  
+  // Union States
+  const [unionInput, setUnionInput] = useState('number'); // 'number', 'string', 'boolean'
+  const [unionOutput, setUnionOutput] = useState(null);
+
+  // Literal States
+  const [literalInput, setLiteralInput] = useState('Pending'); // 'Pending', 'Approved', 'Rejected', 'Completed'
+  const [literalOutput, setLiteralOutput] = useState(null);
+
+  // Narrowing States
+  const [narrowingMode, setNarrowingMode] = useState('without'); // 'without', 'with'
+  const [narrowingInput, setNarrowingInput] = useState('EMP-999'); // 'EMP-999', '1234'
+  const [narrowingOutput, setNarrowingOutput] = useState(null);
+
+  const [log, setLog] = useState('Select a sub-topic and trigger code evaluation.');
+
+  const handleDemoSelect = (mode) => {
+    setDemoMode(mode);
+    setUnionOutput(null);
+    setLiteralOutput(null);
+    setNarrowingOutput(null);
+    setLog(`Switched simulator to ${mode} mode.`);
+  };
+
+  const handleRunUnion = () => {
+    if (unionInput === 'boolean') {
+      setUnionOutput({
+        error: true,
+        msg: "❌ Compile Error: Type 'boolean' is not assignable to type 'string | number'."
+      });
+      setLog('❌ Compilation failed: Type boolean cannot fit into string | number union.');
+    } else {
+      const displayVal = unionInput === 'number' ? '1001' : '"EMP-1001"';
+      setUnionOutput({
+        error: false,
+        msg: `✓ Compiled successfully! ID stored as: ${displayVal}`
+      });
+      setLog('✅ Value accepted by the Union type.');
+    }
+  };
+
+  const handleRunLiteral = () => {
+    if (literalInput === 'Completed') {
+      setLiteralOutput({
+        error: true,
+        msg: "❌ Compile Error: Type '\"Completed\"' is not assignable to type '\"Pending\" | \"Approved\" | \"Rejected\"'."
+      });
+      setLog('❌ Compilation failed: "Completed" is not in the approved literal list.');
+    } else {
+      setLiteralOutput({
+        error: false,
+        msg: `✓ Status updated successfully to "${literalInput}"`
+      });
+      setLog('✅ Value accepted by the Literal type.');
+    }
+  };
+
+  const handleRunNarrowing = () => {
+    if (narrowingMode === 'without') {
+      setNarrowingOutput({
+        error: true,
+        msg: "❌ Compile Error: Property 'toUpperCase' does not exist on type 'string | number'. Property 'toUpperCase' does not exist on type 'number'."
+      });
+      setLog('❌ Compilation failed: Cannot safely call toUpperCase() without checking if it is a number first.');
+    } else {
+      const isStr = isNaN(Number(narrowingInput));
+      if (isStr) {
+        setNarrowingOutput({
+          error: false,
+          msg: `✓ Success! Narrowed type to 'string'. Output: ${narrowingInput.toUpperCase()}`
+        });
+        setLog('✅ Type narrowing successful. Converted to uppercase.');
+      } else {
+        setNarrowingOutput({
+          error: false,
+          msg: `✓ Success! Narrowed type to 'number'. Output: (Number IDs cannot be uppercased, logging raw ID: ${narrowingInput})`
+        });
+        setLog('✅ Type narrowing successful. Logged raw number ID.');
+      }
+    }
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Controls Column */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 min-h-[420px] md:col-span-1 flex flex-col justify-between">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">🎭 Multi-Talent Panel</h4>
+
+            {/* Concept Selector */}
+            <div className="space-y-1">
+              <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Simulator Mode</span>
+              <div className="flex flex-col gap-1.5">
+                {[
+                  { key: 'union', label: '🎭 Union (string | number)' },
+                  { key: 'literal', label: '📋 Literal ("Pending" | ...)' },
+                  { key: 'narrowing', label: '🔍 Narrowing (typeof ID check)' }
+                ].map(item => (
+                  <button
+                    key={item.key}
+                    onClick={() => handleDemoSelect(item.key)}
+                    className={`py-2 px-3 text-left text-xs rounded-lg border cursor-pointer transition ${
+                      demoMode === item.key
+                        ? 'bg-slate-900 border-slate-700 text-white font-bold'
+                        : 'border-slate-800 text-slate-400 hover:border-slate-750'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Conditional Controls based on mode */}
+            {demoMode === 'union' && (
+              <div className="space-y-3 pt-3 border-t border-slate-900">
+                <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Choose Input Variable Type</span>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => { setUnionInput('number'); setUnionOutput(null); }}
+                    className={`flex-1 py-1.5 text-[9px] font-bold rounded-lg border cursor-pointer transition ${
+                      unionInput === 'number' ? 'bg-sky-955/20 border-primary text-primary' : 'border-slate-800 text-slate-400'
+                    }`}
+                  >
+                    1001 (Number)
+                  </button>
+                  <button
+                    onClick={() => { setUnionInput('string'); setUnionOutput(null); }}
+                    className={`flex-1 py-1.5 text-[9px] font-bold rounded-lg border cursor-pointer transition ${
+                      unionInput === 'string' ? 'bg-sky-955/20 border-primary text-primary' : 'border-slate-800 text-slate-400'
+                    }`}
+                  >
+                    "EMP-1001"
+                  </button>
+                  <button
+                    onClick={() => { setUnionInput('boolean'); setUnionOutput(null); }}
+                    className={`flex-1 py-1.5 text-[9px] font-bold rounded-lg border cursor-pointer transition ${
+                      unionInput === 'boolean' ? 'bg-red-950/20 border-red-500/40 text-red-400' : 'border-slate-800 text-slate-400'
+                    }`}
+                  >
+                    true (Boolean)
+                  </button>
+                </div>
+                <button onClick={handleRunUnion} className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer">
+                  Assign ID
+                </button>
+              </div>
+            )}
+
+            {demoMode === 'literal' && (
+              <div className="space-y-3 pt-3 border-t border-slate-900">
+                <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Choose Status Value</span>
+                <div className="grid grid-cols-2 gap-2">
+                  {['Pending', 'Approved', 'Rejected', 'Completed'].map(status => (
+                    <button
+                      key={status}
+                      onClick={() => { setLiteralInput(status); setLiteralOutput(null); }}
+                      className={`py-1.5 text-[9px] font-bold rounded-lg border cursor-pointer transition ${
+                        literalInput === status
+                          ? status === 'Completed'
+                            ? 'bg-red-950/20 border-red-500/40 text-red-400'
+                            : 'bg-emerald-950/20 border-emerald-500/40 text-emerald-400'
+                          : 'border-slate-800 text-slate-400'
+                      }`}
+                    >
+                      {status}
+                    </button>
+                  ))}
+                </div>
+                <button onClick={handleRunLiteral} className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer">
+                  Update Status
+                </button>
+              </div>
+            )}
+
+            {demoMode === 'narrowing' && (
+              <div className="space-y-3 pt-3 border-t border-slate-900">
+                <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Narrowing Checks</span>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => { setNarrowingMode('without'); setNarrowingOutput(null); }}
+                    className={`flex-1 py-1.5 text-[9px] font-bold rounded-lg border cursor-pointer transition ${
+                      narrowingMode === 'without' ? 'bg-amber-955/20 border-amber-500/40 text-amber-400' : 'border-slate-800 text-slate-400'
+                    }`}
+                  >
+                    No Checking
+                  </button>
+                  <button
+                    onClick={() => { setNarrowingMode('with'); setNarrowingOutput(null); }}
+                    className={`flex-1 py-1.5 text-[9px] font-bold rounded-lg border cursor-pointer transition ${
+                      narrowingMode === 'with' ? 'bg-sky-955/20 border-primary text-primary' : 'border-slate-800 text-slate-400'
+                    }`}
+                  >
+                    With Narrowing
+                  </button>
+                </div>
+                
+                <div className="space-y-1">
+                  <span className="text-[8px] text-slate-500 font-sans block">Test ID Value</span>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => { setNarrowingInput('EMP-999'); setNarrowingOutput(null); }}
+                      className={`flex-1 py-1 text-[8px] rounded border cursor-pointer ${
+                        narrowingInput === 'EMP-999' ? 'border-primary text-primary' : 'border-slate-800 text-slate-555'
+                      }`}
+                    >
+                      "EMP-999" (string)
+                    </button>
+                    <button
+                      onClick={() => { setNarrowingInput('1234'); setNarrowingOutput(null); }}
+                      className={`flex-1 py-1 text-[8px] rounded border cursor-pointer ${
+                        narrowingInput === '1234' ? 'border-primary text-primary' : 'border-slate-800 text-slate-555'
+                      }`}
+                    >
+                      1234 (number)
+                    </button>
+                  </div>
+                </div>
+
+                <button onClick={handleRunNarrowing} className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer">
+                  Compile & Run
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="text-[9px] text-slate-500 italic mt-4">
+            Union: multiple roles. Literal: approved values. Narrowing: typeof security guard.
+          </div>
+        </div>
+
+        {/* Console & Code Display Column */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 min-h-[420px] flex flex-col justify-between">
+          <div className="space-y-4 flex-1 flex flex-col">
+            {/* mock terminal header */}
+            <div className="flex border-b border-slate-900 justify-between items-center pb-2">
+              <span className="text-xs font-bold text-slate-400 font-sans">
+                📄 {demoMode === 'narrowing' ? 'narrowing-check.ts' : 'employee-types.ts'}
+              </span>
+              <span className="text-[8px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 uppercase">
+                {demoMode} simulator
+              </span>
+            </div>
+
+            {/* Diagnostic Console Panel */}
+            <div className="flex-1 bg-slate-950 border border-slate-900 rounded-xl p-4 font-mono text-[10px] min-h-[260px] flex flex-col justify-between">
+              <div className="space-y-3">
+                {/* Code definition preview */}
+                <div className="text-slate-400 bg-slate-900/30 p-3 rounded-lg border border-slate-900 leading-normal">
+                  {demoMode === 'union' && (
+                    <>
+                      <span className="text-purple-400">let</span> employeeId: <span className="text-sky-400">number | string</span>;
+                      <div className="text-slate-500 mt-1">// Try assigning value:</div>
+                      <div className="mt-1">
+                        employeeId = {unionInput === 'number' ? '1001' : unionInput === 'string' ? '"EMP-1001"' : 'true'};
+                      </div>
+                    </>
+                  )}
+
+                  {demoMode === 'literal' && (
+                    <>
+                      <span className="text-purple-400">type</span> Status = <span className="text-sky-400">"Pending" | "Approved" | "Rejected"</span>;
+                      <div className="mt-1"><span className="text-purple-400">let</span> currentStatus: Status;</div>
+                      <div className="text-slate-500 mt-1">// Try updating status to:</div>
+                      <div className="mt-1">
+                        currentStatus = <span className="text-amber-400">"{literalInput}"</span>;
+                      </div>
+                    </>
+                  )}
+
+                  {demoMode === 'narrowing' && (
+                    <>
+                      <span className="text-purple-400">function</span> printId(id: <span className="text-sky-400">number | string</span>) {'{'}
+                      {narrowingMode === 'without' ? (
+                        <div className="pl-4 text-red-400 font-bold">
+                          id.toUpperCase(); <span className="text-[8px] text-slate-500 font-normal">// ❌ TS Alert: might be a number</span>
+                        </div>
+                      ) : (
+                        <div className="pl-4">
+                          <span className="text-purple-400">if</span> (typeof id === <span className="text-amber-400">"string"</span>) {'{'}
+                          <div className="pl-4 text-emerald-450">console.log(id.toUpperCase());</div>
+                          {'}'} <span className="text-purple-400">else</span> {'{'}
+                          <div className="pl-4 text-slate-400">console.log(id); // Safe as number</div>
+                          {'}'}
+                        </div>
+                      )}
+                      {'}'}
+                    </>
+                  )}
+                </div>
+
+                {/* Compile Diagnostics Console outputs */}
+                {demoMode === 'union' && unionOutput && (
+                  <div className={`p-3 border rounded-lg ${
+                    unionOutput.error
+                      ? 'border-red-500/20 bg-red-950/10 text-red-400'
+                      : 'border-emerald-500/20 bg-emerald-950/10 text-emerald-450'
+                  }`}>
+                    {unionOutput.msg}
+                  </div>
+                )}
+
+                {demoMode === 'literal' && literalOutput && (
+                  <div className={`p-3 border rounded-lg ${
+                    literalOutput.error
+                      ? 'border-red-500/20 bg-red-950/10 text-red-400'
+                      : 'border-emerald-500/20 bg-emerald-950/10 text-emerald-450'
+                  }`}>
+                    {literalOutput.msg}
+                  </div>
+                )}
+
+                {demoMode === 'narrowing' && narrowingOutput && (
+                  <div className={`p-3 border rounded-lg ${
+                    narrowingOutput.error
+                      ? 'border-red-500/20 bg-red-950/10 text-red-400'
+                      : 'border-emerald-500/20 bg-emerald-950/10 text-emerald-450'
+                  }`}>
+                    {narrowingOutput.msg}
+                  </div>
+                )}
+              </div>
+
+              {/* Memory assistance footer */}
+              <div className="text-[8px] text-slate-500 font-sans border-t border-slate-900 pt-3 flex justify-between">
+                <span>⚡ Union allows multiple options; Narrowing checks identity.</span>
+                <span>tsc version 5.0+</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 97. TypeScript Aliases vs Interfaces Demo (Episode 97)
+function TsAliasesInterfacesDemo() {
+  const [constructMode, setConstructMode] = useState('interface'); // 'interface' or 'type'
+  const [activeTab, setActiveTab] = useState('merging'); // 'merging', 'unions', 'inheritance'
+  const [output, setOutput] = useState(null); // { error: boolean, msg: string }
+  const [log, setLog] = useState('Select a feature and execute compiler simulations.');
+
+  const handleConstructToggle = (mode) => {
+    setConstructMode(mode);
+    setOutput(null);
+    setLog(`Switched simulator construct mode to: ${mode}`);
+  };
+
+  const handleTabToggle = (tab) => {
+    setActiveTab(tab);
+    setOutput(null);
+    setLog(`Switched comparison topic to: ${tab}`);
+  };
+
+  const runMergingSim = () => {
+    if (constructMode === 'interface') {
+      setOutput({
+        error: false,
+        msg: `✓ Merging Success!\n\ninterface Employee {\n  name: string;\n}\ninterface Employee {\n  salary: number;\n}\n\n// Result shape (Merged):\n// { name: string; salary: number; }`
+      });
+      setLog('✅ Declaration Merging works perfectly on Interfaces.');
+    } else {
+      setOutput({
+        error: true,
+        msg: `❌ Compile Error: Duplicate identifier 'Employee'.\n\ntype Employee = {\n  name: string;\n};\ntype Employee = {\n  salary: number;\n}; // 💥 Cannot redefine type alias!`
+      });
+      setLog('❌ Redeclaration of Type Aliases is illegal in TypeScript.');
+    }
+  };
+
+  const runUnionsSim = () => {
+    if (constructMode === 'type') {
+      setOutput({
+        error: false,
+        msg: `✓ Union Creation Success!\n\ntype Status = "Pending" | "Approved" | "Rejected";\ntype ID = string | number;\n\n// Type Alias safely stores primitive/literal unions.`
+      });
+      setLog('✅ Type Aliases can cleanly represent unions.');
+    } else {
+      setOutput({
+        error: true,
+        msg: `❌ Compile Error: An interface cannot describe a primitive or union value directly.\n\ninterface Status = "Pending" | "Approved"; // 💥 Syntax Error!`
+      });
+      setLog('❌ Interfaces are restricted to object contracts.');
+    }
+  };
+
+  const runInheritanceSim = () => {
+    if (constructMode === 'interface') {
+      setOutput({
+        error: false,
+        msg: `✓ Interface Inheritance (extends):\n\ninterface Person {\n  name: string;\n}\ninterface Employee extends Person {\n  salary: number;\n}\n\n// Safe and structured.`
+      });
+      setLog('✅ Interfaces extend other interfaces using the "extends" keyword.');
+    } else {
+      setOutput({
+        error: false,
+        msg: `✓ Type Alias Inheritance (& Intersection):\n\ntype Person = {\n  name: string;\n};\ntype Employee = Person & {\n  salary: number;\n};\n\n// Safe and flexible.`
+      });
+      setLog('✅ Type aliases inherit via Intersection (&) operator.');
+    }
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Left Control Panel */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 min-h-[420px] md:col-span-1 flex flex-col justify-between">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">🪪 ID Template Designer</h4>
+
+            {/* Mode selection toggle */}
+            <div className="space-y-2">
+              <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Construct Type</span>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => handleConstructToggle('interface')}
+                  className={`flex-1 py-2 text-xs font-bold rounded-lg border cursor-pointer transition ${
+                    constructMode === 'interface' ? 'bg-sky-955/20 border-primary text-primary' : 'border-slate-800 text-slate-400'
+                  }`}
+                >
+                  🪪 Interface
+                </button>
+                <button
+                  onClick={() => handleConstructToggle('type')}
+                  className={`flex-1 py-2 text-xs font-bold rounded-lg border cursor-pointer transition ${
+                    constructMode === 'type' ? 'bg-violet-955/20 border-violet-500/40 text-violet-400' : 'border-slate-800 text-slate-400'
+                  }`}
+                >
+                  📄 Type Alias
+                </button>
+              </div>
+            </div>
+
+            {/* Feature selector */}
+            <div className="space-y-2 border-t border-slate-900 pt-3">
+              <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Compare Topic</span>
+              <div className="flex flex-col gap-1.5">
+                {[
+                  { key: 'merging', label: '🤝 Declaration Merging' },
+                  { key: 'unions', label: '🎭 Union & Literal Support' },
+                  { key: 'inheritance', label: '🧬 Inheritance (extends vs &)' }
+                ].map(item => (
+                  <button
+                    key={item.key}
+                    onClick={() => handleTabToggle(item.key)}
+                    className={`py-2 px-3 text-left text-xs rounded-lg border cursor-pointer transition ${
+                      activeTab === item.key
+                        ? 'bg-slate-900 border-slate-700 text-white font-bold'
+                        : 'border-slate-800 text-slate-400 hover:border-slate-750'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Run Button */}
+            <button
+              onClick={() => {
+                if (activeTab === 'merging') runMergingSim();
+                if (activeTab === 'unions') runUnionsSim();
+                if (activeTab === 'inheritance') runInheritanceSim();
+              }}
+              className="w-full py-2.5 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer"
+            >
+              Test Compiler Output
+            </button>
+          </div>
+
+          <div className="text-[9px] text-slate-500 italic mt-4 font-sans">
+            Interface describes objects. Type alias defines expressions.
+          </div>
+        </div>
+
+        {/* Right Output Console */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 min-h-[420px] flex flex-col justify-between">
+          <div className="space-y-4 flex-1 flex flex-col">
+            {/* mock editor header */}
+            <div className="flex border-b border-slate-900 justify-between items-center pb-2">
+              <span className="text-xs font-bold text-slate-400 font-sans">
+                📄 {constructMode === 'interface' ? 'models.d.ts' : 'types.ts'}
+              </span>
+              <span className="text-[8px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 uppercase">
+                {constructMode} Mode
+              </span>
+            </div>
+
+            {/* Diagnostic Console Panel */}
+            <div className="flex-1 bg-slate-950 border border-slate-900 rounded-xl p-4 font-mono text-[10px] min-h-[260px] flex flex-col justify-between">
+              <div className="space-y-3">
+                {/* Topic static info */}
+                <div className="p-3 bg-slate-900/30 border border-slate-900 rounded-lg text-slate-400 leading-normal">
+                  {activeTab === 'merging' && (
+                    <>
+                      <div className="text-primary font-bold mb-1">🤝 Declaration Merging</div>
+                      <p className="text-[9px] text-slate-500 font-sans">
+                        Defining the same structure name twice will merge them in Interfaces, but fails with Type Aliases.
+                      </p>
+                    </>
+                  )}
+
+                  {activeTab === 'unions' && (
+                    <>
+                      <div className="text-primary font-bold mb-1">🎭 Union & Literal Support</div>
+                      <p className="text-[9px] text-slate-500 font-sans">
+                        Type Aliases can model custom types like unions of string literals. Interfaces are strictly for object structures.
+                      </p>
+                    </>
+                  )}
+
+                  {activeTab === 'inheritance' && (
+                    <>
+                      <div className="text-primary font-bold mb-1">🧬 Inheritance (extends vs &)</div>
+                      <p className="text-[9px] text-slate-500 font-sans">
+                        Interfaces use `extends` for inheritances, while Type Aliases use Intersection (`&`). Both are supported but look different.
+                      </p>
+                    </>
+                  )}
+                </div>
+
+                {/* Compilation output */}
+                {output && (
+                  <div className={`p-3 border rounded-lg whitespace-pre-wrap ${
+                    output.error
+                      ? 'border-red-500/20 bg-red-950/10 text-red-400'
+                      : 'border-emerald-500/20 bg-emerald-950/10 text-emerald-450'
+                  }`}>
+                    {output.msg}
+                  </div>
+                )}
+
+                {!output && (
+                  <div className="text-slate-650 text-center py-10 font-sans">
+                    Click "Test Compiler Output" to simulate static checks.
+                  </div>
+                )}
+              </div>
+
+              {/* Memory Aid */}
+              <div className="text-[8px] text-slate-500 font-sans border-t border-slate-900 pt-3 flex justify-between">
+                <span>⚡ Prefer Interface for Objects, Type Alias for Unions.</span>
+                <span>tsc version 5.0+</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 98. TypeScript Functions Demo (Episode 98)
+function TsFunctionsDemo() {
+  const [activeSubTab, setActiveSubTab] = useState('parameters'); // 'parameters', 'return-types', 'defaults'
+  const [paramInput, setParamInput] = useState('Satya'); // 'Satya', '100', 'missing'
+  const [phoneCheckbox, setPhoneCheckbox] = useState(false);
+  const [paramOutput, setParamOutput] = useState(null);
+
+  // Return type states
+  const [expectedReturn, setExpectedReturn] = useState('number'); // 'number', 'string'
+  const [actualReturn, setActualReturn] = useState('sum'); // 'sum', 'hello'
+  const [returnOutput, setReturnOutput] = useState(null);
+
+  // Default states
+  const [defaultParam, setDefaultParam] = useState('Guest'); // 'Guest', 'Satya'
+  const [defaultOutput, setDefaultOutput] = useState(null);
+
+  const [log, setLog] = useState('Choose a function configuration to test compilation checks.');
+
+  const handleSubTabSelect = (tab) => {
+    setActiveSubTab(tab);
+    setParamOutput(null);
+    setReturnOutput(null);
+    setDefaultOutput(null);
+    setLog(`Switched validation desk to: ${tab}`);
+  };
+
+  const runParamTest = () => {
+    if (paramInput === '100') {
+      setParamOutput({
+        error: true,
+        msg: "❌ Compile Error: Argument of type 'number' is not assignable to parameter of type 'string'."
+      });
+      setLog('❌ Parameter mismatch: TypeScript rejected number input for string parameter.');
+    } else if (paramInput === 'missing') {
+      setParamOutput({
+        error: true,
+        msg: "❌ Compile Error: Expected 1-2 arguments, but got 0."
+      });
+      setLog('❌ Missing parameter: Required name argument was not provided.');
+    } else {
+      setParamOutput({
+        error: false,
+        msg: `✓ Compiled successfully!\nResult: "Welcome Satya${phoneCheckbox ? ' (Phone: Registered)' : ''}"`
+      });
+      setLog('✅ Function call matches parameter contract.');
+    }
+  };
+
+  const runReturnTest = () => {
+    const isError = (expectedReturn === 'number' && actualReturn === 'hello') || 
+                    (expectedReturn === 'string' && actualReturn === 'sum');
+
+    if (isError) {
+      const actualType = actualReturn === 'sum' ? 'number' : 'string';
+      setReturnOutput({
+        error: true,
+        msg: `❌ Compile Error: Type '${actualType}' is not assignable to type '${expectedReturn}'.`
+      });
+      setLog(`❌ Return mismatch: Function declared to return ${expectedReturn} but returned ${actualType}.`);
+    } else {
+      const resultVal = actualReturn === 'sum' ? '30' : '"Hello"';
+      setReturnOutput({
+        error: false,
+        msg: `✓ Compiled successfully!\nFunction safely returns value: ${resultVal}`
+      });
+      setLog('✅ Return statement matches declared function signature.');
+    }
+  };
+
+  const runDefaultTest = () => {
+    const result = defaultParam === 'Guest' ? 'Hello Guest' : 'Hello Satya';
+    setDefaultOutput({
+      error: false,
+      msg: `✓ Success! output log:\n"${result}"`
+    });
+    setLog(`✅ Called greet() with ${defaultParam === 'Guest' ? 'no arguments' : '"Satya"'}.`);
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Control Panel */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 min-h-[420px] md:col-span-1 flex flex-col justify-between">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">☎️ Reception desk check</h4>
+
+            {/* Sub-tab selection */}
+            <div className="space-y-1">
+              <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Function Topic</span>
+              <div className="flex flex-col gap-1.5">
+                {[
+                  { key: 'parameters', label: '☎️ Parameter Checking' },
+                  { key: 'return-types', label: '📦 Return Type Guards' },
+                  { key: 'defaults', label: '🏨 Optionals & Defaults' }
+                ].map(tab => (
+                  <button
+                    key={tab.key}
+                    onClick={() => handleSubTabSelect(tab.key)}
+                    className={`py-2 px-3 text-left text-xs rounded-lg border cursor-pointer transition ${
+                      activeSubTab === tab.key
+                        ? 'bg-slate-900 border-slate-700 text-white font-bold'
+                        : 'border-slate-800 text-slate-400 hover:border-slate-750'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Topic Specific Controls */}
+            {activeSubTab === 'parameters' && (
+              <div className="space-y-3 pt-3 border-t border-slate-900">
+                <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Pass Name Argument</span>
+                <div className="flex flex-col gap-2">
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => { setParamInput('Satya'); setParamOutput(null); }}
+                      className={`flex-1 py-1.5 text-[9px] font-bold rounded-lg border cursor-pointer transition ${
+                        paramInput === 'Satya' ? 'bg-sky-955/20 border-primary text-primary' : 'border-slate-800 text-slate-400'
+                      }`}
+                    >
+                      "Satya" (string)
+                    </button>
+                    <button
+                      onClick={() => { setParamInput('100'); setParamOutput(null); }}
+                      className={`flex-1 py-1.5 text-[9px] font-bold rounded-lg border cursor-pointer transition ${
+                        paramInput === '100' ? 'bg-red-950/20 border-red-500/40 text-red-400' : 'border-slate-800 text-slate-400'
+                      }`}
+                    >
+                      100 (number)
+                    </button>
+                  </div>
+                  <button
+                    onClick={() => { setParamInput('missing'); setParamOutput(null); }}
+                    className={`w-full py-1 text-[9px] rounded border cursor-pointer ${
+                      paramInput === 'missing' ? 'bg-red-950/20 border-red-500/40 text-red-400' : 'border-slate-800 text-slate-400'
+                    }`}
+                  >
+                    (No argument)
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-2 pt-1">
+                  <input
+                    type="checkbox"
+                    id="phoneCheck"
+                    checked={phoneCheckbox}
+                    onChange={e => { setPhoneCheckbox(e.target.checked); setParamOutput(null); }}
+                    className="rounded bg-slate-950 border-slate-900"
+                  />
+                  <label htmlFor="phoneCheck" className="text-[10px] text-slate-450 cursor-pointer">
+                    Pass optional phone number
+                  </label>
+                </div>
+
+                <button onClick={runParamTest} className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer">
+                  Run welcome()
+                </button>
+              </div>
+            )}
+
+            {activeSubTab === 'return-types' && (
+              <div className="space-y-3 pt-3 border-t border-slate-900">
+                <div className="space-y-2">
+                  <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Expected Return Type</span>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => { setExpectedReturn('number'); setReturnOutput(null); }}
+                      className={`flex-1 py-1.5 text-[9px] font-bold rounded-lg border cursor-pointer transition ${
+                        expectedReturn === 'number' ? 'bg-sky-955/20 border-primary text-primary' : 'border-slate-800 text-slate-400'
+                      }`}
+                    >
+                      : number
+                    </button>
+                    <button
+                      onClick={() => { setExpectedReturn('string'); setReturnOutput(null); }}
+                      className={`flex-1 py-1.5 text-[9px] font-bold rounded-lg border cursor-pointer transition ${
+                        expectedReturn === 'string' ? 'bg-sky-955/20 border-primary text-primary' : 'border-slate-800 text-slate-400'
+                      }`}
+                    >
+                      : string
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Actual Returned Value</span>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => { setActualReturn('sum'); setReturnOutput(null); }}
+                      className={`flex-1 py-1.5 text-[9px] font-bold rounded-lg border cursor-pointer transition ${
+                        actualReturn === 'sum' ? 'bg-sky-955/20 border-primary text-primary' : 'border-slate-800 text-slate-400'
+                      }`}
+                    >
+                      return 10 + 20;
+                    </button>
+                    <button
+                      onClick={() => { setActualReturn('hello'); setReturnOutput(null); }}
+                      className={`flex-1 py-1.5 text-[9px] font-bold rounded-lg border cursor-pointer transition ${
+                        actualReturn === 'hello' ? 'bg-sky-955/20 border-primary text-primary' : 'border-slate-800 text-slate-400'
+                      }`}
+                    >
+                      return "Hello";
+                    </button>
+                  </div>
+                </div>
+
+                <button onClick={runReturnTest} className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer">
+                  Test Return Type
+                </button>
+              </div>
+            )}
+
+            {activeSubTab === 'defaults' && (
+              <div className="space-y-3 pt-3 border-t border-slate-900">
+                <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Call with argument</span>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => { setDefaultParam('Guest'); setDefaultOutput(null); }}
+                    className={`flex-1 py-1.5 text-[9px] font-bold rounded-lg border cursor-pointer transition ${
+                      defaultParam === 'Guest' ? 'bg-sky-955/20 border-primary text-primary' : 'border-slate-800 text-slate-400'
+                    }`}
+                  >
+                    No args (greet())
+                  </button>
+                  <button
+                    onClick={() => { setDefaultParam('Satya'); setDefaultOutput(null); }}
+                    className={`flex-1 py-1.5 text-[9px] font-bold rounded-lg border cursor-pointer transition ${
+                      defaultParam === 'Satya' ? 'bg-sky-955/20 border-primary text-primary' : 'border-slate-800 text-slate-400'
+                    }`}
+                  >
+                    "Satya" (greet("Satya"))
+                  </button>
+                </div>
+                <button onClick={runDefaultTest} className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer">
+                  Execute greet()
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="text-[9px] text-slate-500 italic mt-4 font-sans">
+            Correct parameters in ➔ Correct return type out.
+          </div>
+        </div>
+
+        {/* Right Output Column */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 min-h-[420px] flex flex-col justify-between">
+          <div className="space-y-4 flex-1 flex flex-col">
+            {/* mock terminal header */}
+            <div className="flex border-b border-slate-900 justify-between items-center pb-2">
+              <span className="text-xs font-bold text-slate-400 font-sans">
+                📄 receptionist-functions.ts
+              </span>
+              <span className="text-[8px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 uppercase">
+                {activeSubTab} validation
+              </span>
+            </div>
+
+            {/* Console output display */}
+            <div className="flex-1 bg-slate-950 border border-slate-900 rounded-xl p-4 font-mono text-[10px] min-h-[260px] flex flex-col justify-between">
+              <div className="space-y-3">
+                {/* Code definition preview */}
+                <div className="text-slate-400 bg-slate-900/30 p-3 rounded-lg border border-slate-900 leading-normal">
+                  {activeSubTab === 'parameters' && (
+                    <>
+                      <span className="text-purple-400">function</span> welcome(name: <span className="text-sky-400">string</span>, phone?: <span className="text-sky-400">string</span>): <span className="text-sky-400">string</span> {'{'}
+                      <div className="pl-4">return "Welcome " + name;</div>
+                      {'}'}
+                      <div className="text-slate-500 mt-2">// Calling:</div>
+                      <div className="mt-1 font-bold">
+                        {paramInput === 'missing' ? (
+                          <span>welcome();</span>
+                        ) : (
+                          <span>welcome({paramInput === '100' ? '100' : '"Satya"'}{phoneCheckbox ? ', "9876543210"' : ''});</span>
+                        )}
+                      </div>
+                    </>
+                  )}
+
+                  {activeSubTab === 'return-types' && (
+                    <>
+                      <span className="text-purple-400">function</span> calculateSum(a: <span className="text-sky-400">number</span>, b: <span className="text-sky-400">number</span>): <span className="text-sky-450 font-bold">{expectedReturn}</span> {'{'}
+                      <div className="pl-4 text-emerald-450">
+                        {actualReturn === 'sum' ? 'return a + b;' : 'return "Hello";'}
+                      </div>
+                      {'}'}
+                    </>
+                  )}
+
+                  {activeSubTab === 'defaults' && (
+                    <>
+                      <span className="text-purple-400">function</span> greet(name = <span className="text-amber-400">"Guest"</span>): <span className="text-sky-450">void</span> {'{'}
+                      <div className="pl-4">console.log("Hello " + name);</div>
+                      {'}'}
+                      <div className="text-slate-500 mt-2">// Calling:</div>
+                      <div className="mt-1 font-bold">
+                        {defaultParam === 'Guest' ? 'greet();' : 'greet("Satya");'}
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                {/* Compile Diagnostics Console outputs */}
+                {activeSubTab === 'parameters' && paramOutput && (
+                  <div className={`p-3 border rounded-lg ${
+                    paramOutput.error
+                      ? 'border-red-500/20 bg-red-950/10 text-red-400'
+                      : 'border-emerald-500/20 bg-emerald-950/10 text-emerald-450'
+                  }`}>
+                    {paramOutput.msg}
+                  </div>
+                )}
+
+                {activeSubTab === 'return-types' && returnOutput && (
+                  <div className={`p-3 border rounded-lg ${
+                    returnOutput.error
+                      ? 'border-red-500/20 bg-red-950/10 text-red-400'
+                      : 'border-emerald-500/20 bg-emerald-950/10 text-emerald-450'
+                  }`}>
+                    {returnOutput.msg}
+                  </div>
+                )}
+
+                {activeSubTab === 'defaults' && defaultOutput && (
+                  <div className={`p-3 border rounded-lg ${
+                    defaultOutput.error
+                      ? 'border-red-500/20 bg-red-950/10 text-red-400'
+                      : 'border-emerald-500/20 bg-emerald-950/10 text-emerald-450'
+                  }`}>
+                    {defaultOutput.msg}
+                  </div>
+                )}
+              </div>
+
+              {/* Memory Check */}
+              <div className="text-[8px] text-slate-500 font-sans border-t border-slate-900 pt-3 flex justify-between">
+                <span>⚡ Void means returning nothing; Optionals use "?" suffix.</span>
+                <span>tsc version 5.0+</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 99. TypeScript Classes & Access Modifiers Demo (Episode 99)
+function TsClassesModifiersDemo() {
+  const [activeSubTab, setActiveSubTab] = useState('modifiers'); // 'modifiers', 'getters-setters', 'constructor-syntax'
+  
+  // Access modifier states
+  const [selectedProp, setSelectedProp] = useState('name'); // 'name', 'salary', 'department'
+  const [accessTarget, setAccessTarget] = useState('inside'); // 'inside', 'subclass', 'outside'
+  const [accessOutput, setAccessOutput] = useState(null);
+
+  // Getter/setter states
+  const [salaryInput, setSalaryInput] = useState('98000');
+  const [getterOutput, setGetterOutput] = useState(null);
+
+  // Syntax states
+  const [syntaxStyle, setSyntaxStyle] = useState('short'); // 'long', 'short'
+
+  const [log, setLog] = useState('Test properties access rules and constructor syntax configurations.');
+
+  const handleSubTabSelect = (tab) => {
+    setActiveSubTab(tab);
+    setAccessOutput(null);
+    setGetterOutput(null);
+    setLog(`Switched blueprint designer to: ${tab}`);
+  };
+
+  const handleRunAccessTest = () => {
+    let isError = false;
+    let errorMsg = '';
+
+    if (selectedProp === 'salary') {
+      // private
+      if (accessTarget !== 'inside') {
+        isError = true;
+        errorMsg = "❌ Compile Error: Property 'salary' is private and only accessible within class 'Employee'.";
+      } else {
+        isError = false;
+        msg: `✓ Access Granted!\nInside Class Employee: this.salary = 98000`
+      }
+    } else if (selectedProp === 'department') {
+      // protected
+      if (accessTarget === 'outside') {
+        isError = true;
+        errorMsg = "❌ Compile Error: Property 'department' is protected and only accessible within class 'Employee' and its subclasses.";
+      } else {
+        isError = false;
+      }
+    } else {
+      // public
+      isError = false;
+    }
+
+    if (isError) {
+      setAccessOutput({
+        error: true,
+        msg: errorMsg
+      });
+      setLog(`❌ Compilation failed: Access violation on ${selectedProp}.`);
+    } else {
+      let details = '';
+      if (accessTarget === 'inside') details = `this.${selectedProp}`;
+      else if (accessTarget === 'subclass') details = `super.${selectedProp}`;
+      else details = `employee.${selectedProp}`;
+
+      setAccessOutput({
+        error: false,
+        msg: `✓ Compiled successfully!\nAccess allowed: ${details} returns valid employee data.`
+      });
+      setLog(`✅ Access verified: ${selectedProp} can be read from ${accessTarget}.`);
+    }
+  };
+
+  const handleUpdateSalary = () => {
+    const val = Number(salaryInput);
+    if (isNaN(val) || val <= 0) {
+      setGetterOutput({
+        error: true,
+        msg: '❌ Error: Salary must be a positive number. Update rejected.'
+      });
+      setLog('❌ Setter validation failed: negative or invalid salary.');
+    } else {
+      setGetterOutput({
+        error: false,
+        msg: `✓ Setter executed successfully!\ngetSalary() output: $${val.toLocaleString()}`
+      });
+      setLog(`✅ Salary updated to $${val.toLocaleString()} via controlled setter.`);
+    }
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Left Control Panel */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 min-h-[420px] md:col-span-1 flex flex-col justify-between">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">🏢 Blueprint Designer</h4>
+
+            {/* Sub-tab list */}
+            <div className="space-y-1">
+              <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Class Feature</span>
+              <div className="flex flex-col gap-1.5">
+                {[
+                  { key: 'modifiers', label: '🔐 Access Modifiers' },
+                  { key: 'getters-setters', label: '📥 Getters & Setters' },
+                  { key: 'constructor-syntax', label: '⚡ Parameter Properties' }
+                ].map(tab => (
+                  <button
+                    key={tab.key}
+                    onClick={() => handleSubTabSelect(tab.key)}
+                    className={`py-2 px-3 text-left text-xs rounded-lg border cursor-pointer transition ${
+                      activeSubTab === tab.key
+                        ? 'bg-slate-900 border-slate-700 text-white font-bold'
+                        : 'border-slate-800 text-slate-400 hover:border-slate-750'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Sub-tab Controls */}
+            {activeSubTab === 'modifiers' && (
+              <div className="space-y-3 pt-3 border-t border-slate-900">
+                <div className="space-y-1">
+                  <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Target Property</span>
+                  <div className="flex gap-1.5">
+                    {['name', 'salary', 'department'].map(prop => (
+                      <button
+                        key={prop}
+                        onClick={() => { setSelectedProp(prop); setAccessOutput(null); }}
+                        className={`flex-1 py-1 text-[9px] font-mono rounded border cursor-pointer transition ${
+                          selectedProp === prop ? 'bg-sky-955/20 border-primary text-primary font-bold' : 'border-slate-850 text-slate-450'
+                        }`}
+                      >
+                        {prop === 'name' ? 'public' : prop === 'salary' ? 'private' : 'protected'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Access From</span>
+                  <select
+                    value={accessTarget}
+                    onChange={e => { setAccessTarget(e.target.value); setAccessOutput(null); }}
+                    className="w-full bg-slate-950 border border-slate-900 rounded-lg px-2.5 py-1.5 text-[10px] text-white cursor-pointer"
+                  >
+                    <option value="inside">Inside Class Employee</option>
+                    <option value="subclass">Subclass (Class Manager)</option>
+                    <option value="outside">Outside (employeeInstance.prop)</option>
+                  </select>
+                </div>
+
+                <button onClick={handleRunAccessTest} className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer">
+                  Run Access Test
+                </button>
+              </div>
+            )}
+
+            {activeSubTab === 'getters-setters' && (
+              <div className="space-y-3 pt-3 border-t border-slate-900">
+                <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Input New Salary</span>
+                <div className="flex gap-2">
+                  <input
+                    type="number"
+                    value={salaryInput}
+                    onChange={e => { setSalaryInput(e.target.value); setGetterOutput(null); }}
+                    className="flex-1 bg-slate-950 border border-slate-900 rounded-lg px-2.5 py-1.5 text-[10px] text-white"
+                    placeholder="Enter salary"
+                  />
+                  <button
+                    onClick={handleUpdateSalary}
+                    className="py-1.5 px-3 bg-primary text-slate-950 font-bold text-[10px] rounded-lg hover:bg-sky-400 cursor-pointer"
+                  >
+                    Set
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {activeSubTab === 'constructor-syntax' && (
+              <div className="space-y-3 pt-3 border-t border-slate-900">
+                <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Select Syntax Type</span>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setSyntaxStyle('long')}
+                    className={`flex-1 py-1.5 text-[9px] font-bold rounded-lg border cursor-pointer transition ${
+                      syntaxStyle === 'long' ? 'bg-sky-955/20 border-primary text-primary' : 'border-slate-800 text-slate-400'
+                    }`}
+                  >
+                    Standard (Long)
+                  </button>
+                  <button
+                    onClick={() => setSyntaxStyle('short')}
+                    className={`flex-1 py-1.5 text-[9px] font-bold rounded-lg border cursor-pointer transition ${
+                      syntaxStyle === 'short' ? 'bg-sky-955/20 border-primary text-primary' : 'border-slate-800 text-slate-400'
+                    }`}
+                  >
+                    Parameter Prop (Short)
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="text-[9px] text-slate-500 italic mt-4 font-sans">
+            Public = Reception; Private = Locker; Protected = Manager Cabin.
+          </div>
+        </div>
+
+        {/* Right Output Column */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 min-h-[420px] flex flex-col justify-between">
+          <div className="space-y-4 flex-1 flex flex-col">
+            {/* Header */}
+            <div className="flex border-b border-slate-900 justify-between items-center pb-2">
+              <span className="text-xs font-bold text-slate-400 font-sans">
+                📄 employee-blueprint.ts
+              </span>
+              <span className="text-[8px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 uppercase">
+                {activeSubTab} sandbox
+              </span>
+            </div>
+
+            {/* Diagnostic Console Panel */}
+            <div className="flex-1 bg-slate-950 border border-slate-900 rounded-xl p-4 font-mono text-[10px] min-h-[260px] flex flex-col justify-between">
+              <div className="space-y-3">
+                {/* Code Preview */}
+                <div className="text-slate-400 bg-slate-900/30 p-3 rounded-lg border border-slate-900 leading-normal">
+                  {activeSubTab === 'modifiers' && (
+                    <>
+                      <span className="text-purple-400">class</span> Employee {'{'}
+                      <div className="pl-4 text-emerald-450">public name: string;</div>
+                      <div className="pl-4 text-red-400">private salary: number;</div>
+                      <div className="pl-4 text-amber-400">protected department: string;</div>
+                      {'}'}
+                      <div className="text-slate-500 mt-2">// Simulation:</div>
+                      <div>
+                        {accessTarget === 'inside' && <span>// Inside class Employee: this.{selectedProp}</span>}
+                        {accessTarget === 'subclass' && <span>// Inside subclass Manager: this.{selectedProp}</span>}
+                        {accessTarget === 'outside' && <span>// Outside instance: employeeInstance.{selectedProp}</span>}
+                      </div>
+                    </>
+                  )}
+
+                  {activeSubTab === 'getters-setters' && (
+                    <>
+                      <span className="text-purple-400">class</span> Employee {'{'}
+                      <div className="pl-4">private _salary: number = 98000;</div>
+                      <div className="pl-4 mt-1">
+                        <span className="text-purple-400">get</span> salary() {'{'} return this._salary; {'}'}
+                      </div>
+                      <div className="pl-4">
+                        <span className="text-purple-400">set</span> salary(val: number) {'{'}
+                        <div className="pl-4">if (val &gt; 0) this._salary = val;</div>
+                        {'}'}
+                      </div>
+                      {'}'}
+                    </>
+                  )}
+
+                  {activeSubTab === 'constructor-syntax' && (
+                    <>
+                      {syntaxStyle === 'long' ? (
+                        <>
+                          <span className="text-purple-400">class</span> Employee {'{'}
+                          <div className="pl-4">public name: string;</div>
+                          <div className="pl-4">constructor(name: string) {'{'}</div>
+                          <div className="pl-8 text-sky-400">this.name = name; // Redundant</div>
+                          <div className="pl-4">{'}'}</div>
+                          {'}'}
+                        </>
+                      ) : (
+                        <>
+                          <span className="text-purple-400">class</span> Employee {'{'}
+                          <div className="pl-4 text-sky-450">// TS Parameter Properties:</div>
+                          <div className="pl-4">
+                            constructor(<span className="text-purple-400">public</span> name: string) {'{}'}
+                          </div>
+                          {'}'}
+                        </>
+                      )}
+                    </>
+                  )}
+                </div>
+
+                {/* Compile Diagnostics Console outputs */}
+                {activeSubTab === 'modifiers' && accessOutput && (
+                  <div className={`p-3 border rounded-lg whitespace-pre-wrap ${
+                    accessOutput.error
+                      ? 'border-red-500/20 bg-red-950/10 text-red-400'
+                      : 'border-emerald-500/20 bg-emerald-950/10 text-emerald-450'
+                  }`}>
+                    {accessOutput.msg}
+                  </div>
+                )}
+
+                {activeSubTab === 'getters-setters' && getterOutput && (
+                  <div className={`p-3 border rounded-lg ${
+                    getterOutput.error
+                      ? 'border-red-500/20 bg-red-950/10 text-red-400'
+                      : 'border-emerald-500/20 bg-emerald-950/10 text-emerald-450'
+                  }`}>
+                    {getterOutput.msg}
+                  </div>
+                )}
+              </div>
+
+              {/* Memory Aid */}
+              <div className="text-[8px] text-slate-500 font-sans border-t border-slate-900 pt-3 flex justify-between">
+                <span>⚡ Private properties cannot be accessed outside the declaring class.</span>
+                <span>tsc version 5.0+</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 100. TypeScript Inheritance & Polymorphism Demo (Episode 100)
+function TsInheritanceDemo() {
+  const [activeTab, setActiveTab] = useState('super'); // 'super', 'polymorphism'
+  const [selectedSubclass, setSelectedSubclass] = useState('Developer'); // 'Developer', 'Tester', 'Manager'
+  const [empName, setEmpName] = useState('Satya');
+  const [extraArg, setExtraArg] = useState('TypeScript'); // Language or teamSize
+  const [superOutput, setSuperOutput] = useState(null);
+  const [polyOutput, setPolyOutput] = useState([]);
+
+  const [log, setLog] = useState('Instantiate inherits or trigger polymorphic loop calculations.');
+
+  const handleTabToggle = (tab) => {
+    setActiveTab(tab);
+    setSuperOutput(null);
+    setPolyOutput([]);
+    setLog(`Switched validation desk to: ${tab}`);
+  };
+
+  const handleInstantiate = () => {
+    if (!empName.trim()) {
+      setSuperOutput({
+        error: true,
+        msg: "❌ Compile Error: Constructor argument 'name' cannot be empty."
+      });
+      setLog('❌ Validation failed: empty employee name.');
+      return;
+    }
+
+    if (selectedSubclass === 'Developer') {
+      setSuperOutput({
+        error: false,
+        msg: `✓ Constructor Success! Called super("${empName}")\nDeveloper instantiated:\n- Name: "${empName}" (inherited from Employee)\n- Language: "${extraArg}"`
+      });
+      setLog(`✅ Developer ${empName} instantiated successfully.`);
+    } else if (selectedSubclass === 'Tester') {
+      setSuperOutput({
+        error: false,
+        msg: `✓ Constructor Success! Called super("${empName}")\nTester instantiated:\n- Name: "${empName}" (inherited from Employee)`
+      });
+      setLog(`✅ Tester ${empName} instantiated successfully.`);
+    } else {
+      setSuperOutput({
+        error: false,
+        msg: `✓ Constructor Success! Called super("${empName}")\nManager instantiated:\n- Name: "${empName}" (inherited from Employee)\n- Team Size: ${extraArg} members`
+      });
+      setLog(`✅ Manager ${empName} instantiated successfully.`);
+    }
+  };
+
+  const runPolymorphicLoop = () => {
+    const list = [
+      { role: 'Developer', name: 'Satya', action: 'Writing Code 💻' },
+      { role: 'Tester', name: 'Rahul', action: 'Testing 🧪' },
+      { role: 'Manager', name: 'Ravi', action: 'Managing Team 👨‍💼' }
+    ];
+
+    setPolyOutput(list);
+    setLog('✅ Polymorphic loop complete. Each class executed its overridden work() method.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Left Column Controls */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 min-h-[420px] md:col-span-1 flex flex-col justify-between">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">🧬 Hierarchy Terminal</h4>
+
+            {/* Tab selection */}
+            <div className="space-y-1">
+              <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Simulator Mode</span>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => handleTabToggle('super')}
+                  className={`flex-1 py-1.5 text-[9px] font-bold rounded-lg border cursor-pointer transition ${
+                    activeTab === 'super' ? 'bg-sky-955/20 border-primary text-primary' : 'border-slate-800 text-slate-400'
+                  }`}
+                >
+                  🧬 super() & extends
+                </button>
+                <button
+                  onClick={() => handleTabToggle('polymorphism')}
+                  className={`flex-1 py-1.5 text-[9px] font-bold rounded-lg border cursor-pointer transition ${
+                    activeTab === 'polymorphism' ? 'bg-sky-955/20 border-primary text-primary' : 'border-slate-800 text-slate-400'
+                  }`}
+                >
+                  🎭 Polymorphism
+                </button>
+              </div>
+            </div>
+
+            {/* Context controls */}
+            {activeTab === 'super' && (
+              <div className="space-y-3 pt-3 border-t border-slate-900">
+                <div className="space-y-1">
+                  <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Choose Subclass</span>
+                  <div className="flex gap-1.5">
+                    {['Developer', 'Tester', 'Manager'].map(role => (
+                      <button
+                        key={role}
+                        onClick={() => {
+                          setSelectedSubclass(role);
+                          setSuperOutput(null);
+                          if (role === 'Developer') setExtraArg('TypeScript');
+                          else if (role === 'Manager') setExtraArg('8');
+                        }}
+                        className={`flex-1 py-1 text-[8px] font-bold rounded border cursor-pointer ${
+                          selectedSubclass === role ? 'border-primary text-primary bg-sky-955/10' : 'border-slate-800 text-slate-550'
+                        }`}
+                      >
+                        {role}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <span className="text-[8px] text-slate-450 block">Name Parameter</span>
+                  <input
+                    type="text"
+                    value={empName}
+                    onChange={e => { setEmpName(e.target.value); setSuperOutput(null); }}
+                    className="w-full bg-slate-950 border border-slate-900 rounded px-2 py-1 text-[9px] text-white"
+                  />
+                </div>
+
+                {selectedSubclass === 'Developer' && (
+                  <div className="space-y-1">
+                    <span className="text-[8px] text-slate-450 block">Programming Language</span>
+                    <input
+                      type="text"
+                      value={extraArg}
+                      onChange={e => { setExtraArg(e.target.value); setSuperOutput(null); }}
+                      className="w-full bg-slate-950 border border-slate-900 rounded px-2 py-1 text-[9px] text-white"
+                    />
+                  </div>
+                )}
+
+                {selectedSubclass === 'Manager' && (
+                  <div className="space-y-1">
+                    <span className="text-[8px] text-slate-450 block">Team Size</span>
+                    <input
+                      type="number"
+                      value={extraArg}
+                      onChange={e => { setExtraArg(e.target.value); setSuperOutput(null); }}
+                      className="w-full bg-slate-950 border border-slate-900 rounded px-2 py-1 text-[9px] text-white"
+                    />
+                  </div>
+                )}
+
+                <button onClick={handleInstantiate} className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer">
+                  Instantiate Class
+                </button>
+              </div>
+            )}
+
+            {activeTab === 'polymorphism' && (
+              <div className="space-y-3 pt-3 border-t border-slate-900">
+                <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Polymorphic employees list</span>
+                <div className="bg-slate-955/20 border border-slate-900 rounded-lg p-3 text-[9px] space-y-1 text-slate-400 font-mono">
+                  <div>1. Developer ("Satya")</div>
+                  <div>2. Tester ("Rahul")</div>
+                  <div>3. Manager ("Ravi")</div>
+                </div>
+                <button onClick={runPolymorphicLoop} className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer">
+                  Run work() loop
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="text-[9px] text-slate-555 italic mt-4 font-sans">
+            extends: inheritance; super(): calls parent; override: unique logic.
+          </div>
+        </div>
+
+        {/* Right Console Output */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 min-h-[420px] flex flex-col justify-between">
+          <div className="space-y-4 flex-1 flex flex-col">
+            {/* mock editor header */}
+            <div className="flex border-b border-slate-900 justify-between items-center pb-2">
+              <span className="text-xs font-bold text-slate-400 font-sans">
+                📄 {activeTab === 'super' ? 'subclass-extends.ts' : 'polymorphism-run.ts'}
+              </span>
+              <span className="text-[8px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 uppercase">
+                {activeTab} evaluation
+              </span>
+            </div>
+
+            {/* Diagnostic Console Panel */}
+            <div className="flex-1 bg-slate-950 border border-slate-900 rounded-xl p-4 font-mono text-[10px] min-h-[260px] flex flex-col justify-between">
+              <div className="space-y-3">
+                {/* Code Preview */}
+                <div className="text-slate-400 bg-slate-900/30 p-3 rounded-lg border border-slate-900 leading-normal">
+                  {activeTab === 'super' && (
+                    <>
+                      <span className="text-purple-400">class</span> Employee {'{'}
+                      <div className="pl-4">constructor(public name: string) {'{}'}</div>
+                      {'}'}
+                      <div className="mt-2"><span className="text-purple-400">class</span> {selectedSubclass} <span className="text-purple-400">extends</span> Employee {'{'}</div>
+                      {selectedSubclass === 'Developer' && (
+                        <div className="pl-4">
+                          constructor(name: string, public language: string) {'{'}
+                          <div className="pl-4 text-sky-450 font-bold">super(name); // Call Parent</div>
+                          {'}'}
+                        </div>
+                      )}
+                      {selectedSubclass === 'Tester' && (
+                        <div className="pl-4">
+                          // Tester automatically inherits parent constructor!
+                        </div>
+                      )}
+                      {selectedSubclass === 'Manager' && (
+                        <div className="pl-4">
+                          constructor(name: string, public teamSize: number) {'{'}
+                          <div className="pl-4 text-sky-450 font-bold">super(name); // Call Parent</div>
+                          {'}'}
+                        </div>
+                      )}
+                      <div>{'}'}</div>
+                    </>
+                  )}
+
+                  {activeTab === 'polymorphism' && (
+                    <>
+                      <span className="text-purple-400">const</span> employees: Employee[] = [<br />
+                      &nbsp;&nbsp;<span className="text-purple-450">new</span> Developer("Satya"),<br />
+                      &nbsp;&nbsp;<span className="text-purple-450">new</span> Tester("Rahul"),<br />
+                      &nbsp;&nbsp;<span className="text-purple-450">new</span> Manager("Ravi")<br />
+                      ];
+                      <div className="mt-2 text-purple-400">for (const emp of employees) {'{'}</div>
+                      <div className="pl-4 text-sky-400 font-bold">emp.work(); // Polymorphic Call</div>
+                      <div>{'}'}</div>
+                    </>
+                  )}
+                </div>
+
+                {/* Compile Diagnostics Console outputs */}
+                {activeTab === 'super' && superOutput && (
+                  <div className={`p-3 border rounded-lg whitespace-pre-wrap ${
+                    superOutput.error
+                      ? 'border-red-500/20 bg-red-950/10 text-red-400'
+                      : 'border-emerald-500/20 bg-emerald-950/10 text-emerald-450'
+                  }`}>
+                    {superOutput.msg}
+                  </div>
+                )}
+
+                {activeTab === 'polymorphism' && polyOutput.length > 0 && (
+                  <div className="p-3 border border-emerald-500/20 bg-emerald-950/10 rounded-lg text-emerald-450 space-y-1">
+                    <div className="text-[9px] text-slate-400 font-sans border-b border-emerald-500/20 pb-1 mb-1 font-bold">Terminal logs:</div>
+                    {polyOutput.map((item, idx) => (
+                      <div key={idx}>
+                        [Employee {idx + 1}] {item.role} {item.name} says: <span className="font-bold">"{item.action}"</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Memory Aid */}
+              <div className="text-[8px] text-slate-500 font-sans border-t border-slate-900 pt-3 flex justify-between">
+                <span>⚡ Polymorphism runs subclass implementations using the parent reference.</span>
+                <span>tsc version 5.0+</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 101. TypeScript any vs unknown vs never Demo (Episode 101)
+function TsAnyUnknownNeverDemo() {
+  const [selectedType, setSelectedType] = useState('unknown'); // 'any', 'unknown', 'never'
+  const [visitorPayload, setVisitorPayload] = useState('string'); // 'string', 'number'
+  const [hasTypeGuard, setHasTypeGuard] = useState(false);
+  const [compileOutput, setCompileOutput] = useState(null);
+
+  // Crash simulator states
+  const [crashLogs, setCrashLogs] = useState([]);
+  const [log, setLog] = useState('Select a security gate type and execute compiler checks.');
+
+  const handleTypeSelect = (type) => {
+    setSelectedType(type);
+    setCompileOutput(null);
+    setLog(`Security guard mode set to: ${type}`);
+  };
+
+  const runCompileTest = () => {
+    if (selectedType === 'any') {
+      setCompileOutput({
+        error: false,
+        msg: `✓ Compiled Successfully! (Warning: Skipped type check)\nCalling: value.toUpperCase();\nRuntime value: "${visitorPayload === 'string' ? 'SATYA' : '💥 Crash: toUpperCase is not a function on Number!'}"`
+      });
+      setLog('⚠️ gate allows anything, but can crash at runtime.');
+    } else if (selectedType === 'unknown') {
+      if (hasTypeGuard) {
+        if (visitorPayload === 'string') {
+          setCompileOutput({
+            error: false,
+            msg: `✓ Compiled Successfully!\nInside guard (typeof value === "string"):\nvalue.toUpperCase() returns "SATYA"`
+          });
+          setLog('✅ Type Guard successfully verified string identity.');
+        } else {
+          setCompileOutput({
+            error: false,
+            msg: `✓ Compiled Successfully! (Skipped block)\nGuard failed because value is number. safely bypassed method call.`
+          });
+          setLog('✅ Type Guard successfully prevented calling string method on number.');
+        }
+      } else {
+        setCompileOutput({
+          error: true,
+          msg: `❌ Compile Error: Object is of type 'unknown'.\n\nCannot invoke '.toUpperCase()' without verifying its type first.`
+        });
+        setLog('❌ unknown requires explicit type assertion or narrowing check.');
+      }
+    } else {
+      // never
+      setCompileOutput({
+        error: true,
+        msg: `❌ Compile Error: Type '${visitorPayload}' is not assignable to type 'never'.\n\nVariables of type 'never' can never hold values.`
+      });
+      setLog('❌ never cannot be assigned any value at all.');
+    }
+  };
+
+  const simulateCrash = (funcType) => {
+    const time = new Date().toLocaleTimeString();
+    if (funcType === 'void') {
+      setCrashLogs(prev => [
+        ...prev,
+        `[${time}] Calling logger(): void ➔ Prints to console ➔ Function successfully exited.`
+      ]);
+      setLog('✅ void function executed and returned control.');
+    } else {
+      setCrashLogs(prev => [
+        ...prev,
+        `[${time}] Calling throwError(): never ➔ 💥 Error Thrown! ➔ Control NEVER returns.`
+      ]);
+      setLog('💥 never function terminates execution path completely.');
+    }
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Left Column Controls */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 min-h-[440px] md:col-span-1 flex flex-col justify-between">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">🎭 Security Gate Config</h4>
+
+            {/* Type selector */}
+            <div className="space-y-1">
+              <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Security Guard</span>
+              <div className="flex flex-col gap-1.5">
+                {[
+                  { key: 'any', label: '🚪 any (No Guard)' },
+                  { key: 'unknown', label: '🪪 unknown (ID Check)' },
+                  { key: 'never', label: '🚫 never (Exit Only)' }
+                ].map(type => (
+                  <button
+                    key={type.key}
+                    onClick={() => handleTypeSelect(type.key)}
+                    className={`py-2 px-3 text-left text-xs rounded-lg border cursor-pointer transition ${
+                      selectedType === type.key
+                        ? 'bg-slate-900 border-slate-700 text-white font-bold'
+                        : 'border-slate-800 text-slate-400 hover:border-slate-750'
+                    }`}
+                  >
+                    {type.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Value payload selector */}
+            <div className="space-y-3 pt-3 border-t border-slate-900">
+              <div className="space-y-1">
+                <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Visitor Payload</span>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => { setVisitorPayload('string'); setCompileOutput(null); }}
+                    className={`flex-1 py-1.5 text-[9px] font-bold rounded border cursor-pointer transition ${
+                      visitorPayload === 'string' ? 'bg-sky-955/20 border-primary text-primary' : 'border-slate-850 text-slate-400'
+                    }`}
+                  >
+                    "Satya" (string)
+                  </button>
+                  <button
+                    onClick={() => { setVisitorPayload('number'); setCompileOutput(null); }}
+                    className={`flex-1 py-1.5 text-[9px] font-bold rounded border cursor-pointer transition ${
+                      visitorPayload === 'number' ? 'bg-sky-955/20 border-primary text-primary' : 'border-slate-850 text-slate-400'
+                    }`}
+                  >
+                    100 (number)
+                  </button>
+                </div>
+              </div>
+
+              {selectedType === 'unknown' && (
+                <div className="flex items-center gap-2 pt-1">
+                  <input
+                    type="checkbox"
+                    id="typeGuardCheck"
+                    checked={hasTypeGuard}
+                    onChange={e => { setHasTypeGuard(e.target.checked); setCompileOutput(null); }}
+                    className="rounded bg-slate-950 border-slate-900"
+                  />
+                  <label htmlFor="typeGuardCheck" className="text-[10px] text-slate-450 cursor-pointer">
+                    Verify ID (Type Guard)
+                  </label>
+                </div>
+              )}
+
+              <button onClick={runCompileTest} className="w-full py-2.5 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer">
+                Run Compiler Check
+              </button>
+            </div>
+          </div>
+
+          <div className="text-[9px] text-slate-500 italic mt-4 font-sans">
+            any skips safety; unknown forces checking; never returns nothing.
+          </div>
+        </div>
+
+        {/* Right Output Console Columns */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 min-h-[440px] flex flex-col justify-between">
+          <div className="space-y-4 flex-1 flex flex-col">
+            <div className="flex border-b border-slate-900 justify-between items-center pb-2">
+              <span className="text-xs font-bold text-slate-400 font-sans">
+                📄 gate-guard.ts
+              </span>
+              <span className="text-[8px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 uppercase">
+                {selectedType} Sandbox
+              </span>
+            </div>
+
+            {/* Diagnostic Console Panel */}
+            <div className="flex-1 bg-slate-950 border border-slate-900 rounded-xl p-4 font-mono text-[10px] min-h-[280px] flex flex-col justify-between">
+              <div className="space-y-3">
+                {/* Code Preview */}
+                <div className="text-slate-400 bg-slate-900/30 p-3 rounded-lg border border-slate-900 leading-normal">
+                  <span className="text-purple-400">let</span> data: <span className="text-sky-450 font-bold">{selectedType}</span>;
+                  <div>data = {visitorPayload === 'string' ? '"Satya"' : '100'};</div>
+                  <div className="mt-2 text-slate-500">// Operation:</div>
+                  {selectedType === 'unknown' && hasTypeGuard ? (
+                    <>
+                      <span className="text-purple-450">if</span> (<span className="text-purple-400">typeof</span> data === <span className="text-amber-400">"string"</span>) {'{'}
+                      <div className="pl-4">data.toUpperCase(); <span className="text-slate-550">// Safe Narrowed</span></div>
+                      {'}'}
+                    </>
+                  ) : (
+                    <div>data.toUpperCase(); {selectedType === 'unknown' ? <span className="text-red-500">// 💥 ERROR</span> : ''}</div>
+                  )}
+                </div>
+
+                {/* Compile Diagnostics Console outputs */}
+                {compileOutput && (
+                  <div className={`p-3 border rounded-lg whitespace-pre-wrap ${
+                    compileOutput.error
+                      ? 'border-red-500/20 bg-red-950/10 text-red-400'
+                      : 'border-emerald-500/20 bg-emerald-950/10 text-emerald-450'
+                  }`}>
+                    {compileOutput.msg}
+                  </div>
+                )}
+              </div>
+
+              {/* Function crash triggers */}
+              <div className="border-t border-slate-900 pt-3 space-y-3">
+                <div className="flex justify-between items-center">
+                  <span className="text-[9px] text-slate-500 font-sans">Compare Void vs Never execution paths:</span>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => simulateCrash('void')}
+                      className="py-1 px-2.5 bg-slate-900 text-slate-300 rounded border border-slate-800 hover:border-slate-700 text-[9px] cursor-pointer"
+                    >
+                      Call void
+                    </button>
+                    <button
+                      onClick={() => simulateCrash('never')}
+                      className="py-1 px-2.5 bg-red-950/20 text-red-450 rounded border border-red-950 hover:border-red-900 text-[9px] cursor-pointer"
+                    >
+                      Call never
+                    </button>
+                  </div>
+                </div>
+
+                {crashLogs.length > 0 && (
+                  <div className="bg-slate-900/30 border border-slate-900 rounded p-2 text-[9px] text-slate-400 space-y-1">
+                    {crashLogs.slice(-2).map((lg, i) => (
+                      <div key={i}>{lg}</div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 102. TypeScript Generics Demo (Episode 102)
+function TsGenericsDemo() {
+  const [activeSubTab, setActiveSubTab] = useState('functions'); // 'functions', 'api-response'
+  const [machineMode, setMachineMode] = useState('generic'); // 'string-only', 'generic'
+  const [productPayload, setProductPayload] = useState('laptop'); // 'laptop', 'id', 'object'
+  
+  // API response state
+  const [dataType, setDataType] = useState('User'); // 'User', 'Product'
+
+  const [machineOutput, setMachineOutput] = useState(null);
+  const [apiOutput, setApiOutput] = useState(null);
+  const [log, setLog] = useState('Choose a machine type and click feed to run generics validation.');
+
+  const handleSubTabSelect = (tab) => {
+    setActiveSubTab(tab);
+    setMachineOutput(null);
+    setApiOutput(null);
+    setLog(`Switched validation desk to: ${tab}`);
+  };
+
+  const handleFeedMachine = () => {
+    if (machineMode === 'string-only') {
+      if (productPayload !== 'laptop') {
+        const typeStr = productPayload === 'id' ? 'number' : 'object';
+        setMachineOutput({
+          error: true,
+          msg: `❌ Compile Error: Argument of type '${typeStr}' is not assignable to parameter of type 'string'.`
+        });
+        setLog(`❌ Type mismatch: Non-generic machine rejected ${typeStr} product.`);
+      } else {
+        setMachineOutput({
+          error: false,
+          msg: `✓ Success! Product: "Laptop"\nType: string\n(Non-generic string machine works)`
+        });
+        setLog('✅ String product successfully processed by String machine.');
+      }
+    } else {
+      // generic
+      let typeLabel = '';
+      let returnVal = '';
+      if (productPayload === 'laptop') {
+        typeLabel = 'string';
+        returnVal = '"Laptop"';
+      } else if (productPayload === 'id') {
+        typeLabel = 'number';
+        returnVal = '1001';
+      } else {
+        typeLabel = '{ name: string; version: number }';
+        returnVal = 'Object { name: "Next.js Box", version: 14 }';
+      }
+
+      setMachineOutput({
+        error: false,
+        msg: `✓ Success! Universal Machine <T> inferred type:\nT = ${typeLabel}\n\nReturned value: ${returnVal}`
+      });
+      setLog(`✅ Generic machine dynamically mapped <T> to ${typeLabel}.`);
+    }
+  };
+
+  const runApiTest = () => {
+    let mockResponse = '';
+    if (dataType === 'User') {
+      mockResponse = '{\n  data: { name: "Satya", role: "Developer" },\n  success: true\n}';
+    } else {
+      mockResponse = '{\n  data: { productId: 4004, name: "Vite Router" },\n  success: true\n}';
+    }
+
+    setApiOutput({
+      error: false,
+      msg: `✓ Success! Type check verified API structure:\nApiResponse<${dataType}>\n\nResponse details:\n${mockResponse}`
+    });
+    setLog(`✅ API Response validated under type ApiResponse<${dataType}>.`);
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Left Column Controls */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 min-h-[420px] md:col-span-1 flex flex-col justify-between">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">🏭 Reusable Machine</h4>
+
+            {/* Sub tab */}
+            <div className="space-y-1">
+              <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Mode</span>
+              <div className="flex flex-col gap-1.5">
+                {[
+                  { key: 'functions', label: '📦 Universal pack<T>()' },
+                  { key: 'api-response', label: '🌐 ApiResponse<T>' }
+                ].map(tab => (
+                  <button
+                    key={tab.key}
+                    onClick={() => handleSubTabSelect(tab.key)}
+                    className={`py-2 px-3 text-left text-xs rounded-lg border cursor-pointer transition ${
+                      activeSubTab === tab.key
+                        ? 'bg-slate-900 border-slate-700 text-white font-bold'
+                        : 'border-slate-800 text-slate-400 hover:border-slate-750'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Config options */}
+            {activeSubTab === 'functions' && (
+              <div className="space-y-3 pt-3 border-t border-slate-900">
+                <div className="space-y-1">
+                  <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Machine Type</span>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => { setMachineMode('string-only'); setMachineOutput(null); }}
+                      className={`flex-1 py-1.5 text-[9px] font-bold rounded border cursor-pointer transition ${
+                        machineMode === 'string-only' ? 'bg-sky-955/20 border-primary text-primary' : 'border-slate-850 text-slate-455'
+                      }`}
+                    >
+                      String-Only
+                    </button>
+                    <button
+                      onClick={() => { setMachineMode('generic'); setMachineOutput(null); }}
+                      className={`flex-1 py-1.5 text-[9px] font-bold rounded border cursor-pointer transition ${
+                        machineMode === 'generic' ? 'bg-sky-955/20 border-primary text-primary' : 'border-slate-855 text-slate-455'
+                      }`}
+                    >
+                      Generic &lt;T&gt;
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Product Payload</span>
+                  <select
+                    value={productPayload}
+                    onChange={e => { setProductPayload(e.target.value); setMachineOutput(null); }}
+                    className="w-full bg-slate-950 border border-slate-900 rounded-lg px-2.5 py-1.5 text-[10px] text-white cursor-pointer"
+                  >
+                    <option value="laptop">"Laptop" (string)</option>
+                    <option value="id">1001 (number)</option>
+                    <option value="object">{"{ name: 'Next.js Box', version: 14 }"} (object)</option>
+                  </select>
+                </div>
+
+                <button onClick={handleFeedMachine} className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer">
+                  Feed Machine
+                </button>
+              </div>
+            )}
+
+            {activeSubTab === 'api-response' && (
+              <div className="space-y-3 pt-3 border-t border-slate-900">
+                <div className="space-y-1">
+                  <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Generic Data Type</span>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => { setDataType('User'); setApiOutput(null); }}
+                      className={`flex-1 py-1.5 text-[9px] font-bold rounded border cursor-pointer transition ${
+                        dataType === 'User' ? 'bg-sky-955/20 border-primary text-primary' : 'border-slate-850 text-slate-450'
+                      }`}
+                    >
+                      &lt;User&gt;
+                    </button>
+                    <button
+                      onClick={() => { setDataType('Product'); setApiOutput(null); }}
+                      className={`flex-1 py-1.5 text-[9px] font-bold rounded border cursor-pointer transition ${
+                        dataType === 'Product' ? 'bg-sky-955/20 border-primary text-primary' : 'border-slate-855 text-slate-450'
+                      }`}
+                    >
+                      &lt;Product&gt;
+                    </button>
+                  </div>
+                </div>
+
+                <button onClick={runApiTest} className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer">
+                  Validate API Response
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="text-[9px] text-slate-500 italic mt-4 font-sans">
+            Generic machine allows one code template for any variable type.
+          </div>
+        </div>
+
+        {/* Right Output Console Columns */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 min-h-[420px] flex flex-col justify-between">
+          <div className="space-y-4 flex-1 flex flex-col">
+            {/* Header */}
+            <div className="flex border-b border-slate-900 justify-between items-center pb-2">
+              <span className="text-xs font-bold text-slate-400 font-sans">
+                📄 {activeSubTab === 'functions' ? 'universal-packing.ts' : 'api-client.ts'}
+              </span>
+              <span className="text-[8px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 uppercase">
+                {activeSubTab} sandbox
+              </span>
+            </div>
+
+            {/* Diagnostic Console Panel */}
+            <div className="flex-1 bg-slate-950 border border-slate-900 rounded-xl p-4 font-mono text-[10px] min-h-[260px] flex flex-col justify-between">
+              <div className="space-y-3">
+                {/* Code Preview */}
+                <div className="text-slate-400 bg-slate-900/30 p-3 rounded-lg border border-slate-900 leading-normal">
+                  {activeSubTab === 'functions' ? (
+                    <>
+                      {machineMode === 'string-only' ? (
+                        <>
+                          <span className="text-purple-400">function</span> pack(item: <span className="text-sky-455 font-bold">string</span>) {'{'}
+                          <div className="pl-4">return item;</div>
+                          {'}'}
+                        </>
+                      ) : (
+                        <>
+                          <span className="text-purple-400">function</span> pack&lt;<span className="text-amber-450 font-bold">T</span>&gt;(item: <span className="text-amber-455 font-bold">T</span>): <span className="text-amber-455 font-bold">T</span> {'{'}
+                          <div className="pl-4">return item;</div>
+                          {'}'}
+                        </>
+                      )}
+                      <div className="text-slate-555 mt-2">// Invoking:</div>
+                      <div>
+                        {productPayload === 'laptop' && <span>pack("Laptop");</span>}
+                        {productPayload === 'id' && <span>pack(1001);</span>}
+                        {productPayload === 'object' && <span>pack({'{ name: "Next.js Box", version: 14 }'});</span>}
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-purple-400">interface</span> ApiResponse&lt;<span className="text-amber-450 font-bold">T</span>&gt; {'{'}
+                      <div className="pl-4">data: <span className="text-amber-455 font-bold">T</span>;</div>
+                      <div className="pl-4">success: boolean;</div>
+                      {'}'}
+                      <div className="text-slate-555 mt-2">// Requesting Response:</div>
+                      <div>
+                        <span className="text-purple-400">const</span> res: ApiResponse&lt;<span className="text-sky-450 font-bold">{dataType}</span>&gt;;
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                {/* Outputs */}
+                {activeSubTab === 'functions' && machineOutput && (
+                  <div className={`p-3 border rounded-lg whitespace-pre-wrap ${
+                    machineOutput.error
+                      ? 'border-red-500/20 bg-red-950/10 text-red-400'
+                      : 'border-emerald-500/20 bg-emerald-950/10 text-emerald-450'
+                  }`}>
+                    {machineOutput.msg}
+                  </div>
+                )}
+
+                {activeSubTab === 'api-response' && apiOutput && (
+                  <div className="p-3 border border-emerald-500/20 bg-emerald-950/10 rounded-lg text-emerald-455 whitespace-pre-wrap">
+                    {apiOutput.msg}
+                  </div>
+                )}
+              </div>
+
+              {/* Memory Aid */}
+              <div className="text-[8px] text-slate-500 font-sans border-t border-slate-900 pt-3 flex justify-between">
+                <span>⚡ T is a placeholder type label that resolves upon invocation.</span>
+                <span>tsc version 5.0+</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 103. TypeScript Utility Types Demo (Episode 103)
+function TsUtilityTypesDemo() {
+  const [selectedUtility, setSelectedUtility] = useState('Partial'); // 'Partial', 'Readonly', 'Pick', 'Omit', 'Record'
+  const [mutateField, setMutateField] = useState('name'); // 'name', 'password'
+  const [payloadKeys, setPayloadKeys] = useState({ id: true, name: true, email: true, password: true });
+  
+  // Record states
+  const [selectedLang, setSelectedLang] = useState('te');
+  
+  const [compileOutput, setCompileOutput] = useState(null);
+  const [log, setLog] = useState('Select a utility tool and trigger compilations.');
+
+  const handleUtilitySelect = (utility) => {
+    setSelectedUtility(utility);
+    setCompileOutput(null);
+    setLog(`Switched utility compiler to: ${utility}`);
+  };
+
+  const handleToggleKey = (key) => {
+    setPayloadKeys(prev => ({
+      ...prev,
+      [key]: !prev[key]
+    }));
+    setCompileOutput(null);
+  };
+
+  const runCompileTest = () => {
+    if (selectedUtility === 'Partial') {
+      setCompileOutput({
+        error: false,
+        msg: `✓ Compiled successfully!\nPartial<User> allows partial updates.\nPayload sent: { ${Object.keys(payloadKeys).filter(k => payloadKeys[k]).map(k => `${k}: ...`).join(', ')} }`
+      });
+      setLog('✅ Partial makes all properties optional.');
+    } else if (selectedUtility === 'Readonly') {
+      setCompileOutput({
+        error: true,
+        msg: `❌ Compile Error: Cannot assign to '${mutateField}' because it is a read-only property.\n\nReadonly<User> prevents all mutations after instantiation.`
+      });
+      setLog('❌ Readonly properties cannot be written to.');
+    } else if (selectedUtility === 'Pick') {
+      const hasInvalidKey = payloadKeys.password || payloadKeys.id;
+      if (hasInvalidKey) {
+        setCompileOutput({
+          error: true,
+          msg: `❌ Compile Error: Object literal may only specify known properties.\n\nType Pick<User, "name" | "email"> does not contain 'id' or 'password'.`
+        });
+        setLog('❌ Pick allows ONLY the selected subset of properties.');
+      } else {
+        setCompileOutput({
+          error: false,
+          msg: `✓ Compiled successfully!\nPick<User, "name" | "email"> allows: name, email.\nPayload verified.`
+        });
+        setLog('✅ Pick filtered out unselected properties safely.');
+      }
+    } else if (selectedUtility === 'Omit') {
+      const hasPassword = payloadKeys.password;
+      if (hasPassword) {
+        setCompileOutput({
+          error: true,
+          msg: `❌ Compile Error: Property 'password' does not exist on type 'Omit<User, "password">'.`
+        });
+        setLog('❌ Omit strictly removed password from the type.');
+      } else {
+        setCompileOutput({
+          error: false,
+          msg: `✓ Compiled successfully!\nOmit<User, "password"> allows id, name, email.\nPayload sent safely without confidential password.`
+        });
+        setLog('✅ Omit successfully filtered password from the model.');
+      }
+    } else {
+      // Record
+      const langNames = { en: 'Hello', te: 'Namaskaram', hi: 'Namaste' };
+      setCompileOutput({
+        error: false,
+        msg: `✓ Compiled successfully!\nRecord<"en" | "te" | "hi", string> verified:\n\nDictionary value for "${selectedLang}": "${langNames[selectedLang]}"`
+      });
+      setLog('✅ Record enforces strict key-value pairs mapping.');
+    }
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Left Column Controls */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 min-h-[440px] md:col-span-1 flex flex-col justify-between">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">🧰 Developer Toolbox</h4>
+
+            {/* Utility buttons */}
+            <div className="space-y-1">
+              <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Transform Tool</span>
+              <div className="grid grid-cols-2 gap-1.5">
+                {['Partial', 'Readonly', 'Pick', 'Omit', 'Record'].map(util => (
+                  <button
+                    key={util}
+                    onClick={() => handleUtilitySelect(util)}
+                    className={`py-1.5 text-[9px] font-bold rounded-lg border cursor-pointer transition text-center ${
+                      selectedUtility === util ? 'bg-slate-900 border-slate-700 text-white font-bold' : 'border-slate-800 text-slate-400 hover:border-slate-750'
+                    }`}
+                  >
+                    {util === 'Record' ? '🗂️ Record' : util === 'Readonly' ? '🔒 Readonly' : util === 'Pick' ? '✂️ Pick' : util === 'Omit' ? '🗑️ Omit' : '📝 Partial'}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Sub-controls */}
+            {selectedUtility === 'Partial' && (
+              <div className="space-y-2 pt-3 border-t border-slate-900">
+                <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Toggle payload fields</span>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {['id', 'name', 'email', 'password'].map(k => (
+                    <button
+                      key={k}
+                      onClick={() => handleToggleKey(k)}
+                      className={`py-1 text-[8px] font-mono rounded border cursor-pointer ${
+                        payloadKeys[k] ? 'bg-emerald-950/20 border-emerald-500 text-emerald-450' : 'border-slate-850 text-slate-550'
+                      }`}
+                    >
+                      {k}: {payloadKeys[k] ? 'included' : 'omitted'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {selectedUtility === 'Readonly' && (
+              <div className="space-y-2 pt-3 border-t border-slate-900">
+                <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Mutate Field</span>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setMutateField('name')}
+                    className={`flex-1 py-1 text-[9px] font-mono rounded border cursor-pointer ${
+                      mutateField === 'name' ? 'bg-red-955/10 border-red-500 text-red-400' : 'border-slate-850 text-slate-450'
+                    }`}
+                  >
+                    user.name = "Rahul"
+                  </button>
+                  <button
+                    onClick={() => setMutateField('password')}
+                    className={`flex-1 py-1 text-[9px] font-mono rounded border cursor-pointer ${
+                      mutateField === 'password' ? 'bg-red-955/10 border-red-500 text-red-400' : 'border-slate-850 text-slate-450'
+                    }`}
+                  >
+                    user.password = "***"
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {selectedUtility === 'Pick' && (
+              <div className="space-y-2 pt-3 border-t border-slate-900">
+                <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Send Payload Keys</span>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {['id', 'name', 'email', 'password'].map(k => (
+                    <button
+                      key={k}
+                      onClick={() => handleToggleKey(k)}
+                      className={`py-1 text-[8px] font-mono rounded border cursor-pointer ${
+                        payloadKeys[k] ? 'bg-sky-955/10 border-primary text-primary' : 'border-slate-850 text-slate-550'
+                      }`}
+                    >
+                      {k}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {selectedUtility === 'Omit' && (
+              <div className="space-y-2 pt-3 border-t border-slate-900">
+                <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Send Payload Keys</span>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {['id', 'name', 'email', 'password'].map(k => (
+                    <button
+                      key={k}
+                      onClick={() => handleToggleKey(k)}
+                      className={`py-1 text-[8px] font-mono rounded border cursor-pointer ${
+                        payloadKeys[k] ? 'bg-sky-955/10 border-primary text-primary' : 'border-slate-850 text-slate-555'
+                      }`}
+                    >
+                      {k}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {selectedUtility === 'Record' && (
+              <div className="space-y-2 pt-3 border-t border-slate-900">
+                <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Read dictionary translation</span>
+                <div className="flex gap-1.5">
+                  {['en', 'te', 'hi'].map(lang => (
+                    <button
+                      key={lang}
+                      onClick={() => setSelectedLang(lang)}
+                      className={`flex-1 py-1 text-[9px] font-bold rounded border cursor-pointer ${
+                        selectedLang === lang ? 'bg-sky-955/20 border-primary text-primary' : 'border-slate-850 text-slate-500'
+                      }`}
+                    >
+                      {lang === 'en' ? 'English' : lang === 'te' ? 'Telugu' : 'Hindi'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <button onClick={runCompileTest} className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer">
+              Compile Transformed Type
+            </button>
+          </div>
+
+          <div className="text-[9px] text-slate-555 italic mt-4 font-sans">
+            Transform existing interfaces; don't recreate them.
+          </div>
+        </div>
+
+        {/* Right Output Console Column */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 min-h-[440px] flex flex-col justify-between">
+          <div className="space-y-4 flex-1 flex flex-col">
+            {/* Header */}
+            <div className="flex border-b border-slate-900 justify-between items-center pb-2">
+              <span className="text-xs font-bold text-slate-400 font-sans">
+                📄 user-transform.ts
+              </span>
+              <span className="text-[8px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 uppercase">
+                {selectedUtility} sandbox
+              </span>
+            </div>
+
+            {/* Diagnostic Console Panel */}
+            <div className="flex-1 bg-slate-950 border border-slate-900 rounded-xl p-4 font-mono text-[10px] min-h-[280px] flex flex-col justify-between">
+              <div className="space-y-3">
+                {/* Code Preview */}
+                <div className="text-slate-400 bg-slate-900/30 p-3 rounded-lg border border-slate-900 leading-normal">
+                  <span className="text-purple-400">interface</span> User {'{'}
+                  <div className="pl-4">id: number;</div>
+                  <div className="pl-4">name: string;</div>
+                  <div className="pl-4">email: string;</div>
+                  <div className="pl-4">password: string;</div>
+                  {'}'}
+                  <div className="mt-2 text-slate-500">// Transformation:</div>
+                  <div className="text-sky-400">
+                    {selectedUtility === 'Partial' && <span>type UpdateUser = Partial&lt;User&gt;;</span>}
+                    {selectedUtility === 'Readonly' && <span>type SecureUser = Readonly&lt;User&gt;;</span>}
+                    {selectedUtility === 'Pick' && <span>type Profile = Pick&lt;User, "name" | "email"&gt;;</span>}
+                    {selectedUtility === 'Omit' && <span>type PublicUser = Omit&lt;User, "password"&gt;;</span>}
+                    {selectedUtility === 'Record' && <span>type Labels = Record&lt;"en" | "te" | "hi", string&gt;;</span>}
+                  </div>
+                </div>
+
+                {/* Compile Diagnostics Console outputs */}
+                {compileOutput && (
+                  <div className={`p-3 border rounded-lg whitespace-pre-wrap ${
+                    compileOutput.error
+                      ? 'border-red-500/20 bg-red-950/10 text-red-400'
+                      : 'border-emerald-500/20 bg-emerald-950/10 text-emerald-450'
+                  }`}>
+                    {compileOutput.msg}
+                  </div>
+                )}
+              </div>
+
+              {/* Memory Aid */}
+              <div className="text-[8px] text-slate-500 font-sans border-t border-slate-900 pt-3 flex justify-between">
+                <span>⚡ Utility types transform compiler shapes without affecting JS runtime.</span>
+                <span>tsc version 5.0+</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 104. TypeScript keyof & typeof & Indexed Access Demo (Episode 104)
+function TsKeyofTypeofDemo() {
+  const [activeSubTab, setActiveSubTab] = useState('keyof-typeof'); // 'keyof-typeof', 'indexed-access'
+  const [selectedKey, setSelectedKey] = useState('name'); // 'id', 'name', 'salary', 'phone'
+  const [useKeyof, setUseKeyof] = useState(true);
+  
+  // Indexed Access states
+  const [indexedProperty, setIndexedProperty] = useState('name'); // 'id', 'name', 'salary'
+
+  const [compileOutput, setCompileOutput] = useState(null);
+  const [log, setLog] = useState('Select an operation parameter and compile.');
+
+  const handleSubTabSelect = (tab) => {
+    setActiveSubTab(tab);
+    setCompileOutput(null);
+    setLog(`Switched validation desk to: ${tab}`);
+  };
+
+  const handleCompile = () => {
+    if (activeSubTab === 'keyof-typeof') {
+      if (useKeyof) {
+        if (selectedKey === 'phone') {
+          setCompileOutput({
+            error: true,
+            msg: `❌ Compile Error: Argument of type '"phone"' is not assignable to parameter of type '"id" | "name" | "email" | "salary"'.`
+          });
+          setLog('❌ keyof constraint blocked passing invalid property key "phone".');
+        } else {
+          const values = { id: 1, name: '"Satya"', salary: '98000' };
+          setCompileOutput({
+            error: false,
+            msg: `✓ Compiled successfully!\nFunction: getValue(user, "${selectedKey}");\nReturns runtime value: ${values[selectedKey]}`
+          });
+          setLog(`✅ getValue successfully verified key "${selectedKey}" against User schema.`);
+        }
+      } else {
+        // any key allowed (like JS)
+        const values = { id: 1, name: '"Satya"', salary: '98000', phone: 'undefined' };
+        setCompileOutput({
+          error: false,
+          msg: `✓ Compiled (Warning: bypassed key check!)\nFunction: getValue(user, "${selectedKey}");\nReturns runtime value: ${values[selectedKey]}`
+        });
+        setLog('⚠️ Bypassed compile check. Can return undefined at runtime.');
+      }
+    } else {
+      // Indexed Access
+      const typeMapping = { id: 'number', name: 'string', salary: 'number' };
+      setCompileOutput({
+        error: false,
+        msg: `✓ Inferred Type: User["${indexedProperty}"] ➔ ${typeMapping[indexedProperty]}`
+      });
+      setLog(`✅ Indexed access lookup completed for "${indexedProperty}".`);
+    }
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Left Column Controls */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 min-h-[420px] md:col-span-1 flex flex-col justify-between">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">🔑 Master Key Panel</h4>
+
+            {/* Sub Tabs */}
+            <div className="space-y-1">
+              <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Introspection Mode</span>
+              <div className="flex flex-col gap-1.5">
+                {[
+                  { key: 'keyof-typeof', label: '🔑 keyof / typeof' },
+                  { key: 'indexed-access', label: '🎯 Indexed Access Types' }
+                ].map(tab => (
+                  <button
+                    key={tab.key}
+                    onClick={() => handleSubTabSelect(tab.key)}
+                    className={`py-2 px-3 text-left text-xs rounded-lg border cursor-pointer transition ${
+                      activeSubTab === tab.key
+                        ? 'bg-slate-900 border-slate-700 text-white font-bold'
+                        : 'border-slate-800 text-slate-400 hover:border-slate-750'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Configs */}
+            {activeSubTab === 'keyof-typeof' && (
+              <div className="space-y-3 pt-3 border-t border-slate-900">
+                <div className="space-y-1">
+                  <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Property Key</span>
+                  <select
+                    value={selectedKey}
+                    onChange={e => { setSelectedKey(e.target.value); setCompileOutput(null); }}
+                    className="w-full bg-slate-950 border border-slate-900 rounded-lg px-2.5 py-1.5 text-[10px] text-white cursor-pointer"
+                  >
+                    <option value="id">"id" (valid)</option>
+                    <option value="name">"name" (valid)</option>
+                    <option value="salary">"salary" (valid)</option>
+                    <option value="phone">"phone" (invalid!)</option>
+                  </select>
+                </div>
+
+                <div className="flex items-center gap-2 pt-1">
+                  <input
+                    type="checkbox"
+                    id="useKeyofCheck"
+                    checked={useKeyof}
+                    onChange={e => { setUseKeyof(e.target.checked); setCompileOutput(null); }}
+                    className="rounded bg-slate-950 border-slate-900"
+                  />
+                  <label htmlFor="useKeyofCheck" className="text-[10px] text-slate-450 cursor-pointer">
+                    Enforce keyof constraint
+                  </label>
+                </div>
+
+                <button onClick={handleCompile} className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer">
+                  Compile getValue()
+                </button>
+              </div>
+            )}
+
+            {activeSubTab === 'indexed-access' && (
+              <div className="space-y-3 pt-3 border-t border-slate-900">
+                <div className="space-y-1">
+                  <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Access Property</span>
+                  <div className="flex flex-col gap-1.5">
+                    {['id', 'name', 'salary'].map(prop => (
+                      <button
+                        key={prop}
+                        onClick={() => { setIndexedProperty(prop); setCompileOutput(null); }}
+                        className={`py-1.5 px-3 text-left font-mono text-[10px] rounded border cursor-pointer transition ${
+                          indexedProperty === prop ? 'bg-sky-955/20 border-primary text-primary' : 'border-slate-850 text-slate-450'
+                        }`}
+                      >
+                        User["{prop}"]
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <button onClick={handleCompile} className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer">
+                  Query Property Type
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="text-[9px] text-slate-500 italic mt-4 font-sans">
+            keyof generates a union of object keys. typeof extracts models.
+          </div>
+        </div>
+
+        {/* Right Output Console Columns */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 min-h-[420px] flex flex-col justify-between">
+          <div className="space-y-4 flex-1 flex flex-col">
+            {/* Header */}
+            <div className="flex border-b border-slate-900 justify-between items-center pb-2">
+              <span className="text-xs font-bold text-slate-400 font-sans">
+                📄 introspection.ts
+              </span>
+              <span className="text-[8px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 uppercase">
+                {activeSubTab} sandbox
+              </span>
+            </div>
+
+            {/* Diagnostic Console Panel */}
+            <div className="flex-1 bg-slate-950 border border-slate-900 rounded-xl p-4 font-mono text-[10px] min-h-[260px] flex flex-col justify-between">
+              <div className="space-y-3">
+                {/* Code Preview */}
+                <div className="text-slate-400 bg-slate-900/30 p-3 rounded-lg border border-slate-900 leading-normal">
+                  {activeSubTab === 'keyof-typeof' ? (
+                    <>
+                      <span className="text-purple-400 font-bold">const</span> user = {'{'} id: 1, name: "Satya", salary: 98000 {'}'};
+                      <div className="mt-1"><span className="text-purple-400 font-bold">type</span> User = <span className="text-purple-450">typeof</span> user;</div>
+                      <div className="mt-2 text-slate-555">// getValue definition:</div>
+                      {useKeyof ? (
+                        <>
+                          <span className="text-purple-400">function</span> getValue&lt;<span className="text-amber-450">T</span>, <span className="text-amber-450">K</span> <span className="text-purple-400">extends</span> <span className="text-purple-400">keyof</span> <span className="text-amber-450">T</span>&gt;(obj: T, key: K) {'{'}
+                          <div className="pl-4">return obj[key];</div>
+                          {'}'}
+                        </>
+                      ) : (
+                        <>
+                          <span className="text-purple-400">function</span> getValue(obj: any, key: <span className="text-sky-450 font-bold">string</span>) {'{'}
+                          <div className="pl-4">return obj[key];</div>
+                          {'}'}
+                        </>
+                      )}
+                      <div className="text-slate-555 mt-2">// Invoking:</div>
+                      <div>getValue(user, <span className="text-amber-400">"{selectedKey}"</span>);</div>
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-purple-400 font-bold">interface</span> User {'{'}
+                      <div className="pl-4">id: number;</div>
+                      <div className="pl-4">name: string;</div>
+                      <div className="pl-4">salary: number;</div>
+                      {'}'}
+                      <div className="text-slate-555 mt-2">// Indexed Lookup:</div>
+                      <div>
+                        <span className="text-purple-400">type</span> TargetType = User[<span className="text-amber-400">"{indexedProperty}"</span>];
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                {/* Outputs */}
+                {compileOutput && (
+                  <div className={`p-3 border rounded-lg whitespace-pre-wrap ${
+                    compileOutput.error
+                      ? 'border-red-500/20 bg-red-950/10 text-red-400'
+                      : 'border-emerald-500/20 bg-emerald-950/10 text-emerald-450'
+                  }`}>
+                    {compileOutput.msg}
+                  </div>
+                )}
+              </div>
+
+              {/* Memory Aid */}
+              <div className="text-[8px] text-slate-500 font-sans border-t border-slate-900 pt-3 flex justify-between">
+                <span>🔑 keyof gets union of keys; typeof takes a photo of type shape.</span>
+                <span>tsc version 5.0+</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 105. TypeScript Conditional & Mapped Types Demo (Episode 105)
+function TsConditionalMappedDemo() {
+  const [activeSubTab, setActiveSubTab] = useState('mapped'); // 'mapped', 'conditional'
+  const [selectedTransform, setSelectedTransform] = useState('Nullable'); // 'Nullable', 'Optional', 'Locked'
+  
+  // Conditional states
+  const [roleInput, setRoleInput] = useState('Developer'); // 'Developer', 'Tester'
+  const [cleanTypeVal, setCleanTypeVal] = useState('string'); // 'string', 'null', 'undefined'
+
+  const [compileOutput, setCompileOutput] = useState(null);
+  const [log, setLog] = useState('Choose a shifter transform and run compilation checks.');
+
+  const handleSubTabSelect = (tab) => {
+    setActiveSubTab(tab);
+    setCompileOutput(null);
+    setLog(`Switched shifter desk to: ${tab}`);
+  };
+
+  const runShifterTest = () => {
+    if (activeSubTab === 'mapped') {
+      let outputStr = '';
+      if (selectedTransform === 'Nullable') {
+        outputStr = 'type Nullable<User> = {\n  id: number | null;\n  name: string | null;\n  email: string | null;\n};';
+      } else if (selectedTransform === 'Optional') {
+        outputStr = 'type Optional<User> = {\n  id?: number;\n  name?: string;\n  email?: string;\n};';
+      } else {
+        outputStr = 'type Locked<User> = {\n  readonly id: number;\n  readonly name: string;\n  readonly email: string;\n};';
+      }
+
+      setCompileOutput({
+        error: false,
+        msg: `✓ Shifted Type output:\n${outputStr}`
+      });
+      setLog(`✅ Mapped Type loop generated ${selectedTransform} schema successfully.`);
+    } else {
+      // conditional
+      const deviceStr = roleInput === 'Developer' ? '"Laptop"' : '"Desktop"';
+      const cleanTypeStr = cleanTypeVal === 'string' ? 'string' : 'never';
+      setCompileOutput({
+        error: false,
+        msg: `✓ Evaluated Conditional Types:\n\n1. Device<"${roleInput}"> ➔ ${deviceStr}\n2. Clean<${cleanTypeVal}> ➔ ${cleanTypeStr}`
+      });
+      setLog(`✅ Conditional type evaluated rule check: T extends ... ? X : Y.`);
+    }
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Left Column Controls */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 min-h-[420px] md:col-span-1 flex flex-col justify-between">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">🎭 Shape Shifter</h4>
+
+            {/* Sub Tabs */}
+            <div className="space-y-1">
+              <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Shifter Mode</span>
+              <div className="flex flex-col gap-1.5">
+                {[
+                  { key: 'mapped', label: '🪄 Mapped Types' },
+                  { key: 'conditional', label: '🎭 Conditional Types' }
+                ].map(tab => (
+                  <button
+                    key={tab.key}
+                    onClick={() => handleSubTabSelect(tab.key)}
+                    className={`py-2 px-3 text-left text-xs rounded-lg border cursor-pointer transition ${
+                      activeSubTab === tab.key
+                        ? 'bg-slate-900 border-slate-700 text-white font-bold'
+                        : 'border-slate-800 text-slate-400 hover:border-slate-750'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Config options */}
+            {activeSubTab === 'mapped' && (
+              <div className="space-y-3 pt-3 border-t border-slate-900">
+                <div className="space-y-1">
+                  <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Transform Target</span>
+                  <div className="flex flex-col gap-1.5">
+                    {['Nullable', 'Optional', 'Locked'].map(mode => (
+                      <button
+                        key={mode}
+                        onClick={() => { setSelectedTransform(mode); setCompileOutput(null); }}
+                        className={`py-1.5 px-3 text-left text-xs rounded border cursor-pointer transition ${
+                          selectedTransform === mode ? 'bg-sky-955/20 border-primary text-primary font-bold' : 'border-slate-850 text-slate-450'
+                        }`}
+                      >
+                        {mode === 'Nullable' ? 'Nullable<User>' : mode === 'Optional' ? 'Optional<User>' : 'Locked (Readonly)'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <button onClick={runShifterTest} className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer">
+                  Shift Shape
+                </button>
+              </div>
+            )}
+
+            {activeSubTab === 'conditional' && (
+              <div className="space-y-3 pt-3 border-t border-slate-900">
+                <div className="space-y-1">
+                  <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Evaluate Device Assignment</span>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => { setRoleInput('Developer'); setCompileOutput(null); }}
+                      className={`flex-1 py-1.5 text-[9px] font-bold rounded border cursor-pointer transition ${
+                        roleInput === 'Developer' ? 'bg-sky-955/20 border-primary text-primary' : 'border-slate-850 text-slate-450'
+                      }`}
+                    >
+                      "Developer"
+                    </button>
+                    <button
+                      onClick={() => { setRoleInput('Tester'); setCompileOutput(null); }}
+                      className={`flex-1 py-1.5 text-[9px] font-bold rounded border cursor-pointer transition ${
+                        roleInput === 'Tester' ? 'bg-sky-955/20 border-primary text-primary' : 'border-slate-855 text-slate-450'
+                      }`}
+                    >
+                      "Tester"
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Clean nullable type</span>
+                  <select
+                    value={cleanTypeVal}
+                    onChange={e => { setCleanTypeVal(e.target.value); setCompileOutput(null); }}
+                    className="w-full bg-slate-950 border border-slate-900 rounded-lg px-2.5 py-1.5 text-[10px] text-white cursor-pointer"
+                  >
+                    <option value="string">string (valid)</option>
+                    <option value="null">null (cleared to never)</option>
+                    <option value="undefined">undefined (cleared to never)</option>
+                  </select>
+                </div>
+
+                <button onClick={runShifterTest} className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer">
+                  Evaluate Conditional
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="text-[9px] text-slate-500 italic mt-4 font-sans">
+            Mapped types iterate fields. Conditional types create branches.
+          </div>
+        </div>
+
+        {/* Right Output Console Columns */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 min-h-[420px] flex flex-col justify-between">
+          <div className="space-y-4 flex-1 flex flex-col">
+            {/* Header */}
+            <div className="flex border-b border-slate-900 justify-between items-center pb-2">
+              <span className="text-xs font-bold text-slate-400 font-sans">
+                📄 shifter.ts
+              </span>
+              <span className="text-[8px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 uppercase">
+                {activeSubTab} sandbox
+              </span>
+            </div>
+
+            {/* Diagnostic Console Panel */}
+            <div className="flex-1 bg-slate-950 border border-slate-900 rounded-xl p-4 font-mono text-[10px] min-h-[260px] flex flex-col justify-between">
+              <div className="space-y-3">
+                {/* Code Preview */}
+                <div className="text-slate-400 bg-slate-900/30 p-3 rounded-lg border border-slate-900 leading-normal">
+                  {activeSubTab === 'mapped' ? (
+                    <>
+                      <span className="text-purple-400 font-bold">interface</span> User {'{'} id: number; name: string; email: string; {'}'}
+                      <div className="mt-2 text-slate-555">// Mapped Type Definition:</div>
+                      {selectedTransform === 'Nullable' && (
+                        <span>type Nullable&lt;T&gt; = {'{'} [K in keyof T]: T[K] | null; {'}'};</span>
+                      )}
+                      {selectedTransform === 'Optional' && (
+                        <span>type Optional&lt;T&gt; = {'{'} [K in keyof T]?: T[K]; {'}'};</span>
+                      )}
+                      {selectedTransform === 'Locked' && (
+                        <span>type Locked&lt;T&gt; = {'{'} readonly [K in keyof T]: T[K]; {'}'};</span>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-purple-400 font-bold">type</span> Device&lt;T&gt; = T <span className="text-purple-400">extends</span> "Developer" ? "Laptop" : "Desktop";
+                      <div className="mt-1">
+                        <span className="text-purple-400 font-bold">type</span> Clean&lt;T&gt; = T <span className="text-purple-400">extends</span> null | undefined ? never : T;
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                {/* Outputs */}
+                {compileOutput && (
+                  <div className="p-3 border border-emerald-500/20 bg-emerald-950/10 rounded-lg text-emerald-455 whitespace-pre-wrap">
+                    {compileOutput.msg}
+                  </div>
+                )}
+              </div>
+
+              {/* Memory Aid */}
+              <div className="text-[8px] text-slate-500 font-sans border-t border-slate-900 pt-3 flex justify-between">
+                <span>🎭 Mapped types loop properties; Conditional types branch outputs.</span>
+                <span>tsc version 5.0+</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 106. AI Introduction Demo (Episode 106)
+function AiIntroDemo() {
+  const [selectedTask, setSelectedTask] = useState('Write Email');
+  const [activeTab, setActiveTab] = useState('compare'); // 'compare', 'hierarchy'
+  
+  // Hierarchy state
+  const [selectedNode, setSelectedNode] = useState('ChatGPT');
+
+  const [compareResult, setCompareResult] = useState(null);
+  const [log, setLog] = useState('Trigger task comparison to see Search vs GenAI.');
+
+  const handleTaskSelect = (task) => {
+    setSelectedTask(task);
+    setCompareResult(null);
+  };
+
+  const handleRunTask = () => {
+    let google = '';
+    let ai = '';
+
+    if (selectedTask === 'Write Email') {
+      google = '🔍 Links found:\n1. templates.com/leave-emails (Link)\n2. how-to-write-sick-leave.html (Link)\nSnippet: "Dear Boss, I am sick..."';
+      ai = '🤖 Generated Email:\n\nSubject: Sick Leave Request - Satya\n\nDear Manager,\n\nI am writing to inform you that I am unwell and unable to attend work today. I will keep you updated on my recovery.\n\nBest regards,\nSatya';
+    } else if (selectedTask === 'Explain React') {
+      google = '🔍 Links found:\n1. react.dev (Official Docs)\n2. wikipedia.org/wiki/React_(software) (Link)\nSnippet: "React is a free front-end JavaScript library..."';
+      ai = '🤖 AI Explanation:\n\nReact is like a LEGO set for web apps. Instead of rebuilding the entire house when you change a window, React only updates that single component using the Virtual DOM.';
+    } else if (selectedTask === 'Fix Bug') {
+      google = '🔍 Links found:\n1. stackoverflow.com/questions/cannot-read-properties-of-undefined (Link)\nSnippet: "You can fix this by using optional chaining (?.)..."';
+      ai = '🤖 AI Fix:\n\nOriginal: user.profile.name\nFixed: user?.profile?.name\n\nWhy: Added optional chaining to prevent runtime crashes if profile is undefined.';
+    } else {
+      google = '🔍 Links found:\n1. translate.google.com/?text=Hello (Link)\n2. dictionary.telugu/namaskaram (Link)\nSnippet: "Hello in Telugu is Namaskaram."';
+      ai = '🤖 AI Contextual Translation:\n\nEnglish: "Hello, how are you?"\nTelugu: "నమస్కారం, మీరు ఎలా ఉన్నారు?"\n\nNote: Translated with appropriate formal respect.';
+    }
+
+    setCompareResult({ google, ai });
+    setLog(`Compared Search vs AI for task: ${selectedTask}`);
+  };
+
+  const hierarchyNodes = {
+    AI: { title: 'Artificial Intelligence', desc: 'The entire planet. Any machine performing human-like tasks (decision making, vision, translation).' },
+    ML: { title: 'Machine Learning', desc: 'The country. Algorithms that learn from data patterns without explicit rule programming.' },
+    DL: { title: 'Deep Learning', desc: 'The state. Multilayer neural networks mimicking the human brain (deep representations).' },
+    LLM: { title: 'Large Language Models', desc: 'The city. Models trained on billions of parameters to comprehend and write human language.' },
+    ChatGPT: { title: 'ChatGPT', desc: 'The house. A specific user assistant app built on top of GPT models.' }
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Selector Tabs */}
+      <div className="flex border-b border-slate-900 pb-2 gap-2">
+        <button
+          onClick={() => setActiveTab('compare')}
+          className={`py-1.5 px-3 text-xs font-bold rounded-lg cursor-pointer ${
+            activeTab === 'compare' ? 'bg-primary text-slate-950 font-bold' : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          🔍 Search vs AI Employee
+        </button>
+        <button
+          onClick={() => setActiveTab('hierarchy')}
+          className={`py-1.5 px-3 text-xs font-bold rounded-lg cursor-pointer ${
+            activeTab === 'hierarchy' ? 'bg-primary text-slate-950 font-bold' : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          🌍 The AI Family hierarchy
+        </button>
+      </div>
+
+      {activeTab === 'compare' && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Controls */}
+          <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-1 flex flex-col justify-between">
+            <div className="space-y-4">
+              <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">🤖 Task Manager</h4>
+              <div className="flex flex-col gap-1.5">
+                {['Write Email', 'Explain React', 'Fix Bug', 'Translate Telugu'].map(task => (
+                  <button
+                    key={task}
+                    onClick={() => handleTaskSelect(task)}
+                    className={`py-2 px-3 text-left text-xs rounded-lg border cursor-pointer transition ${
+                      selectedTask === task ? 'bg-slate-900 border-slate-700 text-white font-bold' : 'border-slate-800 text-slate-450 hover:border-slate-750'
+                    }`}
+                  >
+                    {task === 'Write Email' ? '📧 Write Email' : task === 'Explain React' ? '⚛️ Explain React' : task === 'Fix Bug' ? '🐛 Fix Bug' : '🌍 Translate Telugu'}
+                  </button>
+                ))}
+              </div>
+              <button onClick={handleRunTask} className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer">
+                Submit to Workspace
+              </button>
+            </div>
+            <div className="text-[9px] text-slate-555 mt-4">
+              AI generates synthesised responses from pattern learning; Google retrieves links.
+            </div>
+          </div>
+
+          {/* Side-by-Side Outputs */}
+          <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Google Search Column */}
+              <div className="space-y-2">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">🔍 Google Search Output</span>
+                <div className="bg-slate-950 border border-slate-900 rounded-lg p-3.5 font-mono text-[10px] text-slate-400 min-h-[220px] whitespace-pre-wrap leading-relaxed">
+                  {compareResult ? compareResult.google : 'Waiting for query submission...'}
+                </div>
+              </div>
+
+              {/* Generative AI Column */}
+              <div className="space-y-2">
+                <span className="text-[10px] font-bold text-primary uppercase tracking-wider block">🤖 AI Employee Output</span>
+                <div className="bg-slate-950 border border-slate-900 rounded-lg p-3.5 font-mono text-[10px] text-emerald-400 min-h-[220px] whitespace-pre-wrap leading-relaxed">
+                  {compareResult ? compareResult.ai : 'Waiting for query submission...'}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'hierarchy' && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Hierarchy map */}
+          <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-1 space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">🌍 Family Hierarchy</h4>
+            <div className="flex flex-col gap-1.5">
+              {['AI', 'ML', 'DL', 'LLM', 'ChatGPT'].map(node => (
+                <button
+                  key={node}
+                  onClick={() => setSelectedNode(node)}
+                  className={`py-2 px-3 text-left text-xs rounded-lg border cursor-pointer transition ${
+                    selectedNode === node ? 'bg-slate-900 border-slate-700 text-white font-bold' : 'border-slate-800 text-slate-450 hover:border-slate-750'
+                  }`}
+                >
+                  {node === 'AI' ? '🪐 Artificial Intelligence' : node === 'ML' ? '🌍 Machine Learning' : node === 'DL' ? '🗺️ Deep Learning' : node === 'LLM' ? '🏙️ Large Language Model' : '🏡 ChatGPT (Application)'}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Node detail display */}
+          <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 flex flex-col justify-between">
+            <div className="space-y-3">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Scope Analysis</span>
+              <div className="bg-slate-950 border border-slate-900 rounded-lg p-5 min-h-[200px] flex flex-col justify-center">
+                <h3 className="text-lg font-bold text-primary mb-1">{hierarchyNodes[selectedNode].title}</h3>
+                <p className="text-slate-400 text-xs leading-relaxed">{hierarchyNodes[selectedNode].desc}</p>
+              </div>
+            </div>
+            <div className="text-[9px] text-slate-500 italic mt-4">
+              *ChatGPT is one product, not the entire field of AI.
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 107. AI Hierarchy Demo (Episode 107)
+function AiHierarchyDemo() {
+  const [activeSubTab, setActiveSubTab] = useState('elevator'); // 'elevator', 'rules-vs-ml'
+  const [currentFloor, setCurrentFloor] = useState(5); // 1, 2, 3, 4, 5
+  
+  // Rules vs ML states
+  const [inputEmail, setInputEmail] = useState('Congratulations! You won a $1,000,000 lottery today!');
+  const [processingMode, setProcessingMode] = useState('traditional'); // 'traditional', 'ml'
+  const [diagnostics, setDiagnostics] = useState(null);
+
+  const [log, setLog] = useState('Welcome to CodeVerse AI Division. Take the elevator!');
+
+  const handleFloorSelect = (floor) => {
+    setCurrentFloor(floor);
+    setLog(`Elevator arrived at Floor ${floor}.`);
+  };
+
+  const handleTestEmail = () => {
+    if (processingMode === 'traditional') {
+      // simple keyword check
+      const isSpam = inputEmail.toLowerCase().includes('lottery');
+      setDiagnostics({
+        rulesUsed: 'if (text.includes("lottery")) return "SPAM"; else return "INBOX";',
+        result: isSpam ? '🚨 SPAM DETECTED' : '✓ INBOX (Bypassed static keyword check)',
+        note: isSpam 
+          ? 'Passed: Blocked because of keyword "lottery".' 
+          : '⚠️ Missed: If sender wrote "l0tt3ry", traditional rules will bypass it!'
+      });
+      setLog('Evaluated traditional static rule check.');
+    } else {
+      // ML pattern check
+      const spamTokens = ['lottery', 'won', 'congratulations', '$', 'free'];
+      let matches = 0;
+      inputEmail.toLowerCase().split(/\s+/).forEach(word => {
+        if (spamTokens.some(t => word.includes(t))) matches++;
+      });
+      const score = Math.min(100, Math.round((matches / 3) * 100));
+      setDiagnostics({
+        rulesUsed: 'Model learns probability vectors from thousands of sample spam emails.',
+        result: score > 50 ? `🚨 SPAM (Probability: ${score}%)` : `✓ INBOX (Probability: ${score}%)`,
+        note: 'ML model learns semantic relationship patterns (like "won", "$", etc.) rather than a single static word.'
+      });
+      setLog('Evaluated Machine Learning probability pattern recognition.');
+    }
+  };
+
+  const floorData = {
+    5: { name: 'Floor 5: ChatGPT Team', role: 'Application layer (built on LLMs). WhatsApp of AI models.', focus: 'User Experience, APIs, Prompt Engineering' },
+    4: { name: 'Floor 4: Large Language Models (LLMs)', role: 'Language specialists. Trained on massive text corpuses.', focus: 'Transformer architecture, next-token prediction, context windows' },
+    3: { name: 'Floor 3: Deep Learning Division', role: 'Neural networks mimicking brain structures.', focus: 'Backpropagation, deep layers, image/speech arrays' },
+    2: { name: 'Floor 2: Machine Learning Division', role: 'Data + Answers ➔ Model learns rules.', focus: 'Pattern recognition, supervised/unsupervised training' },
+    1: { name: 'Floor 1: Artificial Intelligence (AI)', role: 'Broadest umbrella. Machines doing smart tasks.', focus: 'Search algorithms, chess heuristics, natural language processing' }
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Sub Tabs */}
+      <div className="flex border-b border-slate-900 pb-2 gap-2">
+        <button
+          onClick={() => { setActiveSubTab('elevator'); setDiagnostics(null); }}
+          className={`py-1.5 px-3 text-xs font-bold rounded-lg cursor-pointer ${
+            activeSubTab === 'elevator' ? 'bg-primary text-slate-950 font-bold' : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          🏢 Corporate elevator
+        </button>
+        <button
+          onClick={() => { setActiveSubTab('rules-vs-ml'); setDiagnostics(null); }}
+          className={`py-1.5 px-3 text-xs font-bold rounded-lg cursor-pointer ${
+            activeSubTab === 'rules-vs-ml' ? 'bg-primary text-slate-950 font-bold' : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          ⚙️ Rules vs Machine Learning
+        </button>
+      </div>
+
+      {activeSubTab === 'elevator' && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Elevator Panel */}
+          <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-1 flex flex-col justify-between">
+            <div className="space-y-4">
+              <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">🏢 Elevator Console</h4>
+              <div className="flex flex-col gap-2">
+                {[5, 4, 3, 2, 1].map(floor => (
+                  <button
+                    key={floor}
+                    onClick={() => handleFloorSelect(floor)}
+                    className={`py-2.5 px-4 text-left text-xs font-mono rounded-lg border cursor-pointer transition ${
+                      currentFloor === floor 
+                        ? 'bg-primary border-primary text-slate-950 font-bold' 
+                        : 'border-slate-800 text-slate-400 hover:border-slate-750'
+                    }`}
+                  >
+                    L{floor} - {floor === 5 ? 'ChatGPT Application' : floor === 4 ? 'LLM Models' : floor === 3 ? 'Deep Learning' : floor === 2 ? 'Machine Learning' : 'AI Umbrella'}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="text-[9px] text-slate-500 italic mt-4">
+              Each floor is a subset of the floor below it.
+            </div>
+          </div>
+
+          {/* Department Floor details */}
+          <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 flex flex-col justify-between min-h-[300px]">
+            <div className="space-y-4">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Floor Status Indicator</span>
+              <div className="bg-slate-950 border border-slate-900 rounded-lg p-6">
+                <h3 className="text-lg font-bold text-primary mb-1">{floorData[currentFloor].name}</h3>
+                <div className="text-xs text-slate-400 mt-2 font-mono">{floorData[currentFloor].role}</div>
+                <div className="text-[10px] text-sky-400 font-sans mt-4 bg-sky-955/10 border border-sky-900/30 p-2.5 rounded">
+                  <strong>Focus Areas:</strong> {floorData[currentFloor].focus}
+                </div>
+              </div>
+            </div>
+            <div className="text-[9px] text-slate-555 mt-4">
+              CodeVerse Division Network • Floor {currentFloor} Security Level verified.
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeSubTab === 'rules-vs-ml' && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Inputs Column */}
+          <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-1 flex flex-col justify-between">
+            <div className="space-y-4">
+              <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">⚙️ Spam Classifier Config</h4>
+              
+              <div className="space-y-1">
+                <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Email Text</span>
+                <textarea
+                  value={inputEmail}
+                  onChange={e => { setInputEmail(e.target.value); setDiagnostics(null); }}
+                  rows={3}
+                  className="w-full bg-slate-950 border border-slate-900 rounded-lg px-2.5 py-1.5 text-[10px] text-white font-mono"
+                  placeholder="Enter email to test..."
+                />
+              </div>
+
+              <div className="space-y-1">
+                <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Processing Engine</span>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => { setProcessingMode('traditional'); setDiagnostics(null); }}
+                    className={`flex-1 py-1.5 text-[9px] font-bold rounded border cursor-pointer transition ${
+                      processingMode === 'traditional' ? 'bg-sky-955/20 border-primary text-primary' : 'border-slate-850 text-slate-450'
+                    }`}
+                  >
+                    Static Rules
+                  </button>
+                  <button
+                    onClick={() => { setProcessingMode('ml'); setDiagnostics(null); }}
+                    className={`flex-1 py-1.5 text-[9px] font-bold rounded border cursor-pointer transition ${
+                      processingMode === 'ml' ? 'bg-sky-955/20 border-primary text-primary' : 'border-slate-850 text-slate-450'
+                    }`}
+                  >
+                    ML Classifier
+                  </button>
+                </div>
+              </div>
+
+              <button onClick={handleTestEmail} className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer">
+                Evaluate Email
+              </button>
+            </div>
+            <div className="text-[9px] text-slate-555 mt-4">
+              Spam classification models demonstrate pattern-matching vs keyword-matching.
+            </div>
+          </div>
+
+          {/* Output Results Column */}
+          <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 flex flex-col justify-between min-h-[300px]">
+            <div className="space-y-4">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Classification Console</span>
+              <div className="bg-slate-950 border border-slate-900 rounded-lg p-5 font-mono text-[10px] text-slate-400 min-h-[200px] flex flex-col justify-between">
+                {diagnostics ? (
+                  <div className="space-y-3">
+                    <div>
+                      <span className="text-slate-500 font-bold">Ruleset Pattern:</span>
+                      <div className="text-slate-300 bg-slate-900/40 p-2 rounded border border-slate-900 mt-1">{diagnostics.rulesUsed}</div>
+                    </div>
+                    <div>
+                      <span className="text-slate-500 font-bold">Result:</span>
+                      <div className="text-lg font-bold mt-0.5 text-white">{diagnostics.result}</div>
+                    </div>
+                    <div className="text-[9px] text-sky-400/80 bg-sky-955/5 p-2 rounded border border-sky-950/20">
+                      {diagnostics.note}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-slate-500 italic flex items-center justify-center h-48">
+                    Submit an email to view classifier execution steps...
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 108. AI Tokens Demo (Episode 108)
+function AiTokensDemo() {
+  const [activeSubTab, setActiveSubTab] = useState('tokenizer'); // 'tokenizer', 'predictor'
+  const [customText, setCustomText] = useState('I love TypeScript and ChatGPT!');
+  
+  // Predictor states
+  const [currentPromptKey, setCurrentPromptKey] = useState('React'); // 'React', 'France'
+  const [generationSteps, setGenerationSteps] = useState(['React', 'is', 'a']);
+  const [selectedNextCandidate, setSelectedNextCandidate] = useState('library');
+
+  const [log, setLog] = useState('Type text to watch it tokenize or switch tabs to predict.');
+
+  const getTokens = (text) => {
+    // Basic mock sub-word tokenizer splitter
+    const rawWords = text.split(/(\s+)/);
+    const result = [];
+    rawWords.forEach(word => {
+      if (word.trim() === '') {
+        // space
+        return;
+      }
+      // split complex words
+      if (word.toLowerCase().includes('typescript')) {
+        result.push('Type');
+        result.push('Script');
+      } else if (word.toLowerCase().includes('chatgpt')) {
+        result.push('Chat');
+        result.push('GPT');
+      } else if (word.endsWith('!')) {
+        result.push(word.slice(0, -1));
+        result.push('!');
+      } else {
+        result.push(word);
+      }
+    });
+    return result;
+  };
+
+  const getPredictorCandidates = () => {
+    const fullText = generationSteps.join(' ').toLowerCase();
+    if (fullText.includes('library') || fullText.includes('framework') || fullText.includes('tool')) {
+      return [
+        { token: 'for', prob: 65 },
+        { token: 'developed', prob: 25 },
+        { token: 'to', prob: 10 }
+      ];
+    }
+    if (fullText.includes('paris')) {
+      // France prompt complete
+      return [
+        { token: '.', prob: 80 },
+        { token: ',', prob: 15 },
+        { token: 'and', prob: 5 }
+      ];
+    }
+
+    if (currentPromptKey === 'React') {
+      return [
+        { token: 'library', prob: 70 },
+        { token: 'framework', prob: 20 },
+        { token: 'tool', prob: 10 }
+      ];
+    } else {
+      // France capital
+      return [
+        { token: 'Paris', prob: 95 },
+        { token: 'London', prob: 3 },
+        { token: 'Berlin', prob: 2 }
+      ];
+    }
+  };
+
+  const handleResetPredictor = (key) => {
+    setCurrentPromptKey(key);
+    if (key === 'React') {
+      setGenerationSteps(['React', 'is', 'a']);
+      setSelectedNextCandidate('library');
+    } else {
+      setGenerationSteps(['The', 'capital', 'of', 'France', 'is']);
+      setSelectedNextCandidate('Paris');
+    }
+    setLog(`Reset predictor to prompt category: ${key}`);
+  };
+
+  const handleAppendToken = () => {
+    const updated = [...generationSteps, selectedNextCandidate];
+    setGenerationSteps(updated);
+    
+    // Auto-select top candidate from the new list
+    const newCandidates = getPredictorCandidates();
+    const topCand = newCandidates ? newCandidates[0].token : '.';
+    setSelectedNextCandidate(topCand);
+
+    setLog(`Appended token "${selectedNextCandidate}" to sequence context.`);
+  };
+
+  const tokens = getTokens(customText);
+  const candidates = getPredictorCandidates();
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Sub Tabs */}
+      <div className="flex border-b border-slate-900 pb-2 gap-2">
+        <button
+          onClick={() => setActiveSubTab('tokenizer')}
+          className={`py-1.5 px-3 text-xs font-bold rounded-lg cursor-pointer ${
+            activeSubTab === 'tokenizer' ? 'bg-primary text-slate-950 font-bold' : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          🧩 Tokenizer Visualizer
+        </button>
+        <button
+          onClick={() => setActiveSubTab('predictor')}
+          className={`py-1.5 px-3 text-xs font-bold rounded-lg cursor-pointer ${
+            activeSubTab === 'predictor' ? 'bg-primary text-slate-950 font-bold' : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          🧱 Next Token Predictor
+        </button>
+      </div>
+
+      {activeSubTab === 'tokenizer' && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Inputs */}
+          <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-1 space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">🧩 Input Sentence</h4>
+            <textarea
+              value={customText}
+              onChange={e => setCustomText(e.target.value)}
+              rows={4}
+              className="w-full bg-slate-950 border border-slate-900 rounded-lg px-2.5 py-1.5 text-xs text-white"
+              placeholder="Type anything to see how it splits..."
+            />
+            <div className="text-[9px] text-slate-555">
+              Notice how words like "TypeScript" split into separate tokens: [Type] and [Script].
+            </div>
+          </div>
+
+          {/* Tokens Visualizer panel */}
+          <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 flex flex-col justify-between">
+            <div className="space-y-4">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Token Block Stream ({tokens.length} tokens)</span>
+              
+              <div className="flex flex-wrap gap-2 bg-slate-950 border border-slate-900 rounded-lg p-5 min-h-[160px] items-start content-start">
+                {tokens.map((token, idx) => {
+                  const colors = [
+                    'bg-sky-500/10 border-sky-400/30 text-sky-400',
+                    'bg-emerald-500/10 border-emerald-400/30 text-emerald-400',
+                    'bg-purple-500/10 border-purple-400/30 text-purple-400',
+                    'bg-amber-500/10 border-amber-400/30 text-amber-400'
+                  ];
+                  const style = colors[idx % colors.length];
+                  return (
+                    <span key={idx} className={`px-2 py-1 text-xs font-mono rounded border ${style}`}>
+                      {token}
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="text-[9px] text-slate-500 italic mt-4">
+              *Model tokenizers convert text to numerical IDs before processing.
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeSubTab === 'predictor' && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Controls */}
+          <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-1 space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">🧱 Predictor Console</h4>
+            
+            <div className="space-y-1">
+              <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Target Prompt</span>
+              <div className="flex flex-col gap-1.5">
+                <button
+                  onClick={() => handleResetPredictor('React')}
+                  className={`py-1.5 px-3 text-left text-xs rounded border cursor-pointer ${
+                    currentPromptKey === 'React' ? 'bg-sky-955/20 border-primary text-primary font-bold' : 'border-slate-850 text-slate-450'
+                  }`}
+                >
+                  "React is a..."
+                </button>
+                <button
+                  onClick={() => handleResetPredictor('France')}
+                  className={`py-1.5 px-3 text-left text-xs rounded border cursor-pointer ${
+                    currentPromptKey === 'France' ? 'bg-sky-955/20 border-primary text-primary font-bold' : 'border-slate-850 text-slate-450'
+                  }`}
+                >
+                  "The capital of France is..."
+                </button>
+              </div>
+            </div>
+
+            {/* Candidates */}
+            <div className="space-y-2 pt-2 border-t border-slate-900">
+              <span className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block">Select Next Token Candidate</span>
+              <div className="space-y-1.5">
+                {candidates.map((item, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => setSelectedNextCandidate(item.token)}
+                    className={`w-full p-2 text-left rounded border flex justify-between items-center cursor-pointer transition ${
+                      selectedNextCandidate === item.token 
+                        ? 'bg-emerald-955/20 border-emerald-500 text-emerald-400 font-bold' 
+                        : 'border-slate-850 text-slate-400 hover:border-slate-800'
+                    }`}
+                  >
+                    <span className="text-xs font-mono">"{item.token}"</span>
+                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-900 text-slate-400">
+                      {item.prob}%
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <button onClick={handleAppendToken} className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer">
+              Append Chosen Token
+            </button>
+          </div>
+
+          {/* Context Sequence Output */}
+          <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 flex flex-col justify-between min-h-[300px]">
+            <div className="space-y-4">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Current Context Buffer (Incremental Generation)</span>
+              
+              <div className="bg-slate-950 border border-slate-900 rounded-lg p-5 font-mono min-h-[160px]">
+                <div className="text-slate-450 leading-relaxed text-sm">
+                  {generationSteps.map((word, idx) => (
+                    <span key={idx} className="mr-1.5 text-white underline decoration-slate-800">
+                      {word}
+                    </span>
+                  ))}
+                  <span className="animate-pulse font-bold text-primary">_</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="text-[9px] text-slate-500 italic mt-4">
+              *The next word is predicted iteratively and appended back to the input prompt context window.
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 109. AI Context Window Demo (Episode 109)
+function AiContextDemo() {
+  const [messages, setMessages] = useState([
+    { id: 1, text: 'User: My favorite language is C#.', tokens: 30 },
+    { id: 2, text: 'AI: That is a great choice! C# is powerful.', tokens: 25 }
+  ]);
+  const [log, setLog] = useState('Workspace initialized. Context space is empty.');
+
+  // Predefined next turns to add
+  const pool = [
+    { text: 'User: Explain dependency injection patterns.', tokens: 25 },
+    { text: 'AI: DI is a design pattern that passes dependencies.', tokens: 30 },
+    { text: 'User: Uploaded details.pdf (system architecture layout).', tokens: 40 },
+    { text: 'User: Explain asynchronous programming rules.', tokens: 25 }
+  ];
+
+  const handleAddMessage = () => {
+    const nextIdx = messages.filter(m => m.id > 2).length;
+    if (nextIdx >= pool.length) {
+      setLog('No more simulation turns available in pool. Reset to start over.');
+      return;
+    }
+    const item = pool[nextIdx];
+    const newMsg = {
+      id: messages.length + 1,
+      text: item.text,
+      tokens: item.tokens
+    };
+    setMessages(prev => [...prev, newMsg]);
+    setLog(`Added message: "${item.text.substring(0, 30)}..." (${item.tokens} tokens).`);
+  };
+
+  const handleReset = () => {
+    setMessages([
+      { id: 1, text: 'User: My favorite language is C#.', tokens: 30 },
+      { id: 2, text: 'AI: That is a great choice! C# is powerful.', tokens: 25 }
+    ]);
+    setLog('Reset conversation context history to initial state.');
+  };
+
+  // Calculate limits (Max: 100 tokens)
+  const LIMIT = 100;
+  
+  // Calculate which messages fit starting from the newest
+  const processedMessages = [];
+  let runningSum = 0;
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const msg = messages[i];
+    const fits = (runningSum + msg.tokens) <= LIMIT;
+    if (fits) {
+      runningSum += msg.tokens;
+    }
+    processedMessages.unshift({
+      ...msg,
+      active: fits
+    });
+  }
+
+  const isFavLanguageActive = processedMessages.find(m => m.id === 1)?.active;
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Controls Column */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-1 flex flex-col justify-between">
+          <div className="space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">🏢 Meeting Room Controls</h4>
+            <div className="space-y-3">
+              <div>
+                <span className="text-[10px] font-bold text-slate-400 uppercase block mb-1">Max capacity limit</span>
+                <div className="h-2 bg-slate-900 rounded-full overflow-hidden">
+                  <div 
+                    className={`h-full transition-all duration-300 ${runningSum > LIMIT ? 'bg-red-500' : runningSum > 80 ? 'bg-amber-500' : 'bg-emerald-500'}`} 
+                    style={{ width: `${Math.min(100, (runningSum / LIMIT) * 100)}%` }} 
+                  />
+                </div>
+                <div className="flex justify-between text-[9px] text-slate-500 mt-1">
+                  <span>Usage: {runningSum} / {LIMIT} Tokens</span>
+                  <span>100% Max</span>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <button
+                  onClick={handleAddMessage}
+                  className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer"
+                >
+                  💬 Add Next Conversational Turn
+                </button>
+                <button
+                  onClick={handleReset}
+                  className="w-full py-2 bg-slate-900 border border-slate-800 text-slate-400 font-bold text-xs rounded-lg hover:text-white cursor-pointer"
+                >
+                  🔄 Reset History
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Test query button and output simulation */}
+          <div className="pt-4 border-t border-slate-900 space-y-2">
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Ask AI: "What is Satya's favorite language?"</span>
+            <div className="bg-slate-950 border border-slate-900 rounded-lg p-3 font-mono text-[10px] leading-relaxed">
+              {isFavLanguageActive ? (
+                <div className="text-emerald-400">
+                  🤖 "Satya's favorite programming language is C#, as mentioned at the beginning of our chat."
+                </div>
+              ) : (
+                <div className="text-amber-500">
+                  🤖 "I don't know Satya's favorite language. That information is outside my current context window."
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Message Board visualizer */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 space-y-4 flex flex-col justify-between">
+          <div className="space-y-3">
+            <div className="flex justify-between items-center">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Conversation Context Board</span>
+              <span className="text-[9px] text-slate-555">Oldest top • Newest bottom</span>
+            </div>
+
+            <div className="space-y-2.5 bg-slate-950 border border-slate-900 rounded-lg p-4 min-h-[220px]">
+              {processedMessages.map((msg) => (
+                <div 
+                  key={msg.id} 
+                  className={`p-3 rounded-lg border transition ${
+                    msg.active 
+                      ? 'bg-slate-900/60 border-slate-800 text-slate-350' 
+                      : 'bg-red-950/10 border-red-900/20 text-slate-600 line-through opacity-55'
+                  }`}
+                >
+                  <div className="flex justify-between items-center text-[10px] font-mono mb-1">
+                    <span className={msg.active ? 'text-primary font-bold' : 'text-red-800 font-bold'}>
+                      {msg.active ? '✓ In Context' : '🪑 Evicted (No Seats)'}
+                    </span>
+                    <span className="text-slate-500">
+                      {msg.tokens} tokens
+                    </span>
+                  </div>
+                  <p className="text-[11px] font-sans break-words">{msg.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="text-[9px] text-slate-555">
+            *Once total tokens cross 100, the oldest message block gets evicted from the context window, shifting memory.
+          </div>
+        </div>
+      </div>
+
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 110. AI Embeddings Demo (Episode 110)
+function AiEmbeddingsDemo() {
+  const [activeSubTab, setActiveSubTab] = useState('generator'); // 'generator', 'comparison'
+  const [queryText, setQueryText] = useState('vacation rules');
+  const [log, setLog] = useState('Type queries to calculate vectors and compare lookup models.');
+
+  // Pre-calculated simulated mock embedding coordinates
+  const getMockEmbedding = (text) => {
+    const val = text.toLowerCase();
+    if (val.includes('vacation') || val.includes('leave') || val.includes('holiday')) {
+      return [0.82, -0.15, 0.44];
+    }
+    if (val.includes('react') || val.includes('program') || val.includes('code') || val.includes('ts')) {
+      return [0.12, 0.91, -0.32];
+    }
+    if (val.includes('car') || val.includes('lease') || val.includes('vehicle') || val.includes('automobile')) {
+      return [-0.75, -0.42, 0.51];
+    }
+    // general fallback
+    return [0.05, 0.05, 0.05];
+  };
+
+  const currentVector = getMockEmbedding(queryText);
+
+  // Database of documents
+  const docDb = [
+    { title: 'Leave Policy.pdf', keywordTags: ['leave', 'policy', 'hr'], vector: [0.85, -0.12, 0.40] },
+    { title: 'React Coding Guidelines.pdf', keywordTags: ['react', 'coding', 'guidelines'], vector: [0.10, 0.88, -0.35] },
+    { title: 'Car Lease Agreement.pdf', keywordTags: ['car', 'lease', 'agreement', 'finance'], vector: [-0.72, -0.45, 0.55] }
+  ];
+
+  // Helper to compute dot product
+  const computeSimilarity = (v1, v2) => {
+    const dot = v1[0]*v2[0] + v1[1]*v2[1] + v1[2]*v2[2];
+    const mag1 = Math.sqrt(v1[0]*v1[0] + v1[1]*v1[1] + v1[2]*v1[2]);
+    const mag2 = Math.sqrt(v2[0]*v2[0] + v2[1]*v2[1] + v2[2]*v2[2]);
+    if (mag1 === 0 || mag2 === 0) return 0;
+    const score = dot / (mag1 * mag2);
+    return Math.max(0, Math.min(100, Math.round(score * 100)));
+  };
+
+  // Keyword lookup results
+  const getKeywordResults = () => {
+    const terms = queryText.toLowerCase().split(/\s+/);
+    return docDb.filter(doc => 
+      terms.some(t => doc.keywordTags.includes(t) || doc.title.toLowerCase().includes(t))
+    );
+  };
+
+  // Semantic results
+  const getSemanticResults = () => {
+    return docDb.map(doc => {
+      const similarity = computeSimilarity(currentVector, doc.vector);
+      return {
+        ...doc,
+        similarity
+      };
+    }).sort((a, b) => b.similarity - a.similarity);
+  };
+
+  const keywordMatches = getKeywordResults();
+  const semanticMatches = getSemanticResults();
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Sub Tabs */}
+      <div className="flex border-b border-slate-900 pb-2 gap-2">
+        <button
+          onClick={() => setActiveSubTab('generator')}
+          className={`py-1.5 px-3 text-xs font-bold rounded-lg cursor-pointer ${
+            activeSubTab === 'generator' ? 'bg-primary text-slate-950 font-bold' : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          🔢 Embedding Vector Generator
+        </button>
+        <button
+          onClick={() => setActiveSubTab('comparison')}
+          className={`py-1.5 px-3 text-xs font-bold rounded-lg cursor-pointer ${
+            activeSubTab === 'comparison' ? 'bg-primary text-slate-950 font-bold' : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          🧲 Keyword vs Semantic Search
+        </button>
+      </div>
+
+      {activeSubTab === 'generator' && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Query input */}
+          <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-1 space-y-4">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">🧲 Text Input</h4>
+            <div className="space-y-3">
+              <div>
+                <label className="text-[9px] text-slate-555 font-bold uppercase tracking-wider block mb-1">Enter Phrase</label>
+                <input
+                  type="text"
+                  value={queryText}
+                  onChange={e => {
+                    setQueryText(e.target.value);
+                    setLog(`Recomputed embedding vector coordinates for "${e.target.value}".`);
+                  }}
+                  className="w-full bg-slate-950 border border-slate-900 rounded-lg px-2.5 py-1.5 text-xs text-white"
+                  placeholder="e.g. vacation rules"
+                />
+              </div>
+              
+              <div className="bg-slate-950 border border-slate-900 rounded-lg p-3 font-mono text-[10px] text-slate-400">
+                <span className="text-slate-500 font-bold">Try typing:</span>
+                <ul className="list-disc list-inside mt-1.5 space-y-1 text-slate-400">
+                  <li><button onClick={() => { setQueryText('holiday rules'); setLog('Coordinates updated.'); }} className="text-sky-400 hover:underline cursor-pointer">holiday rules</button></li>
+                  <li><button onClick={() => { setQueryText('javascript compiler'); setLog('Coordinates updated.'); }} className="text-sky-400 hover:underline cursor-pointer">javascript compiler</button></li>
+                  <li><button onClick={() => { setQueryText('automobile lease'); setLog('Coordinates updated.'); }} className="text-sky-400 hover:underline cursor-pointer">automobile lease</button></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          {/* Coordinate Vector output visualizer */}
+          <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 flex flex-col justify-between min-h-[250px]">
+            <div className="space-y-4">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Embedding Vector Output (3-Dimensional representation)</span>
+              
+              <div className="grid grid-cols-3 gap-3 bg-slate-950 border border-slate-900 rounded-lg p-5">
+                {currentVector.map((val, idx) => (
+                  <div key={idx} className="bg-slate-900 border border-slate-800 p-4 rounded-lg text-center">
+                    <span className="text-[9px] text-slate-500 font-mono block uppercase">Dim {idx + 1}</span>
+                    <span className="text-base font-bold font-mono text-primary">{val.toFixed(2)}</span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Graphical semantic placement representation */}
+              <div className="p-3 bg-sky-955/5 border border-sky-900/30 rounded-lg text-[10px] text-sky-400/90 leading-relaxed font-sans">
+                💡 <strong>Vector Placement:</strong> This coordinate locates the phrase's meaning. If coordinates are close, it tells the model they represent the same concept (like "holiday" and "vacation").
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeSubTab === 'comparison' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Keyword Search Matches */}
+          <div className="bg-[#0B0F19] border border-border rounded-xl p-5 space-y-4 flex flex-col justify-between min-h-[300px]">
+            <div className="space-y-3">
+              <div className="flex justify-between items-center">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Traditional Keyword Search</span>
+                <span className="text-[9px] text-red-500 font-mono">Regex Match</span>
+              </div>
+
+              <div className="bg-slate-950 border border-slate-900 rounded-lg p-4 space-y-2 min-h-[160px]">
+                <div className="text-[10px] text-slate-500 italic mb-2">Query: "{queryText}"</div>
+                {keywordMatches.length > 0 ? (
+                  keywordMatches.map((doc, idx) => (
+                    <div key={idx} className="p-2.5 rounded bg-slate-900 border border-slate-850 flex justify-between items-center">
+                      <span className="text-xs text-white font-mono">{doc.title}</span>
+                      <span className="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-bold uppercase">Match</span>
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-slate-600 italic text-[10px] text-center pt-8">
+                    ❌ No matches found. Exact keywords not in database!
+                  </div>
+                )}
+              </div>
+            </div>
+            <p className="text-[9px] text-slate-500 italic">
+              Searches for direct word matches. Bypasses synonyms like "holiday" or "vacation".
+            </p>
+          </div>
+
+          {/* Semantic Search Matches */}
+          <div className="bg-[#0B0F19] border border-border rounded-xl p-5 space-y-4 flex flex-col justify-between min-h-[300px]">
+            <div className="space-y-3">
+              <div className="flex justify-between items-center">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Semantic Vector Similarity</span>
+                <span className="text-[9px] text-emerald-500 font-mono">Cosine Match</span>
+              </div>
+
+              <div className="bg-slate-950 border border-slate-900 rounded-lg p-4 space-y-2.5 min-h-[160px]">
+                <div className="text-[10px] text-slate-500 italic mb-2">Query Vector: [{currentVector.join(', ')}]</div>
+                {semanticMatches.map((doc, idx) => {
+                  const isActive = doc.similarity > 70;
+                  return (
+                    <div 
+                      key={idx} 
+                      className={`p-2.5 rounded border transition flex justify-between items-center ${
+                        isActive 
+                          ? 'bg-emerald-955/10 border-emerald-500/30 text-emerald-400' 
+                          : 'bg-slate-900/60 border-slate-850 text-slate-500'
+                      }`}
+                    >
+                      <span className="text-xs font-mono">{doc.title}</span>
+                      <span className="text-[9px] font-bold font-mono">
+                        {doc.similarity}% Similarity
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            <p className="text-[9px] text-slate-500 italic">
+              Measures similarity of coordinates. Successfully pairs "vacation rules" with "Leave Policy.pdf" (85%+ Match).
+            </p>
+          </div>
+        </div>
+      )}
+
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
 
 
 

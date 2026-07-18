@@ -10325,13 +10325,1623 @@ export const episodes = [
   codeBlock: {
     language: 'javascript',
     filename: 'actions.ts',
-    code: '// Server Action — no API endpoint needed\\n\"use server\";\\nimport { revalidatePath } from \"next/cache\";\\n\\nexport async function saveContact(formData: FormData) {\\n  const name = formData.get(\"name\");\\n  const email = formData.get(\"email\");\\n\\n  await db.contact.create({\\n    data: { name, email }\\n  });\\n\\n  revalidatePath(\"/contacts\");\\n}\\n\\n// Usage in Client Component:\\n// <form action={saveContact}>\\n//   <input name=\"name\" />\\n//   <button>Submit</button>\\n// </form>'
+    code: '// Server Action — no API endpoint needed\n"use server";\nimport { revalidatePath } from "next/cache";\n\nexport async function saveContact(formData: FormData) {\n  const name = formData.get("name");\n  const email = formData.get("email");\n\n  await db.contact.create({\n    data: { name, email }\n  });\n\n  revalidatePath("/contacts");\n}\n\n// Usage in Client Component:\n// <form action={saveContact}>\n//   <input name="name" />\n//   <button>Submit</button>\n// </form>'
   },
   memoryTrick: {
     fontAwesomeIcon: 'Zap',
     analogy: 'The Internal Conveyor Belt',
     traditional: 'Over-engineered delivery: Booking a courier service with tracking ID, packaging, and delivery vehicle to send a parcel to the next room in the same building (API Route for internal mutations).',
     reactWay: 'Internal conveyor belt: Placing the parcel on the office belt (Server Action) ➔ it arrives at the destination room instantly, no courier, no tracking, no packaging overhead needed.'
+  }
+},
+{
+  id: 92,
+  slug: 'nextjs-form-status-action-state',
+  title: 'useFormStatus() & useActionState(): The Smart Reception Desk',
+  category: 'Next.js Basics',
+  difficulty: 'Medium',
+  readTime: '6 mins',
+  description: 'Prevent duplicate form submissions with useFormStatus() and display server validation results with useActionState() for professional UX.',
+  language: 'Next.js',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Delivery Network – Customer Service Center\n\nJunior Server Actions implement chesadu. Customer Registration Form ready chesadu. Name, Email, Password fields, Create Account button. Customer click chesadu. Nothing happens. Again click. Again. Database lo 5 users create ayyipoyaru.',
+      messageEnglish: 'CodeVerse Delivery Network – Customer Service Center\n\nJunior implemented Server Actions. Customer Registration Form is ready. The customer clicks Create Account. Nothing happens. Clicks again. And again. 5 duplicate records get created in the database.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Customer oka sari click chesadu. Kani database lo 5 records create ayyayi. Em jaruguthundi?',
+      messageEnglish: 'Sir... The customer clicked once, but 5 records got created in the database. What is happening?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Reception desk lo pending board pettaledu kada. Customer ki processing status kanipinchakapothe, impatient ga multiple times click chesthadu.',
+      messageEnglish: 'You did not put a Processing board at the reception desk. If the customer cannot see the processing status, they will impatiently click multiple times.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nDelivery Office lo customer parcel book chesadu. Receptionist process chesthunnadu kani customer ki information ledu. So again token, again form, again payment — 5 times. Manager navvadu: "Professional offices lo processing time lo board untundi: Processing... Please Wait."',
+      messageEnglish: 'Twist: At the delivery office, the customer booked a parcel but got no feedback. So they submitted 5 times. Manager laughed: "Professional offices show a Processing... Please Wait board."'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Processing Board = useFormStatus(). Idi pending state ichthundi — button disable chesthundi, loading text chupisthundi, duplicate submissions prevent chesthundi.',
+      messageEnglish: 'Processing Board = useFormStatus(). It provides pending state — disables the button, shows loading text, and prevents duplicate submissions.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Validation error eppudu? Email already exists ante user ki ela chupinchali?',
+      messageEnglish: 'Sir... What about validation errors? How do we show the user that the email already exists?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Result Slip = useActionState(). Server Action return chesina result — success message, error message, validation messages — anni automatically manage chesthundi.',
+      messageEnglish: 'Result Slip = useActionState(). It manages the result returned by the Server Action — success messages, error messages, validation messages — all automatically.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Visual Flow:\nuseFormStatus() → What is happening NOW (pending, disabled, loading text)\nuseActionState() → What HAPPENED (success/error result)\n\nDifferent responsibilities. Together they create professional form UX: Button disabled during processing, validation errors displayed, success confirmation shown.',
+      messageEnglish: 'useFormStatus() tells you what is happening now (pending state). useActionState() tells you what happened (action result). Together they create professional form UX.'
+    }
+  ],
+  concept: {
+    title: 'Smart Form Handling with React Hooks',
+    paragraphs: [
+      '`useFormStatus()` and `useActionState()` are React hooks designed for Server Action form handling. They eliminate the need for manual loading states and error tracking.',
+      '1. **useFormStatus()**: Returns `{ pending, data, method, action }`. The `pending` boolean is `true` while a Server Action is processing. Use it to disable submit buttons and show loading indicators, preventing duplicate submissions.',
+      '2. **useActionState()**: Wraps a Server Action and returns `[state, formAction, isPending]`. The `state` holds the return value of the last action call (e.g., `{ error: "Email exists" }` or `{ success: true }`). Pass the wrapped `formAction` to the form.',
+      '3. **Key Difference**: `useFormStatus` must be used inside a child component of the form (not the form component itself). `useActionState` can be used in the same component as the form.',
+      '4. **Best Practice**: Combine both hooks — `useFormStatus` for the submit button UX and `useActionState` for displaying validation results and success messages.'
+    ]
+  },
+  liveDemo: {
+    type: 'nextjs-form-status-demo',
+    title: 'Form Status & Action State Dashboard',
+    description: 'Compare form behavior with and without hooks. Watch duplicate submissions pile up without hooks, then see professional UX with pending state and validation feedback.'
+  },
+  codeBlock: {
+    language: 'javascript',
+    filename: 'form-hooks.tsx',
+    code: '// useFormStatus — must be in a CHILD component of the form\nimport { useFormStatus } from "react-dom";\n\nfunction SubmitButton() {\n  const { pending } = useFormStatus();\n  return (\n    <button disabled={pending}>\n      {pending ? "Saving..." : "Save"}\n    </button>\n  );\n}\n\n// useActionState — wraps the Server Action\nimport { useActionState } from "react";\n\nconst [state, action] = useActionState(createUser, null);\n\n<form action={action}>\n  <input name="email" />\n  <SubmitButton />\n  {state?.error && <p>{state.error}</p>}\n</form>'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Clock',
+    analogy: 'The Smart Reception Desk',
+    traditional: 'Chaotic reception: No processing board, no token system. Customer submits the same form 5 times because there is no visual feedback that the request is being processed.',
+    reactWay: 'Smart reception: Processing board (useFormStatus) shows "⏳ Processing... Please Wait" while the request runs. Result slip (useActionState) prints "✅ Account Created" or "❌ Email Exists" when done.'
+  }
+},
+{
+  id: 93,
+  slug: 'nextjs-build-deploy',
+  title: 'Build & Deployment: From Laptop to Production',
+  category: 'Next.js Basics',
+  difficulty: 'Hard',
+  readTime: '7 mins',
+  description: 'Understand how npm run build generates optimized static and server bundles in Next.js, and how to deploy them to Vercel/Azure.',
+  language: 'Next.js',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Delivery Network – Launch Day\n\n6 months team hard work chesaru. E-Commerce website complete ayindi. Home Page, Products, Cart, Checkout, Admin Panel — everything works perfectly. Junior smile chesthu: "Sir... Project complete. Clients use cheyochu." Lead laptop close chesadu: "Laptop lo work avvadam, production lo work avvadam — rendu different stories!"',
+      messageEnglish: 'CodeVerse Delivery Network – Launch Day\n\nAfter 6 months of team hard work, the E-Commerce website is complete. Home Page, Products, Cart, Checkout, Admin Panel — everything works. Junior smiles: "Sir... Project is complete. Clients can use it." Lead closes the laptop: "Working on your laptop vs working in production are two different stories!"'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Laptop lo normal ga run avthundi కదా, local server trigger chesthe automatic ga delivery lines secure ga connect avthaya?',
+      messageEnglish: 'Sir... Since it runs normally on my laptop, won\'t triggering the local server automatically connect the delivery lines securely?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Ledu. Development mode developer-only features (Fast Refresh, source maps) optimization compile chesthundi. Slow and unoptimized for real users. Client ki eppudu "npm run dev" ivvakudadhu.',
+      messageEnglish: 'No. Development mode compiles with developer-only features like Fast Refresh and source maps. It is slow and unoptimized for real users. Never run "npm run dev" for production.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nWarehouse lo 1000 parcels ready ga packed ga unnayi. Junior: "Sir, warehouse lo items ready, custom delivery automatic ga jaruguthundi." Lead: "Warehouse lo container ready ga unte saripodhu. Trucks, Air Cargo, Distribution Network channels compile connections deploy cheyyali. Local laptop is just local warehouse."',
+      messageEnglish: 'Twist: 1000 parcels are packed in the warehouse. Junior thinks having them ready in the warehouse is enough for customers to receive them. Lead: "Just having items in the warehouse isn\'t enough. We need trucks, air cargo, and distribution networks. Your local laptop is just the local warehouse."'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: '"npm run build" triggers Next.js production build system. Pages analyze chesi, bundles tree-shake optimized formats code structures build chesthundi. Output goes into .next/ folder.',
+      messageEnglish: '"npm run build" triggers the Next.js production build system. It analyzes pages, tree-shakes bundles, and optimizes code structures. The output is placed in the .next/ folder.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Build process complete ayyaka actual launch production triggers cloud hosting panel lo build pipelines deploy commands coordinate chesthama?',
+      messageEnglish: 'Sir... Once the build is complete, how do we coordinate launch triggers and build pipelines on hosting clouds?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Yes. Host on platforms like Vercel (native for Next.js), Azure App Service, or Docker containers. CI/CD flow automated: Git Push → GitHub → Vercel auto-builds & deploys live site on global Edge CDNs. Plus environment variables panel settings securely configure cheyyali.',
+      messageEnglish: 'Yes. Host on platforms like Vercel (native for Next.js), Azure, or Docker. CI/CD is automated: Git Push → GitHub → Vercel auto-builds and deploys to global Edge CDNs. Secure your keys via environment variable panels, never hardcode them.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '🎉 Season Ending Whiteboard Diagram:\nReact → Next.js App Router → Server Components → Client Components → Hydration → Route Handlers → Server Actions → Cache & Revalidation → Build & Deployment.\n\n"Technology nerchukovadam easy. Architecture/Deployment system components connection flow coordinate cheyyadam senior developer ni chesthundi."',
+      messageEnglish: 'Season Ending Whiteboard: React → App Router → Server/Client Components → Hydration → Route Handlers → Server Actions → Caching → Deployment. "Learning technology is easy. Understanding architecture and deployment flow is what makes you a Senior Developer!"'
+    }
+  ],
+  concept: {
+    title: 'Production Build and CI/CD Deployments',
+    paragraphs: [
+      'Moving a Next.js application from local development to production involves two core stages: creating an optimized build, and hosting it on production servers.',
+      '1. **npm run dev**: Runs the local development server. Features Fast Refresh, hot reloading, and unminified bundles with source maps. It is resource-heavy and slow for end users.',
+      '2. **npm run build**: Next.js analyzes your files, tree-shakes dead code, minifies CSS/JS, optimizes assets, and generates static HTML files (prerendering/SSG). Output goes to the `.next/` directory.',
+      '3. **npm run start**: Spins up the production node server to serve the precompiled `.next` folder. This is fast, optimized, and ready for production traffic.',
+      '4. **CI/CD Deployment**: Push to Git, and hosting platforms like Vercel automatically build and serve static files via Global Edge CDNs and dynamic routes via Serverless Functions. Environment variables must be securely set in the hosting console (never committed to code).'
+    ]
+  },
+  liveDemo: {
+    type: 'nextjs-build-deploy-demo',
+    title: 'Deploy Command Center Simulator',
+    description: 'Simulate the compilation step (npm run build) to generate production-optimized chunks, secure environment variables, and deploy to the Vercel Edge network.'
+  },
+  codeBlock: {
+    language: 'javascript',
+    filename: 'package.json',
+    code: '// Core Next.js scripts in package.json\n{\n  "scripts": {\n    "dev": "next dev",        // Development server\n    "build": "next build",    // Production bundle creation\n    "start": "next start",    // Production server runtime\n    "lint": "next lint"       // Code style & rule check\n  }\n}'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Globe',
+    analogy: 'Construction Site to Global Delivery',
+    traditional: 'Inefficient strategy: Inviting customers to enter a raw under-construction site (npm run dev) to shop for items directly from scaffolding.',
+    reactWay: 'Professional process: Compiling construction, packaging products in optimal box sizes (npm run build) ➔ shipping boxes via delivery trucks & cargo planes to global retail distribution networks (npm run start / Cloud Deployment).'
+  }
+},
+{
+  id: 94,
+  slug: 'ts-why-typescript',
+  title: 'Why TypeScript? The Strict School Teacher',
+  category: 'TypeScript Basics',
+  difficulty: 'Easy',
+  readTime: '5 mins',
+  description: 'Catch common bugs before running your code. Learn why static typing and compile-time checks make TypeScript a developer favorite.',
+  language: 'TypeScript',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Software Company – Monday Morning\n\nJunior developer ki first project vachindi. Simple Login Form. Junior JavaScript lo code rasadu:\nfunction login(user) {\n   return user.name.toUpperCase();\n}\nEverything looked fine, run chesadu.',
+      messageEnglish: 'CodeVerse Software Company – Monday Morning\n\nJunior dev got their first project: a Simple Login Form. Junior wrote in JavaScript: function login(user) { return user.name.toUpperCase(); }'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Code compile ayyindi, app perfectly run ayyindi. Kani QA testing appudu crash ayindi. Rahul name array entry parameters wrong type lo run aindi, type error trigger aindi.',
+      messageEnglish: 'Sir... The code compiled and the app ran perfectly. But during QA testing it crashed with a type error because of wrong parameter types.'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'JavaScript dynamic, dynamic and friendly. Verification checkpoint ledu, security check systems verify cheyyavu. Strict teacher TS, wrong student/types compile checkpoint lone catch chesthundi.',
+      messageEnglish: 'JavaScript is dynamic and friendly. There is no verification checkpoint. TypeScript is like a strict teacher who catches incorrect types right at the gate before code execution.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Second Twist\n\nSchool exam hall security verification checkpoints check cheyyaledu: entry allowed, wrong paper answers write and final results error chaos. TypeScript gate daggara security checkpoint check rules verify chesthundi, wrong types alert trigger chesthundi.',
+      messageEnglish: 'Twist: If an exam hall has no security checkpoints, wrong students enter and results are chaotic. TypeScript acts as the entry security guard, verifying input types and alerting on mismatches.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Browser direct ga TypeScript code blocks compile compile chesi execution trace read coordinate chesthunda?',
+      messageEnglish: 'Sir... Does the browser directly compile and execute TypeScript code blocks?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Ledu. Browser dynamically JavaScript understand chesthundi. TypeScript code "tsc" compiler output check options verify chesi code clean JavaScript format ki compile chesthundi.',
+      messageEnglish: 'No. Browser only understands JavaScript. The TypeScript compiler "tsc" verifies type safety and compiles the code down to clean JavaScript.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Restaurant version analogy:\nRaw vegetables (TypeScript) ➔ Chef kitchen compilation (tsc) ➔ Cooked meal (JavaScript output file) ➔ Customer dining table (Browser runtime).\n\n"Catch mistakes before the exam, not after the results."',
+      messageEnglish: 'Restaurant analogy: Raw vegetables (TypeScript) ➔ Chef (tsc compiler) ➔ Cooked meal (JavaScript) ➔ Customer (Browser).'
+    }
+  ],
+  concept: {
+    title: 'Why Static Typing and Compile-time Checks Matter',
+    paragraphs: [
+      'JavaScript is dynamically typed, meaning variables can hold any data type at runtime. While flexible, this leads to silent bugs and crashes when values have unexpected shapes.',
+      '1. **Static Typing**: TypeScript introduces type annotations to specify the data types of variables, function parameters, and return values.',
+      '2. **Compile-time Checking**: The TypeScript compiler checks your code structure for type errors before building. If you try to pass a number to a function expecting a string, the compiler raises an error in the editor immediately.',
+      '3. **Superset of JS**: Every valid JavaScript file is a valid TypeScript file. TypeScript simply adds an additional safety layer on top of standard JS.',
+      '4. **Tooling Benefit**: Types enable autocomplete, safer refactoring, and clear code documentation directly in VS Code.'
+    ]
+  },
+  liveDemo: {
+    type: 'ts-why-typescript-demo',
+    title: 'TypeScript Guard Compiler',
+    description: 'Toggle between JavaScript and TypeScript modes. Try entering wrong data types and watch how TypeScript flags them immediately in the editor.'
+  },
+  codeBlock: {
+    language: 'typescript',
+    filename: 'greeter.ts',
+    code: '// JavaScript (Loose) - compiles but crashes at runtime\nfunction greet(name) {\n  return name.toUpperCase();\n}\ngreet(100); // 💥 TypeError at runtime\n\n// TypeScript (Strict) - flags error instantly\nfunction greetStrict(name: string) {\n  return name.toUpperCase();\n}\ngreetStrict(100); // ❌ Compile Error: Argument is not assignable to string'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'ShieldAlert',
+    analogy: 'The Security Checkpoint Guard',
+    traditional: 'Unguarded hall: Letting anyone enter the exam hall without checking ID, resulting in wrong students writing incorrect answers (JavaScript dynamic runtime crashes).',
+    reactWay: 'Strict Security Guard: Checking ID cards at the gate (TypeScript Compiler) and rejecting wrong entries before the exam starts (Compile-time type checking).'
+  }
+},
+{
+  id: 95,
+  slug: 'ts-inference-primitives',
+  title: 'Type Inference & Primitive Types: The Mind Reader',
+  category: 'TypeScript Basics',
+  difficulty: 'Easy',
+  readTime: '6 mins',
+  description: 'Understand how TypeScript infers types automatically from values and learn about JavaScripts 7 primitive types.',
+  language: 'TypeScript',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Software Company – TypeScript Training Room\n\nNinna Junior ki TypeScript introduce ayyindi. Today manager whiteboard meedha: let age = 25; code block structure compile write chesadu.',
+      messageEnglish: 'CodeVerse Software Company – TypeScript Training Room\n\nYesterday TypeScript was introduced. Today the manager writes on the whiteboard: let age = 25;'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Nenu type definition explicit card write cheyyaledu. Mari TypeScript ki age number type ani ela matching check option verify chesthundi?',
+      messageEnglish: 'Sir... I did not write an explicit type declaration. How does TypeScript know that age is a number?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'TypeScript can read your mind. Automatic guessing capability is called Type Inference. Variable assignment initialization value trace options verify chesi TypeScript automatically type design details read chesthundi.',
+      messageEnglish: 'TypeScript can read your mind. This automatic guessing capability is called Type Inference. By looking at the initial value, TS detects the type.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Second Twist\n\nOffice lo developer laptop code write trace observe manager: "Athanu Developer." Automatic type inference and dynamic parameters evaluation. But Initial value verify coordinate cheyyalekapothe type "any" assignment output compile check automatic checks lose chestham.',
+      messageEnglish: 'Twist: A receptionist infers a new employee is a developer by observing them write C# code. Same way, TS infers type. But if no value is assigned, type falls back to "any", losing safety.'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'JavaScript base primitives 7 types details: string, number, boolean, null, undefined, bigint, symbol. Type annotation structures variables block definition explicit values compile formats structure rules verify matching cheyyocchu.',
+      messageEnglish: 'JavaScript has 7 primitive types: string, number, boolean, null, undefined, bigint, symbol. TypeScript supports and type-checks all of them.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... null and undefined properties variables values dynamic differences hotel room orders restaurant systems check logic verify standard flow clear cheyyandi.',
+      messageEnglish: 'Sir... Can you clarify the difference between null and undefined using the hotel/restaurant analogy?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Hotel room cleaned but intentionally guest empty = null. Room status forgotten to allocate details = undefined. String values inference best code cleaner layout checks explicit annotation coordinate rules verify write options matching design options implement.',
+      messageEnglish: 'Hotel room cleaned and intentionally empty is null. Room status forgotten to assign is undefined. Inference keeps code clean, but use annotations for complex APIs.'
+    }
+  ],
+  concept: {
+    title: 'Type Inference and Primitive Types',
+    paragraphs: [
+      'TypeScript simplifies coding by automatically determining variables types without forcing you to write them everywhere.',
+      '1. **Type Inference**: When you declare a variable with an initial value, TypeScript guesses (infers) its type. E.g., `let price = 9.99` is automatically typed as `number`. You do not need to write `: number`.',
+      '2. **Reassignment Guard**: Once a type is inferred, TypeScript prevents reassigning values of other types to that variable.',
+      '3. **Explicit Type Annotation**: Declaring types manually (e.g. `let name: string = "Satya"`). Use this when variables are declared without initial values, or for function params.',
+      '4. **Primitive Types**: Supports JavaScript primitives: `string`, `number` (both integers and floats), `boolean`, `null`, `undefined`, `bigint` (large integers), and `symbol` (unique values).'
+    ]
+  },
+  liveDemo: {
+    type: 'ts-inference-primitives-demo',
+    title: 'Mind Reader & Primitives Dashboard',
+    description: 'Toggle between Inferred and Explicit typing modes. Inspect TypeScript primitive types and simulate assignment validations to see compilation checks in action.'
+  },
+  codeBlock: {
+    language: 'typescript',
+    filename: 'inference.ts',
+    code: '// Type Inference (Implicit)\nlet age = 25; // TypeScript infers number\nage = "thirty"; // ❌ Error: Type string is not assignable to number\n\n// Explicit Annotation\nlet count: number = 100;\n\n// Primitives\nlet user: string = "Satya";\nlet isActive: boolean = true;\nlet selection: null = null;\nlet details: undefined = undefined;'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Brain',
+    analogy: 'The Mind Reader vs ID Card Check',
+    traditional: 'Over-annotating: Insisting on checking the ID card of a colleague you have known for years (Writing explicit type annotations for simple variables like let x: number = 5).',
+    reactWay: 'Mind Reader: Recognizing colleagues instantly based on their appearance (Type Inference automatically detecting types from initial values).'
+  }
+},
+{
+  id: 96,
+  slug: 'ts-union-literal-types',
+  title: 'Union Types & Literal Types: The Multi-Talent Employee',
+  category: 'TypeScript Basics',
+  difficulty: 'Medium',
+  readTime: '6 mins',
+  description: 'Learn how to allow variables to hold multiple types using Union types, restrict them to a specific list of values using Literal types, and safely inspect them with Type Narrowing.',
+  language: 'TypeScript',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Software Company – HR Department\n\nJunior ki oka new task vachindi. Employee ID system build cheyyali. Manager requirement cheppadu:\n"Old employees ki number ID untundi (1001), new employees ki string ID untundi (EMP-1001)." Junior confuse ayyadu: "ID number aa, string aa?" Lead smile chesthu: "Rendu."',
+      messageEnglish: 'CodeVerse Software Company – HR Department\n\nJunior got a task to build the Employee ID system. Lead: "Old employees have a number ID (1001). New employees have a string ID (EMP-1001)." Junior is confused: "Is ID a number or a string?" Lead: "Both."'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Variable memory cells lo input validation triggers pass parameters number matching, string details direct types assign check ela coordinate chestham?',
+      messageEnglish: 'Sir... How can we assign and coordinate two different types like number and string to a single variable?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Union Types. Pipeline structure let id: number | string syntax parameters coordinate checks complete matching design systems logic direct types validation triggers verify chesthundi.',
+      messageEnglish: 'Union Types. The syntax let id: number | string allows the variable to securely hold either a number or a string.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nHR Office lo receptionist numbers (1001) and strings ("EMP-1002") accept chesthundi, kani true assign chesthe entry rejected compile error trigger checks verify option log check output. Single union handles multiple values.',
+      messageEnglish: 'Twist: In the HR office, the receptionist accepts both numeric IDs and string IDs, but if someone enters a boolean like "true", they are immediately rejected. Mismatches trigger compile-time errors.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Literal Types logic options pending, approved, rejected status parameters variables design coordinate parameters specific strings list checks structure verify chesthama?',
+      messageEnglish: 'Sir... How do we restrict status variables to only specific strings like Pending, Approved, and Rejected?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Yes. Literal Types. type Status = "Pending" | "Approved" | "Rejected"; code syntax compile checks logic checks check values list matching specific strings restrictions verify logs format write checks.',
+      messageEnglish: 'Yes. Literal Types. Defining type Status = "Pending" | "Approved" | "Rejected" restricts the variable to exactly those values. Assigning anything else fails compile checks.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Union variable type call toUpperCase check string operations triggering methods compile check logic error prevent narrowing code lines checks trace options.',
+      messageEnglish: 'Sir... How do we safely call string methods on a union variable without causing compiler errors when it happens to hold a number?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Type Narrowing. typeof check logic verify compile code blocks options: if (typeof id === "string") block, and compiler safe execution code compile checks confirm chesthundi.',
+      messageEnglish: 'Type Narrowing. By using a runtime type check like: if (typeof id === "string"), the compiler safely unlocks string-specific methods inside that block.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '🎉 Restaurant version analogy:\nOrder Type ➔ Dine-in | Takeaway | Delivery. Only three values, exactly like Literal Types. "Many types are allowed. Only approved values are accepted."',
+      messageEnglish: 'Restaurant analogy: Order Type ➔ Dine-in | Takeaway | Delivery. Only three values, just like Literal Types.'
+    }
+  ],
+  concept: {
+    title: 'Union Types, Literal Types, and Type Narrowing',
+    paragraphs: [
+      'In TypeScript, variables are not restricted to just a single type or standard primitive list. We can combine types to model real-world business requirements.',
+      '1. **Union Types**: Combine multiple types using the pipe (`|`) symbol. This allows a variable to hold values of any type in the union (e.g. `number | string`).',
+      '2. **Literal Types**: Restrict a variable to a specific set of exact values rather than generic types. For example, `type Theme = "light" | "dark"` only permits those two specific string literals.',
+      '3. **Type Narrowing**: When working with union types, you must narrow the type using guards like `typeof` or `instanceof` before calling type-specific properties (e.g. `toUpperCase()`), otherwise TypeScript raises a safety warning.',
+      '4. **Runtime vs Compile-time**: Type narrowing checks happen at runtime, but TypeScript reads these checks during compilation to verify type safety inside conditional branches.'
+    ]
+  },
+  liveDemo: {
+    type: 'ts-union-literal-demo',
+    title: 'Union, Literal & Narrowing Terminal',
+    description: 'Experiment with union types, literal sets, and implement type narrowing checks to safely invoke methods on polymorphic inputs.'
+  },
+  codeBlock: {
+    language: 'typescript',
+    filename: 'union-types.ts',
+    code: '// Union Types\nlet id: number | string;\nid = 1001; // ✅ Valid\nid = "EMP-1001"; // ✅ Valid\n\n// Literal Types\ntype Status = "Pending" | "Approved";\nlet appStatus: Status = "Pending"; // ✅ Valid\nappStatus = "Completed"; // ❌ Error: Completed is not assignable\n\n// Type Narrowing\nfunction printId(id: number | string) {\n  if (typeof id === "string") {\n    console.log(id.toUpperCase()); // ✅ Safe\n  } else {\n    console.log(id); // ✅ Inferred as number\n  }\n}'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'ListFilter',
+    analogy: 'The Multi-Talent Employee & Approved Entry List',
+    traditional: 'Unsafe logic: Hiring an employee who claims to do coding or plumbing (Union type) but asking them to fix plumbing pipes without verifying their equipment first (invoking properties without narrowing).',
+    reactWay: 'Safe coordination: Verifying their badge first: If plumber (typeof === "plumber") use tools ➔ else write code (Type Narrowing).'
+  }
+},
+{
+  id: 97,
+  slug: 'ts-aliases-interfaces',
+  title: 'Type Aliases vs Interfaces: The Company ID Card',
+  category: 'TypeScript Basics',
+  difficulty: 'Medium',
+  readTime: '7 mins',
+  description: 'Compare Type Aliases and Interfaces. Understand object declaration, inheritance syntax (extends vs intersection &), declaration merging support, and union capability limitations.',
+  language: 'TypeScript',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Software Company – HR Department\n\nNew employees join avthunnaru. HR ki oka problem. Every employee details same. Name, Email, Department, Salary. Junior every place lo same object structure copy paste chesi code write chesthunnadu.',
+      messageEnglish: 'CodeVerse Software Company – HR Department\n\nNew employees are joining. HR faces a problem: every employee has the same details. Junior is copy-pasting the exact object structure in multiple places.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Employee structures and specifications redundant ga malli malli define chesthunte coding time memory optimization levels dynamic structures verify cheyyatam simple ena?',
+      messageEnglish: 'Sir... Isn\'t repeating employee structure declarations in multiple variables simple and fine?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Ledu. Copy paste code maintain cheyyadam chala kastam. Company ID card pattern template create cheyyocchu. One shape template matching: Interfaces or Type Aliases both serve this purpose.',
+      messageEnglish: 'No. Copy-pasting structures is bad for maintenance. We should use templates. In TypeScript, Interfaces or Type Aliases both describe data shapes.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nCompany lo 1000 employees. HR papers meedha details write redundant times. Manager navvi template card allocation suggest logic implement. Interfaces / Type aliases: both define shapes successfully.',
+      messageEnglish: 'Twist: Writing employee details by hand for 1000 employees is tedious. A templates card solves it. Similarly, Interfaces and Type Aliases provide object shape reusable templates.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Rendu same ga compile check variables support code designs check chesthunnayi kada. Differences exact block code specifications emi unnai?',
+      messageEnglish: 'Sir... Both seem to describe object shapes identically. What are the key differences between them?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Declaration Merging. Interface definitions redeclare names coordinate parameters append matching fields automatically merges. Type Alias redeclare chesthe Duplicate Identifier compilation fail error trigger chesthundi.',
+      messageEnglish: 'Declaration Merging. Defining the same Interface twice merges their properties automatically. Redeclaring a Type Alias triggers a duplicate identifier compile error.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Restaurant menu interface version:\nMorning menu card adds dosa idly ➔ interface extension merges afternoon meals ➔ success. Type alias morning menu redefined same name ➔ duplicate menu card crash compilation failure.',
+      messageEnglish: 'Restaurant analogy: An interface menu automatically appends morning and afternoon menus. A type alias menu card crashes if redefined with the same name.'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Unions parameter syntax literal string selections interfaces variables directly assign coordinate values support cheyyavu. Type Aliases can describe primitive union literal mappings directly. In projects: Objects -> Interface, Unions/Complex types -> Type Alias.',
+      messageEnglish: 'Type aliases can represent primitive unions and literals directly. Interfaces cannot. As a rule, use Interfaces for objects and Type Aliases for unions.'
+    }
+  ],
+  concept: {
+    title: 'Type Aliases vs Interfaces',
+    paragraphs: [
+      'Both `interface` and `type` can be used to define custom data shapes in TypeScript, but they differ in capabilities.',
+      '1. **Object Shapes**: Both describe objects cleanly. Syntax differs slightly: `interface User { name: string }` vs `type User = { name: string }`.',
+      '2. **Declaration Merging**: Interfaces support merging. If you declare `interface User` twice, TypeScript merges all properties. Type aliases raise a duplicate identifier error.',
+      '3. **Union & Primitives**: Type aliases can represent primitives, unions, and literals (e.g. `type ID = string | number`). Interfaces cannot represent union values directly.',
+      '4. **Inheritance**: Interfaces extend others using `extends` (e.g. `interface Employee extends Person`). Type aliases use intersection operators (`&`) to combine types.',
+      '5. **Project Guidelines**: Use interfaces for public API models, database shapes, and React props. Use type aliases for union literal types, function types, and complex helpers.'
+    ]
+  },
+  liveDemo: {
+    type: 'ts-aliases-interfaces-demo',
+    title: 'ID Template Designer',
+    description: 'Toggle between Interface and Type Alias. Test declaration merging, union creations, and inheritance syntax behaviors side-by-side.'
+  },
+  codeBlock: {
+    language: 'typescript',
+    filename: 'templates.ts',
+    code: '// 1. Interfaces support Declaration Merging\ninterface User {\n  name: string;\n}\ninterface User {\n  id: number;\n}\n// Result: User is { name: string; id: number; }\n\n// 2. Type Aliases do NOT support merging\ntype Admin = { name: string };\ntype Admin = { id: number }; // ❌ Error: Duplicate identifier\n\n// 3. Unions only supported in Type Aliases\ntype ID = string | number;\n\n// 4. Inheritance comparison\ninterface Employee extends User { salary: number }\ntype Manager = Admin & { bonus: number };'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'AddressCard',
+    analogy: 'Company ID Card vs Custom Application Form',
+    traditional: 'Inefficient strategy: Using a rigid custom printed paper form (Type Alias) that has to be thrown away and reprinted if you want to add a single field later (leads to redeclaration compile errors).',
+    reactWay: 'ID card template: Using a standardized company ID card (Interface) that is designed to accept appended security clearance tags (Declaration Merging) dynamically.'
+  }
+},
+{
+  id: 98,
+  slug: 'ts-functions',
+  title: 'Functions in TypeScript: The Office Receptionist',
+  category: 'TypeScript Basics',
+  difficulty: 'Medium',
+  readTime: '7 mins',
+  description: 'Master functions in TypeScript. Learn type checks on parameter types, return values, optional vs default parameters, and the void return type.',
+  language: 'TypeScript',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Software Company – Reception Desk\n\nCompany lo new Receptionist join ayyindi. Rule simple: Employee call chesthe, Name compulsory. Without name, no entry. Junior receptionist JavaScript code rasadu:\nfunction welcome(name) { return "Welcome " + name; }',
+      messageEnglish: 'CodeVerse Software Company – Reception Desk\n\nNew receptionist joined. Rule: Employee name is compulsory for entry. Junior wrote JavaScript code: function welcome(name) { return "Welcome " + name; }'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Code works fine for welcome("Satya"). Kani guest welcome(100) call chesinappudu error parameters verification lekapothe receptionist numbers direct accept chesthundi.',
+      messageEnglish: 'Sir... It works fine for strings. But welcome(100) is also accepted without any verification check, because JS does not check parameter types.'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Exactly. Verification checks parameters level compile logic controls add cheyyali. function welcome(name: string) type syntax details configure checks write cheyyali.',
+      messageEnglish: 'Exactly. We must verify parameter types. By writing function welcome(name: string), TS rejects number arguments at compile time.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Second Twist\n\nEmployee details verify receptionist entries check gate status logic. welcome(100) parameter wrong mismatch direct rejected. Entry allowed only for string parameters.',
+      messageEnglish: 'Twist: The receptionist gate checks entries. welcome(100) parameter type mismatch is rejected. Only strings are allowed past the gate.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Return values matching types checks details options are: optional parameter phone numbers register options default details configuration verify log format checks.',
+      messageEnglish: 'Sir... Can we check return types? And what about optional parameters for details like phone numbers?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Return type explicitly function output syntax define cheyyocchu: (): number. Optional values name? suffix, and default value name = "Guest" syntax variables design configure matching checks.',
+      messageEnglish: 'You can explicitly type function outputs (e.g. (): number). Optional parameters use "?" (phone?: string) and defaults use name = "Guest" syntax.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Function value calculate console register values only output write chesthe return check voids matching variables use custom types call backs explain options.',
+      messageEnglish: 'Sir... What if a function does not return anything, but only prints to the console? And how do function type variables work?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Return value lekapothe return type "void". Function variable types callback variables store structures type Calculator = (a: number, b: number) => number matching callbacks React events code block designs check.',
+      messageEnglish: 'If there is no return value, use "void". You can define function signatures using type aliases like type Calculator = (a: number, b: number) => number, very common for callbacks.'
+    }
+  ],
+  concept: {
+    title: 'Function Types, Parameters, and Return Guards',
+    paragraphs: [
+      'Functions are the core building blocks of applications. TypeScript makes them safe by checking both inputs (parameters) and outputs (returns).',
+      '1. **Parameter Typing**: Specify parameter types explicitly (e.g. `name: string`). Failing to pass correct types results in immediate compiler warnings.',
+      '2. **Return Type Annotations**: Define what type the function must return (e.g. `function add(a: number): number`). Prevents returning incorrect data types.',
+      '3. **Optional Parameters**: Append a `?` to the parameter name (e.g. `phone?: string`). Optional parameters must be placed after required ones.',
+      '4. **Default Parameters**: Assign default values directly in definition (e.g. `name = "Guest"`). TypeScript infers the type from the default value.',
+      '5. **Void Return**: Represents functions that do not return any value. Often used for loggers or event handlers.',
+      '6. **Function Types**: Describe function signatures as types (e.g. `type Fn = (a: number) => void`), allowing you to pass functions safely as variables or props.'
+    ]
+  },
+  liveDemo: {
+    type: 'ts-functions-demo',
+    title: 'Receptionist Validation Desk',
+    description: 'Toggle parameter checks, test return type guards, and simulate optional or default function executions with mock compilation logs.'
+  },
+  codeBlock: {
+    language: 'typescript',
+    filename: 'functions.ts',
+    code: '// 1. Typed parameters & return\nfunction greet(name: string): string {\n  return "Hello " + name;\n}\n\n// 2. Optional and Default parameters\nfunction register(name: string, phone?: string) {}\nfunction welcome(name = "Guest") {}\n\n// 3. Void type (returns nothing)\nfunction log(msg: string): void {\n  console.log(msg);\n}\n\n// 4. Function Type Alias\ntype Calc = (a: number, b: number) => number;\nconst add: Calc = (x, y) => x + y;'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Phone',
+    analogy: 'Visitor Logbook & Pass System',
+    traditional: 'Loose security: Allowing visitors to write whatever they want in the logbook (empty names, random codes) and letting them leave without signing out (JavaScript loosely-typed functions).',
+    reactWay: 'Strict Security Logbook: Verifying credentials before entry (Parameter checking) and issuing a valid visitor pass before departure (Return type checking).'
+  }
+},
+{
+  id: 99,
+  slug: 'ts-classes-modifiers',
+  title: 'Classes & Access Modifiers: The Company Departments',
+  category: 'TypeScript Basics',
+  difficulty: 'Medium',
+  readTime: '7 mins',
+  description: 'Understand Classes and Access Modifiers. Learn about Blueprints (Classes) and Instances (Objects), Constructors, public vs private vs protected modifiers, and safe getters/setters.',
+  language: 'TypeScript',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Software Company – HR Office\n\nJunior ippati varaku variables, functions, interfaces anni nerchukunnadu. Kani Company lo Employee management system build cheyyali. Manager blueprint coordinate variables construct cheyyali ani cheppadu.',
+      messageEnglish: 'CodeVerse Software Company – HR Office\n\nJunior learned variables, functions, and interfaces. Now he needs to build the Employee management system. Manager advises using a blueprint.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Prathi employee ki separate dynamic objects initialize chesi duplicate structures copy paste checks ela coordinate chestham?',
+      messageEnglish: 'Sir... Do we have to write separate object literals and copy-paste values for every single employee?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Blueprint compile pattern create cheyyali. Class blueprint, instance object. Class parameter initialization parameters automatic values inject cheyyataniki "constructor" execute coordinate levels register design cheyyocchu.',
+      messageEnglish: 'We create a single blueprint: a Class. Individual instances are Objects. Constructors initialize the values automatically.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nApartment build cheyyali, kani junior prathi flat ki separate designs create chesthunnadu. Lead suggest blueprint one time ➔ many flats built success. Class blueprint ➔ many objects instances ready.',
+      messageEnglish: 'Twist: Junior designs every apartment flat separately. Manager corrects him: use one blueprint for 100 flats. Similarly, one class blueprint creates many objects.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Employee salary private values confidentiality systems rules verify cheyyadaniki access modifiers use structures coordinate limits emi unnai?',
+      messageEnglish: 'Sir... How can we keep employee salaries confidential so that only authorized methods can access them?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Access Modifiers: public, private, protected. public name (everyone), private salary (only inside class), protected department (class and children subclasses). Safe access methods like getters and setters define coordinate cheyyocchu.',
+      messageEnglish: 'Access Modifiers: public (everyone), private (only within class), protected (class and subclasses). Getters and setters enable controlled, safe access.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Company cabin rules analogy:\nReception desk (Public) ➔ locker cabinets (Private) ➔ managers cabin (Protected). "One Blueprint ➔ Many Objects. Access limits guarantee safety."',
+      messageEnglish: 'Office analogy: Reception (Public) ➔ HR Locker (Private) ➔ Manager Cabin (Protected). One blueprint, multiple objects.'
+    }
+  ],
+  concept: {
+    title: 'Classes, Objects, and Property Visibility Modifiers',
+    paragraphs: [
+      'Classes act as reusable templates (blueprints) for creating structured objects. TypeScript adds type annotations and visibility modifiers to make object-oriented code secure.',
+      '1. **Blueprint vs Instance**: The class defines property names and method contracts. The `new` keyword initializes an instance (object) allocating memory and running constructors.',
+      '2. **Constructor Function**: A special method (`constructor()`) that executes automatically upon instance creation to initialize values.',
+      '3. **Access Modifiers**: Control visibility: `public` (accessible anywhere), `private` (accessible only inside the defining class), and `protected` (accessible in defining class and inherits subclasses).',
+      '4. **Parameter Properties**: TypeScript shortcut to declare and initialize constructor parameters directly (e.g. `constructor(public name: string) {}` avoids manual assignments).',
+      '5. **Getters & Setters**: Safe methods to intercept reads and writes on private fields, allowing custom validation before updating internal variables.'
+    ]
+  },
+  liveDemo: {
+    type: 'ts-classes-modifiers-demo',
+    title: 'Company Department Locker',
+    description: 'Toggle access modifiers, test class property accessibilities inside/outside classes, and run getter/setter validations.'
+  },
+  codeBlock: {
+    language: 'typescript',
+    filename: 'classes.ts',
+    code: '// Classes with Access Modifiers\nclass Employee {\n  public name: string;\n  private salary: number;\n  protected department: string;\n\n  constructor(name: string, salary: number, dept: string) {\n    this.name = name;\n    this.salary = salary;\n    this.department = dept;\n  }\n\n  // Getter for private field\n  public getSalary(): number {\n    return this.salary;\n  }\n}\n\nconst emp = new Employee("Satya", 98000, "HR");\nconsole.log(emp.name); // ✅ Valid (public)\nconsole.log(emp.salary); // ❌ Error: salary is private'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Shield',
+    analogy: 'Office Security Levels & Locker Cabinets',
+    traditional: 'Unguarded company: Placing private employee salaries on a public bulletin board at the reception desk for anyone to edit or inspect (no private access control).',
+    reactWay: 'Secure office layout: Keeping public name badges visible (public), locking payroll files in the HR safe (private), and restricting boardrooms to management (protected).'
+  }
+},
+{
+  id: 100,
+  slug: 'ts-inheritance-polymorphism',
+  title: 'Inheritance & Polymorphism: The Company Hierarchy',
+  category: 'TypeScript Basics',
+  difficulty: 'Medium',
+  readTime: '7 mins',
+  description: 'Learn how child classes extend parent classes using inheritance. Understand super() calls, method overriding, and polymorphism in action.',
+  language: 'TypeScript',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Software Company – HR Promotion Day\n\nJunior employee management system build chesadu. Employee class works perfectly. But, company grow ayyindi. New roles vachayi: Developer, Tester, Manager, Designer. Junior confuse ayyadu: "Prathi role ki custom scratch class create cheyyala?"',
+      messageEnglish: 'CodeVerse Software Company – HR Promotion Day\n\nJunior built the Employee system and it works. But the company grew, bringing new roles: Developer, Tester, Manager, Designer. Junior is confused: "Must we build each class from scratch?"'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Base employee structures dynamic parameters redundant functions coding classes duplication level check chesthu separate ga write cheyyala?',
+      messageEnglish: 'Sir... Do we write duplicate properties like name, email, and salary for every single class from scratch?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Ledu. Base Employee attributes reuse chey. "extends" keyword use child subclass create code reusable patterns parameters automatically coordinate matching.',
+      messageEnglish: 'No. Reuse the base Employee. The "extends" keyword lets you create a child subclass that inherits everything automatically.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nApartment builder prathi flat scratch nundi construction chesthunte manager smile template blueprint base structure reuse floor customizations suggested. extends ➔ Developer is an Employee.',
+      messageEnglish: 'Twist: An apartment builder constructs every flat from scratch. Manager says: Use one foundation and customize floors. Similarly, extends inherits base features.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Child class levels constructor calls parents execution logic coordinate constructor params super parameters matching options checks trace?',
+      messageEnglish: 'Sir... How does constructor inheritance work when the child class has its own additional parameters?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'super(). Child constructor class parent inputs receive "super(name)" function call configuration checks parent parameters initialize chesthundi. super() runs first.',
+      messageEnglish: 'super(). Inside the child constructor, calling super(name) forwards the parent arguments to initialize base properties first.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Developer work behavior overridden logs distinct actions matching Tester, Manager options same loop executing results parameters print limits?',
+      messageEnglish: 'Sir... How can different roles have custom work behaviors under the same method name, and execute them in a single array loop?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Method Overriding + Polymorphism. override work() syntax parent method override values subclass custom executions trigger. Loop Employee[] elements automatically executes subclasses logic matching details.',
+      messageEnglish: 'Method Overriding and Polymorphism. Use the "override" keyword. Typing Employee[] loop executes the specific overridden behavior of subclasses.'
+    }
+  ],
+  concept: {
+    title: 'Inheritance, Super Constructors, Overriding and Polymorphism',
+    paragraphs: [
+      'Inheritance and Polymorphism are fundamental Object-Oriented features supported natively in TypeScript to avoid redundant code.',
+      '1. **Class Inheritance**: Uses the `extends` keyword (e.g. `Developer extends Employee`). Child classes inherit public and protected properties/methods.',
+      '2. **Super Constructor**: When the child has a constructor, it must call `super()` before accessing `this` to run parent initializations.',
+      '3. **Method Overriding**: Subclasses can redefine a parent method. TypeScript supports the `override` modifier to prevent accidental mismatches.',
+      '4. **Polymorphism**: The ability to treat diverse subclasses as instances of their parent class (e.g., `Employee[]`). Calling `emp.work()` executes specific child behaviors at runtime.',
+      '5. **Composition Preference**: Standard practice favors Composition over Deep Inheritance Hierarchies unless there is a true "is-a" relationship.'
+    ]
+  },
+  liveDemo: {
+    type: 'ts-inheritance-demo',
+    title: 'Company Hierarchy Terminal',
+    description: 'Instantiate Developer or Manager subclasses. Witness super() calls and trigger a polymorphic loop executing overridden subclass methods.'
+  },
+  codeBlock: {
+    language: 'typescript',
+    filename: 'inheritance.ts',
+    code: '// Base Parent Class\nclass Employee {\n  constructor(public name: string) {}\n  work() {\n    console.log("Working...");\n  }\n}\n\n// Subclass extending parent\nclass Developer extends Employee {\n  constructor(name: string, public language: string) {\n    super(name); // parent initialized\n  }\n  override work() {\n    console.log(this.name + " writing " + this.language);\n  }\n}\n\nconst dev = new Developer("Satya", "TypeScript");\ndev.work(); // Output: Satya writing TypeScript'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Sitemap',
+    analogy: 'Family Traits (🧬 Inheritance) & Performance Roles (🎭 Polymorphism)',
+    traditional: 'Inefficient strategy: Rebuilding employee definitions from scratch for Developer and Manager classes, duplicating logic (no inheritance code sharing).',
+    reactWay: 'Structured family tree: Inheriting base traits (extends/super) while letting each child specialize in their own unique talent (overriding/polymorphism).'
+  }
+},
+{
+  id: 101,
+  slug: 'ts-any-unknown-never',
+  title: 'any vs unknown vs never: The Three Mystery Employees',
+  category: 'TypeScript Basics',
+  difficulty: 'Medium',
+  readTime: '7 mins',
+  description: 'Compare any, unknown, and never types. Understand security gates analogy: any (no security), unknown (requires check/narrowing), and never (non-returning paths).',
+  language: 'TypeScript',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Software Company – Security Department\n\nCompany lo security system update chesthunnaru. Manager mugguru new employees ni introduce chesadu: any, unknown, never. Junior details check gates features validation confuse start.',
+      messageEnglish: 'CodeVerse Software Company – Security Department\n\nSecurity system is updating. Manager introduces three special employees: any, unknown, and never. Junior gets confused about their roles.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... any keyword check gate security guard options absolute zero verification parameters data configurations run and check chesthunda?',
+      messageEnglish: 'Sir... Does the "any" type skip security checks completely, letting any value enter without verification?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Avunu. any keyword allows everything. No compile checks verification. Kani runtime variables methods call chesthe application directly crash chances peak levels are high. any is dangerous.',
+      messageEnglish: 'Yes. "any" allows everything and skips compilation checks. But it can crash at runtime if the values do not match expected types. any is dangerous.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Second Employee – unknown\n\nNew security guard gate joins. Everyone can enter, but before entering cabins, identity check (Type Guard) is compulsory. data.toUpperCase() triggers compilation check error unless typeof check validated.',
+      messageEnglish: 'Twist: "unknown" acts like a strict security guard. It lets values enter, but forces a type-checking verification check (Type Guard) before you can invoke methods.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... never employee details returns options are different? void function return structures complete trace execution path differences check?',
+      messageEnglish: 'Sir... How is "never" different from "void"? Do they both represent functions that return nothing?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Different. void function return checks success print logs control reaches end successfully. never functions never complete, either infinite loops or throwing fatal runtime crash errors.',
+      messageEnglish: 'They are different. A "void" function completes successfully but returns no value. A "never" function never completes (e.g., it throws an error or runs infinitely).'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Restaurant chef packet analogy:\nChef gets a packet ➔ any: opens without checking (explodes!) ➔ unknown: reads label first (safe!). "Avoid any. Prefer unknown. never for dead ends."',
+      messageEnglish: 'Chef analogy: opening a package. "any" opens it blind (unsafe). "unknown" reads the label first (safe). never is for impossible execution paths.'
+    }
+  ],
+  concept: {
+    title: 'any, unknown, and never Type Behaviors',
+    paragraphs: [
+      'TypeScript features top-level wildcard types (`any`, `unknown`) and a bottom-level empty type (`never`) to model varying states of safety.',
+      '1. **any Type**: Opts out of all compile-time check constraints. Bypasses compiler warnings, but easily causes runtime crashes.',
+      '2. **unknown Type**: Represents values that could be anything. Safe alternative to `any` because you cannot invoke properties on it without type narrowing/checking first.',
+      '3. **never Type**: Represents values that can never occur. Commonly returned by functions that throw exceptions or enter infinite loops.',
+      '4. **Void vs Never**: `void` returns control to the caller (completes normally but returns no value). `never` never returns control (terminates execution path).',
+      '5. **Project Guideline**: Ban `any` in configurations. Use `unknown` for dynamic APIs and `never` for exhaustive runtime checks.'
+    ]
+  },
+  liveDemo: {
+    type: 'ts-any-unknown-never-demo',
+    title: 'Security Gate Simulator',
+    description: 'Toggle any, unknown, and never modes. Test compiler checks with/without type narrowing guards, and trigger void vs never crash paths.'
+  },
+  codeBlock: {
+    language: 'typescript',
+    filename: 'mystery-types.ts',
+    code: '// 1. Dangerous: any skips checks\nlet valAny: any = 100;\nvalAny.toUpperCase(); // ✅ Compiles, but crashes at runtime!\n\n// 2. Safe: unknown forces narrowing\nlet valUnk: unknown = "Hello";\n// valUnk.toUpperCase(); // ❌ Compile error: Object is of type unknown\nif (typeof valUnk === "string") {\n  valUnk.toUpperCase(); // ✅ Safe narrowed\n}\n\n// 3. never: Path that never returns\nfunction throwError(msg: string): never {\n  throw new Error(msg);\n}'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'EyeSlash',
+    analogy: 'The Security Gate & ID Checks',
+    traditional: 'Reckless gatekeeping: Leaving the server room wide open (any) for anyone to touch wires, hoping they know what they are doing (runtime crashes).',
+    reactWay: 'Guard with ID reader: Standardizing on ID validation checks (unknown) to verify clearance levels before unlocking resources.'
+  }
+},
+{
+  id: 102,
+  slug: 'ts-generics',
+  title: 'Generics: The Universal Machine',
+  category: 'TypeScript Basics',
+  difficulty: 'Hard',
+  readTime: '8 mins',
+  description: 'Learn Generics in TypeScript. Understand how to build type-safe, reusable universal functions, interfaces, and classes using placeholders <T>.',
+  language: 'TypeScript',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Factory – Packaging Department\n\nJunior ki packaging machine build cheyyamani task vachindi. pack(item: string) function rasadu: pack("Laptop") worked fine. But customer pack(100) and pack(true) parameters call chesinappudu mismatch start.',
+      messageEnglish: 'CodeVerse Factory – Packaging Department\n\nJunior has to build a packaging machine. He writes pack(item: string), but then clients want to pack numbers and booleans.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Prathi product data type inputs verify copy paste cheyyadaniki packNumber, packBoolean ani custom templates design separate ga cheyyala?',
+      messageEnglish: 'Sir... Do we write separate functions like packNumber, packBoolean, and duplicate code for every new type?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'No. Reusable template machine pack<T>(item: T): T syntax define cheyyocchu. Placeholders <T> variables data type resolve properties automatic validation compile dynamic support dynamic levels chesthundi.',
+      messageEnglish: 'No. Use Generics: pack<T>(item: T): T. The placeholder T stands for the type and is resolved dynamically based on input values.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nFactory lo strings/numbers/booleans ki separate machines target duplicate tasks manager correcting them ➔ Universal Packing Machine is enough. T = Type Placeholder.',
+      messageEnglish: 'Twist: Junior constructs separate machines for strings, numbers, and booleans. Manager correction: use one Universal Machine. T is the placeholder.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Arrays, Classes, and API Response interfaces generic arguments parameter details setup options support interfaces code reusability changes trace?',
+      messageEnglish: 'Sir... Do generics work on arrays, classes, and API response structures too?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Exactly. Generic class Box<T> value stores or ApiResponse<T> templates reuse controls provide code optimization compile check dynamic security levels provide chesthundi.',
+      messageEnglish: 'Absolutely. Box<T> classes or ApiResponse<T> interfaces let you design highly reusable templates, providing complete safety and autocompletion.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Factory packing line analogy:\nUniversal Packing Machine ➔ empty boxes with generic labels (T). Runtime checks automatically paste correct product label. "Write once. Use for every type."',
+      messageEnglish: 'Factory line analogy: Universal machine. The box gets labeled dynamically with the type (T) as the product flows. Write once, use anywhere.'
+    }
+  ],
+  concept: {
+    title: 'Generics and Parameterized Types',
+    paragraphs: [
+      'Generics act as type parameters, allowing you to design functions, classes, and interfaces that work with multiple types while maintaining type safety.',
+      '1. **Type Placeholders**: Angle brackets `<T>` declare a type parameter. T acts as a variable representing a type rather than a value.',
+      '2. **Type Inference**: TypeScript automatically infers the value type passed to a generic function (e.g., calling `pack(100)` infers `T = number`).',
+      '3. **Generic Classes**: Create containers that hold varying types safely (e.g., `class Box<T> { constructor(public val: T) {} }`).',
+      '4. **Generic Interfaces**: Commonly used to type API response shapes containing dynamic payloads (e.g., `ApiResponse<User>`).',
+      '5. **Design Advantage**: Prevents code duplication, enforces strict type matching, and unlocks full IDE autocompletion for dynamic structures.'
+    ]
+  },
+  liveDemo: {
+    type: 'ts-generics-demo',
+    title: 'Universal Packing Machine',
+    description: 'Deploy a generic packaging machine. Feed it strings, numbers, or objects, and see how TypeScript preserves the exact type throughout.'
+  },
+  codeBlock: {
+    language: 'typescript',
+    filename: 'generics.ts',
+    code: '// 1. Generic Function\nfunction pack<T>(item: T): T {\n  return item;\n}\nconst item1 = pack("Laptop"); // inferred string\nconst item2 = pack(1001);     // inferred number\n\n// 2. Generic Interface\ninterface Box<T> {\n  content: T;\n}\nconst strBox: Box<string> = { content: "React" };\n\n// 3. Generic Class\nclass Container<T> {\n  constructor(public val: T) {}\n}'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'BoxOpen',
+    analogy: 'Universal Packaging Box & Empty Label (T)',
+    traditional: 'Inefficient assembly line: Creating custom labeled boxes (StringBox, NumberBox) and keeping separate conveyor belts for each size (code duplication).',
+    reactWay: 'Universal Box: Designing a box with a transparent placeholder tag (T) that inherits the shape and label of whatever product is dropped inside.'
+  }
+},
+{
+  id: 103,
+  slug: 'ts-utility-types',
+  title: 'Utility Types: The Developer\'s Toolbox',
+  category: 'TypeScript Basics',
+  difficulty: 'Medium',
+  readTime: '7 mins',
+  description: 'Learn how to transform types using Utility Types: Partial, Required, Readonly, Pick, Omit, and Record. Save time and avoid duplicate interfaces.',
+  language: 'TypeScript',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Software Company – Development Floor\n\nJunior ki User model interface user data management parameters update pages check chesthunnadu. Create User page, Update User page, and Profile page requirements variations evaluate ayyayi.',
+      messageEnglish: 'CodeVerse Software Company – Development Floor\n\nJunior has a standard User interface. The requirements change: Create User has no ID, Update User has only changed fields, and Profile page should hide passwords.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Enno variations pages and views dynamic props details matching chesthu database constraints details mapping separate interfaces write cheyyala?',
+      messageEnglish: 'Sir... Do we write duplicate interfaces like UpdateUser, CreateUser, and PublicUser for every page?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Ledu. TypeScript Toolbox utility types use chesi existing models transform cheyyi: Partial, Required, Readonly, Pick, Omit, Record. Easy reusable transformations setup models dynamic.',
+      messageEnglish: 'No. Open the TypeScript toolbox and use built-in Utility Types: Partial, Required, Readonly, Pick, Omit, and Record to transform existing types.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nJunior prathi page details redundant configurations create chesthunnadu. Partial ➔ optional fields; Readonly ➔ lock edit; Pick ➔ select properties; Omit ➔ remove properties.',
+      messageEnglish: 'Twist: Junior was creating redundant models. Tech Lead shows that Partial makes fields optional, Readonly locks edits, Pick selects properties, and Omit removes them.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Record utilities index checks parameters dictionary configuration translations options structures match values validations check?',
+      messageEnglish: 'Sir... How does Record help with dictionary setups, like language translation codes?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Record<K, T> properties key value setup pairs structures enforce chesthundi. Missing translation keys or incorrect languages compile time rejects options are perfect.',
+      messageEnglish: 'Record<K, T> maps keys to values, ensuring every key in the dictionary exists and matches the defined type correctly at compile time.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Restaurant veg menu analogy:\nFull Menu ➔ Remove Desserts (Omit) ➔ Veg Menu. Locker View (Readonly). "Don\'t rewrite types. Transform them."',
+      messageEnglish: 'Restaurant analogy: Start with a Full Menu, use Omit to remove desserts, and get a Veg Menu. Don\'t rewrite types, transform them.'
+    }
+  ],
+  concept: {
+    title: 'Transforming Types with Utility Types',
+    paragraphs: [
+      'TypeScript provides built-in global utility types to facilitate common type transformations on interfaces and object models.',
+      '1. **Partial<T>**: Constructs a type with all properties of T set to optional. Ideal for API update operations.',
+      '2. **Required<T>**: Constructs a type with all properties of T set to mandatory, reversing the effects of optionals.',
+      '3. **Readonly<T>**: Freezes properties of T so they cannot be reassigned at compile-time.',
+      '4. **Pick<T, K>**: Selects a subset of properties K from type T to construct a smaller refined type.',
+      '5. **Omit<T, K>**: Removes specific properties K from type T to construct a clean shape (e.g., removing password hashes).',
+      '6. **Record<K, T>**: Maps keys of type K to values of type T. Excellent for dictionaries and translation assets.'
+    ]
+  },
+  liveDemo: {
+    type: 'ts-utility-types-demo',
+    title: 'Developer Toolbox Simulator',
+    description: 'Toggle utility tools (Partial, Readonly, Pick, Omit) on a base Product interface and verify how TypeScript restricts modifications.'
+  },
+  codeBlock: {
+    language: 'typescript',
+    filename: 'utilities.ts',
+    code: 'interface User {\n  id: number;\n  name: string;\n  email: string;\n  password?: string;\n}\n\n// 1. Partial: all optional\ntype UpdateUser = Partial<User>;\n\n// 2. Readonly: cannot mutate\ntype ReadonlyUser = Readonly<User>;\n\n// 3. Pick: select fields\ntype Profile = Pick<User, "name" | "email">;\n\n// 4. Omit: remove fields\ntype PublicUser = Omit<User, "password">;'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Wrench',
+    analogy: 'The Developer Toolbox & Selection Scissors (✂️ Pick / 🗑️ Omit)',
+    traditional: 'Inefficient approach: Manually duplicating similar-looking interfaces and syncing updates across multiple locations (high error rates).',
+    reactWay: 'Laser-focused utility toolbox: Reusing a single core interface (User) and applying transformations (Partial/Omit) to shape page-specific variables.'
+  }
+},
+{
+  id: 104,
+  slug: 'ts-keyof-typeof',
+  title: 'keyof, typeof & Indexed Access Types: The Master Key',
+  category: 'TypeScript Basics',
+  difficulty: 'Hard',
+  readTime: '8 mins',
+  description: 'Learn advanced TypeScript introspection features: keyof (union of keys), typeof (object type extraction), and Indexed Access Types.',
+  language: 'TypeScript',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Software Company – Data Center\n\nCompany database lo User object user properties configurations display cheyyataniki getValue(key) function check chesthunnaru. getValue("phone") parameters pass chesinappudu undefined output. compile runtime alerts check errors catch trace.',
+      messageEnglish: 'CodeVerse Software Company – Data Center\n\nJunior writes getValue(key) to read values from a user object. But passing "phone" returns undefined at runtime. QA flags it: this should be a compile error.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Object keys hardcode validations parameter restrict chesi direct parameters verify options key name compile time verify key limits catch custom interfaces check?',
+      messageEnglish: 'Sir... How can we restrict key parameters to only valid property names of our object at compile time?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'keyof User use cheyyi! Adi union keys ("id" | "name" | "email") dynamically generate chesthundi. Inka manual updates avasaram ledhu compile checks perfect results target chesthundi.',
+      messageEnglish: 'Use "keyof User"! It dynamically produces a union of the keys ("id" | "name" | "email"). No more hardcoding.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Second Twist\n\nJunior asks: Type define cheyyakunda existing variables nundi type extract cheyyacha? Tech Lead answers: typeof user extracts structure dynamically.',
+      messageEnglish: 'Twist: Junior asks if they can extract a type directly from an existing JS object. Tech Lead shows "typeof user" extracts it perfectly.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... single property type access dynamic mapping options are allowed? User["name"] index access types parameters check verify compile?',
+      messageEnglish: 'Sir... How do we access just a single property type from a large interface, like getting name type?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Adhe Indexed Access Types! User["name"] returns string, User["salary"] returns number. Multiple parameters dynamic combinations extends keyof T values mapping setup targets provide chesthundi.',
+      messageEnglish: 'That is Indexed Access Types. User["name"] resolves to string. Combine them: <T, K extends keyof T>(obj: T, key: K) ensures perfect safety.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Master key analogy:\nMaster key list (keyof) allows only official locks. Take a photo (typeof) to copy recipe (typeof user). "Don\'t hardcode keys, derive them."',
+      messageEnglish: 'Master key analogy: keyof lists valid locks. typeof takes a photo of the layout. Don\'t hardcode, derive.'
+    }
+  ],
+  concept: {
+    title: 'Introspection with keyof, typeof, and Indexed Access',
+    paragraphs: [
+      'TypeScript allows you to dynamically query and extract type details from objects, variables, and properties using query operators.',
+      '1. **keyof Operator**: Takes an object type and returns a string or numeric union of its keys (e.g., `keyof User` ➔ `"id" | "name" | "email"`).',
+      '2. **typeof Operator**: Extracts the TypeScript type shape of an existing JavaScript variable or object literal (e.g., `type User = typeof user`).',
+      '3. **Indexed Access Types**: Queries the type of a specific property by index notation (e.g., `User["name"]` ➔ `string`). Supports lookup of nested arrays.',
+      '4. **T extends keyof T**: Combines generics and keyof to build functions (like `getValue`) that enforce strict key checking based on the object parameter.',
+      '5. **Design Advantage**: Prevents outdated hardcoded type definitions. If you update the database object, the types adapt automatically.'
+    ]
+  },
+  liveDemo: {
+    type: 'ts-keyof-typeof-demo',
+    title: 'Data Key Master Sandbox',
+    description: 'Toggle keyof, typeof, and Indexed Access configurations. Call getValue() with valid or invalid keys to see compiler checks in action.'
+  },
+  codeBlock: {
+    language: 'typescript',
+    filename: 'introspection.ts',
+    code: 'const user = {\n  id: 1,\n  name: "Satya",\n  email: "satya@gmail.555"\n};\n\n// 1. typeof: Extract type\ntype User = typeof user;\n\n// 2. keyof: Union of keys\ntype UserKeys = keyof User; // "id" | "name" | "email"\n\n// 3. Indexed Access\ntype NameType = User["name"]; // string\n\n// 4. Combined Generic Pattern\nfunction getValue<T, K extends keyof T>(obj: T, key: K): T[K] {\n  return obj[key];\n}'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Key',
+    analogy: 'The Lock Box Master Key (🔑 keyof) & Instant Snapshot (📸 typeof)',
+    traditional: 'Fragile hardcoding: Writing string parameters for object lookup and having code break silently with undefined variables when properties are modified.',
+    reactWay: 'Derived master key: Using keyof and typeof to automatically derive valid keys, locking the compiler to strictly allowed property keys.'
+  }
+},
+{
+  id: 105,
+  slug: 'ts-conditional-mapped',
+  title: 'Conditional Types & Mapped Types: The Shape Shifter',
+  category: 'TypeScript Basics',
+  difficulty: 'Hard',
+  readTime: '8 mins',
+  description: 'Master the shape-shifting features of TypeScript: Mapped Types ([K in keyof T]) and Conditional Types (T extends U ? X : Y).',
+  language: 'TypeScript',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Software Company – Magic Department\n\nJunior ki Developer object definitions properties shift cheyyataniki static models create cheyyamani target inputs icharu. User model fields (id, name, email) separate schemas copy cheyyali.',
+      messageEnglish: 'CodeVerse Software Company – Magic Department\n\nJunior has to create Readonly, Optional, and Nullable versions of a User interface. He wonders if he must write all versions manually.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Prathi target user shape transform parameter configurations sync constraints copy paste structures evaluate details manage custom interfaces check?',
+      messageEnglish: 'Sir... Do we write duplicate definitions for NullableUser, ReadonlyUser, and OptionalUser structures?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Ledu. Mapped Types ([K in keyof T]) loop structure updates transform options enable templates. Plus type-level conditional checks extends patterns syntax shift shape dynamically customizable parameters block chesthundi.',
+      messageEnglish: 'No. Loop properties automatically with Mapped Types: [K in keyof T]. Combine with Conditional Types: T extends U ? X : Y to branch shapes dynamically.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nFactory lo options check shape shift robot mapping rules correct configurations. Developer inputs check ➔ If Developer choose Laptop, else Desktop. type Device<T> resolves condition.',
+      messageEnglish: 'Twist: Robot shape-shifts based on guidelines. If type matches "Developer", returns "Laptop"; else "Desktop". Conditional type branching.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Nullable<T> custom mappings models structure checks trace compiler checks check?',
+      messageEnglish: 'Sir... Can we make every property on a type allow null using these parameters?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Avunu. Mapped types syntax [K in keyof T]: T[K] | null; custom templates configuration setup dynamic libraries support check targets dynamic block properties update check safety values maps.',
+      messageEnglish: 'Yes. type Nullable<T> = { [K in keyof T]: T[K] | null } maps every property to allow null, enabling massive codebase transformations instantly.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Veg vs Chicken restaurant choice analogy:\nCustomer choice ➔ Veg? (Yes ➔ Veg Meal; No ➔ Chicken Meal). "Mapped Types copy properties, Conditional Types choose shapes."',
+      messageEnglish: 'Restaurant analogy: Choose veg or non-veg. Mapped types duplicate and modify properties, conditional types decide branches.'
+    }
+  ],
+  concept: {
+    title: 'Mapped and Conditional Type Computations',
+    paragraphs: [
+      'Advanced TypeScript allows creating types computed dynamically from existing types via mapping and branching operators.',
+      '1. **Mapped Types**: Iterates over union keys (commonly from `keyof T`) to transform property types. Syntax `[K in keyof T]` acts as a compile-time map loop.',
+      '2. **Modifier Mappings**: Adding or removing modifiers like `readonly` or `?` optional flags during mapping (e.g., `-readonly` or `-?`).',
+      '3. **Conditional Types**: Syntax `T extends U ? X : Y` operates like a ternary expression inside types, checking compatibility at compile-time.',
+      '4. **Union Distributivity**: Conditional types automatically distribute over union types (e.g., `Clean<string | null>` evaluates clean on both separately).',
+      '5. **Design Advantage**: Powering internal frameworks, DTO mappings, form validators, and Redux actions without manually typing redundant interface shapes.'
+    ]
+  },
+  liveDemo: {
+    type: 'ts-conditional-mapped-demo',
+    title: 'Type Shifter Simulator',
+    description: 'Deploy Mapped and Conditional transformations. Observe how objects shift to Optional, Readonly, or Nullable types, and evaluate type-level conditionals.'
+  },
+  codeBlock: {
+    language: 'typescript',
+    filename: 'shifter.ts',
+    code: 'interface User {\n  id: number;\n  name: string;\n}\n\n// 1. Mapped Type: Nullable\ntype Nullable<T> = {\n  [K in keyof T]: T[K] | null;\n};\ntype NullableUser = Nullable<User>;\n\n// 2. Conditional Type: Device assignment\ntype Device<T> = T extends "Developer" ? "Laptop" : "Desktop";\ntype DevDevice = Device<"Developer">; // "Laptop"'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Mask',
+    analogy: 'The Copy Machine (🪄 Mapped) & Path Splitter (🎭 Conditional)',
+    traditional: 'Rigid setups: Re-declaring a dozen variations of User data shapes for forms, view models, and database rows, leading to structural code-drift.',
+    reactWay: 'Shape-shifting logic: Defining a single base source of truth and shifting properties to optional or read-only on-demand using mapped generic wrappers.'
+  }
+},
+{
+  id: 106,
+  slug: 'ai-intro',
+  title: 'AI: The New Employee Who Never Sleeps',
+  category: 'Artificial Intelligence',
+  difficulty: 'Easy',
+  readTime: '6 mins',
+  description: 'Learn the fundamentals of Artificial Intelligence. Understand how AI models learn patterns from data and act as the developer\'s ultimate assistant.',
+  language: 'AI & LLMs',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Software Company\n\nMonday Morning company lo CEO oka special new employee ni introduce chesaru: AI. Junior Developer surprise and shock check details update.',
+      messageEnglish: 'CodeVerse Software Company\n\nMonday Morning shock! CEO hired a new employee: AI. Junior Dev looks on, wondering who this new coworker is.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Ithanu sick leaves tesukora? Continuous tasks like emails write checking, documentations generate check, bug fixes code dynamic outputs seconds lo ready chesthunnadu!',
+      messageEnglish: 'Sir... Does he never sleep? Emails, React code, SQL queries, Telugu translation, bug fixing, documentation—all done in minutes!'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Exactly. AI is Artificial Intelligence. Ante machines ni human-like intelligence tasks text, images, logical code generate parameters interpret mapping algorithms.',
+      messageEnglish: 'Exactly. AI is Artificial Intelligence—designing machines to perform tasks requiring human intelligence like writing code, processing language, and solving logical problems.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nJunior asks: Mana jobs risk lo unnaya? Tech Lead states: No. AI writes code, developers solve problems. Businesses still need human architect review.',
+      messageEnglish: 'Twist: Junior asks if their jobs are safe. Tech Lead replies: Yes. AI generates code, but developers solve problems, understand business rules, and review output.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... AI Google search engine options difference check parameters logic?',
+      messageEnglish: 'Sir... How is AI different from Google Search?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Google websites link references search context target fetch chesthundi. AI model neural path trained knowledge database nundi text synthesis pattern generator outputs dynamic generate chesthundi.',
+      messageEnglish: 'Google finds and ranks existing webpages. AI synthesizes and generates a brand-new response based on what it learned from its training data.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ New Chef cooking analogy:\nReads 10,000 recipes ➔ learns flavor patterns ➔ creates a new original dish. Doesn\'t remember every line word for word.',
+      messageEnglish: 'Chef analogy: Reads 10,000 recipes, learns patterns, and cooks a new dish. Doesn\'t memorize word-for-word, understands patterns.'
+    }
+  ],
+  concept: {
+    title: 'Understanding Artificial Intelligence & Generative Models',
+    paragraphs: [
+      'Artificial Intelligence (AI) is a branch of computer science focused on building smart systems capable of performing tasks that traditionally require human intellect.',
+      '1. **Generative vs Retrieval**: Traditional search engines retrieve existing indexes. Generative AI creates fresh custom content (text, code, art) from trained weights.',
+      '2. **Pattern Learning**: AI models do not work like queryable databases containing exact sentences. They store statistical connections and probabilities between ideas.',
+      '3. **AI Hierarchy**: ChatGPT is an application, powered by LLMs (Large Language Models), which is a branch of Deep Learning, nested within Machine Learning, under the AI umbrella.',
+      '4. **Hallucinations**: Because models predict text based on statistical likelihood rather than absolute facts, they can confidently generate plausible but incorrect answers.',
+      '5. **Developer Co-pilot**: AI accelerates developer workflows (boilerplate, debugging, translations) but lacks system design empathy, custom business reasoning, and system architecture responsibility.'
+    ]
+  },
+  liveDemo: {
+    type: 'ai-intro-demo',
+    title: 'AI Assistant Playground',
+    description: 'Compare Search vs AI generation. Pick task parameters (Write Email, Translate, Fix Bug) and run the assistant simulation to compare direct lookups vs semantic outputs.'
+  },
+  codeBlock: {
+    language: 'markdown',
+    filename: 'prompt.md',
+    code: '# System Instruction\nYou are a senior coding assistant.\n\n# User Prompt\nWrite a short function to parse query parameters in JS.\n\n# Generative Output\n```js\nconst getQuery = (url) => Object.fromEntries(new URL(url).searchParams);\n```'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Robot',
+    analogy: 'The Chef Intern Who Never Sleeps (🤖 AI Assistant)',
+    traditional: 'Static searching: Sifting through pages of index results, copy-pasting irrelevant boilerplate code, and manually translating snippets.',
+    reactWay: 'Collaborative generation: Prompting a highly-trained pattern recognizer to draft initial boilerplate, then reviewing and verifying it before commit.'
+  }
+},
+{
+  id: 107,
+  slug: 'ai-vs-ml-vs-dl-vs-llm',
+  title: 'AI vs Machine Learning vs Deep Learning vs LLM: The Company Departments',
+  category: 'Artificial Intelligence',
+  difficulty: 'Easy',
+  readTime: '7 mins',
+  description: 'Navigate the hierarchy of AI departments: AI (intelligent tasks), ML (pattern learning), Deep Learning (neural nets), LLMs (language specialists), and ChatGPT (applications).',
+  language: 'AI & LLMs',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Software Company\n\nJunior Developer second day office division board check chesthunnadu: AI division updates. Anni floors checks verify features options parameters departments analysis check.',
+      messageEnglish: 'CodeVerse Software Company\n\nJunior Dev returns for his second day. The office elevator shows different floors for AI, ML, Deep Learning, and LLMs.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Anni AI sections under details check elements mapping rules verify levels separate ga floor updates targets features represent floor classifications structures setup targets?',
+      messageEnglish: 'Sir... Are AI, Machine Learning, Deep Learning, and LLMs different names for the same thing?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Ledu. Prathi floor subset checks check layers structure parameters. AI ➔ Machine Learning ➔ Deep Learning ➔ LLM ➔ ChatGPT application representation targets.',
+      messageEnglish: 'No. They form a nested hierarchy of departments. AI is the umbrella; ML learns from data; DL uses neural networks; LLMs specialize in language; ChatGPT is the final app.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nManager Junior ni floor-by-floor tour ki teeskeladu. ML Division levels details check: Traditional coding has rules + data ➔ answers; ML has data + answers ➔ rules!',
+      messageEnglish: 'Twist: The manager takes Junior on a tour. In traditional code, Rules + Data = Answers. In Machine Learning, Data + Answers = Rules!'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Deep Learning and LLM layers structures checks parameters how does it relate?',
+      messageEnglish: 'Sir... How do Deep Learning and Large Language Models fit into this department tour?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Deep learning is ML with neural nets inspired by human brain. LLMs are deep learning models trained specifically on massive language data parameters output predictive structures.',
+      messageEnglish: 'Deep learning uses multi-layer neural networks resembling brain pathways. LLMs are deep learning systems trained specifically on text datasets to generate coherent speech.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Hierarchy analogy:\nPlanet (AI) ➔ Continent (ML) ➔ City (Deep Learning) ➔ Office (LLM) ➔ Employee (ChatGPT). "Every ChatGPT is AI, not all AI is ChatGPT."',
+      messageEnglish: 'Hierarchy analogy: Planet (AI) to Employee (ChatGPT). Every ChatGPT is AI, but not every AI is ChatGPT.'
+    }
+  ],
+  concept: {
+    title: 'Nested Spheres of Artificial Intelligence',
+    paragraphs: [
+      'Understanding the relationship between AI domains prevents conceptual errors when integrating smart models into enterprise software.',
+      '1. **Artificial Intelligence (AI)**: The overarching field of building systems that simulate human reasoning, including rules, heuristic search, and ML.',
+      '2. **Machine Learning (ML)**: A paradigm shift from rule-based code to statistical models. Instead of writing conditionals manually, the model infers rules from training datasets.',
+      '3. **Deep Learning (DL)**: A subclass of ML employing Artificial Neural Networks with many hidden layers. Excellent for unstructured data like images, voice, and raw video.',
+      '4. **Large Language Models (LLMs)**: DL architectures (primarily Transformers) trained on vast text data to predict the most likely subsequent words in context.',
+      '5. **Applications vs Models**: ChatGPT, Claude, and Gemini are user interfaces/applications built on top of proprietary foundation models (like GPT-4, Claude 3, Gemini 1.5).'
+    ]
+  },
+  liveDemo: {
+    type: 'ai-hierarchy-demo',
+    title: 'AI Department Explorer',
+    description: 'Toggle the departments in the virtual corporate building. Load datasets to see how rules are processed in Traditional programming vs Machine Learning.'
+  },
+  codeBlock: {
+    language: 'python',
+    filename: 'classifier.py',
+    code: '# 1. Traditional Programming Rule\ndef is_spam(email_text):\n    return "lottery" in email_text.lower()\n\n# 2. Machine Learning Approach\nfrom sklearn.feature_extraction.text import CountVectorizer\nfrom sklearn.naive_bayes import MultinomialNB\n# Model fits pattern weights based on data\nmodel.fit(X_train_emails, y_train_labels)'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Sitemap',
+    analogy: 'The Virtual Corporate Building & Subset Elevator (🏢 AI Hierarchy)',
+    traditional: 'Confusing scopes: Treating every AI term as synonymous with ChatGPT, causing misunderstandings about heuristic algorithms vs predictive deep networks.',
+    reactWay: 'Departmental focus: Positioning ChatGPT as a consumer application while leveraging generic ML models or semantic LLM APIs for specific developer tasks.'
+  }
+},
+{
+  id: 108,
+  slug: 'ai-tokens-prediction',
+  title: 'Tokens & Next Token Prediction: How AI Thinks One Token at a Time',
+  category: 'Artificial Intelligence',
+  difficulty: 'Medium',
+  readTime: '7 mins',
+  description: 'Uncover the incremental builder of language: Tokenization (LEGO bricks of text) and Next Token Prediction (generating language step-by-step).',
+  language: 'AI & LLMs',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Software Company – AI Department\n\nJunior AI room lo ki velladu monitor screen patterns look text type parameters check. Hello, how are you today? Entire sentence read lines dynamic parser tokens evaluate.',
+      messageEnglish: 'CodeVerse Software Company – AI Department\n\nJunior steps into the AI room. He types a sentence on screen: "Hello, how are you today?". He wonders if AI processes it all at once.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... AI complete line copy-paste check calculations execute verify block parameters single cycle evaluate parameters text blocks updates?',
+      messageEnglish: 'Sir... Does the AI read and formulate the entire paragraph in a single synchronous cycle?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Ledu. Sentence blocks pieces ga split rules setup tokens update. I love TypeScript ➔ [I] [love] [Type] [Script]. Token values dynamic probability calculations next targets predict patterns output limits block chesthundi.',
+      messageEnglish: 'No. AI breaks sentences into tokens (small word fragments or symbols) and predicts the very next token iteratively based on the context.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nLEGO block structure mapping rules checks: Lego pieces ➔ Build House. Sentence blocks are built from small token pieces one by one.',
+      messageEnglish: 'Twist: The manager shows that a sentence is like a LEGO model built from small individual token bricks.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Next token probability check selection logic parameters checks step verify rules updates?',
+      messageEnglish: 'Sir... How does the model know which word should follow next?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Statistical probabilities! React is a... can be followed by library (70%), framework (20%), or tool (10%). AI selects and appends, then predicts the next token again in a loop.',
+      messageEnglish: 'Through probabilities! Given "React is a...", the model calculates scores: library (70%), framework (20%), tool (10%). It picks one, appends it, and repeats.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Restaurant chef cooking analogy:\nChef doesn\'t cook the whole meal in one second. Rice ➔ Curry ➔ Fry. Step by step, token by token.',
+      messageEnglish: 'Chef analogy: A chef cooks in steps: Rice first, then Curry, then Fry. AI builds responses token by token.'
+    }
+  ],
+  concept: {
+    title: 'Tokenization and Next Token Prediction Mechanics',
+    paragraphs: [
+      'At the lowest level, Generative AI models operate not on abstract ideas, but on granular numeric vectors corresponding to text segments.',
+      '1. **Tokenization**: The process of dividing raw string inputs into sub-word units called tokens. A token averages about 4 characters (or ~0.75 words in English).',
+      '2. **Vocabulary Maps**: Models maintain a strict vocabulary list (e.g., 100,000 tokens). Any word not in the vocabulary is split into sub-words (e.g., `TypeScript` ➔ `Type` + `Script`).',
+      '3. **Probability Distributions**: At each step, the model computes a probability score for every token in its vocabulary. The highest scoring tokens are likely choices.',
+      '4. **Autoregressive Generation**: The generation loop is sequential. Once a token is selected, it is appended to the prompt, and the entire new sequence is fed back as input for the next cycle.',
+      '5. **Streaming Output**: Stream APIs send back tokens as they are calculated, allowing frontend UI to display real-time typing simulations rather than waiting for completion.'
+    ]
+  },
+  liveDemo: {
+    type: 'ai-tokens-demo',
+    title: 'Token Predictor Simulator',
+    description: 'Watch text get split into visual token blocks. Simulate Next Token Prediction by choosing probabilities and stepping through generation iteratively.'
+  },
+  codeBlock: {
+    language: 'python',
+    filename: 'inference.py',
+    code: '# Autoregressive Token Generation Loop\nprompt = "React is a"\nfor _ in range(max_tokens):\n    tokens = tokenizer.encode(prompt)\n    next_token_logits = model(tokens)\n    next_token = select_token(next_token_logits) # e.g. "library"\n    prompt += next_token'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'PuzzlePiece',
+    analogy: 'The LEGO Builder & Iterative Brick Layer (🧩 Token-by-Token)',
+    traditional: 'Thinking AI is magical: Imagining models draft entire complex paragraphs instantaneously out of thin air in a single holistic response.',
+    reactWay: 'Incremental generation: Treating AI outputs as sequential tokens, enabling streaming handlers to render paragraphs block by block as they arrive.'
+  }
+},
+{
+  id: 109,
+  slug: 'ai-context-window',
+  title: 'Context Window & Token Limits: The AI Meeting Room',
+  category: 'Artificial Intelligence',
+  difficulty: 'Medium',
+  readTime: '7 mins',
+  description: 'Learn how AI manages attention spans: The Context Window (working memory board) and how models drop old messages when token capacity is exceeded.',
+  language: 'AI & LLMs',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Software Company – AI Conference Room\n\nCEO oka important meeting arrange chesaru. AI ni meeting table requirements files verify details check. Junior details adigadu: AI context parameters remember chesthundha?',
+      messageEnglish: 'CodeVerse Software Company – AI Conference Room\n\nCEO calls an important meeting. Junior sees files, emails, and requirements piled high. He asks if AI can remember it all.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Uploaded documents setup, previous messages and answers, current query details anni AI database memory store block setup context check chesthundha?',
+      messageEnglish: 'Sir... Can the AI consider all previously uploaded documents and chat histories simultaneously without forgetting anything?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Ledu. Only working memory unna context window matrame details check chesthundhi. Room context only 100 chairs capacity unte 500 employees fit kalaru kada.',
+      messageEnglish: 'No. AI has a working memory called a Context Window. Think of a meeting room with only 100 chairs; if 500 people try to enter, some must wait outside.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nMeeting room structures check parameters: Only 100 chairs. New tokens add avuthunte... oldest context window details eventually slide out.',
+      messageEnglish: 'Twist: When new information arrives, the oldest messages slide off the board to make room. C# reference goes out, and AI forgets it.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... If the oldest context is evicted, can we retrieval target it back or fetch dynamically?',
+      messageEnglish: 'Sir... If C# preference is evicted, will the model fail to answer about C#?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Exactly. Current conversation context data nundi clear chesthundi. Dynamic documents chunking division and vector searches (RAG) targets details context setup load chesthundi.',
+      messageEnglish: 'Yes. Unless we feed it back or retrieve it from external storage. This is why we split long files into chunks, which leads to RAG architectures.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Chef table ingredient analogy:\nChef table holds 10 items. Add 11th, and the oldest ingredient is pushed off. Memory limit is token capacity.',
+      messageEnglish: 'Chef table analogy: The prep table holds 10 ingredients. Put an 11th, and the first one must be returned to the pantry.'
+    }
+  ],
+  concept: {
+    title: 'Context Windows and Token Eviction Dynamics',
+    paragraphs: [
+      'Every LLM has a finite attention span represented by its maximum context token allocation.',
+      '1. **Context Window**: The combined space of input prompts, history buffers, system rules, and the final predicted token response processed in one pass.',
+      '2. **Eviction / Forgetting**: To avoid crashing the model boundary limit, chat applications truncate early messages using sliding window, summaries, or vector storage.',
+      '3. **Token Consumers**: Large system prompts, complex API schema definitions, and raw document attachments consume memory rapidly, leaving less room for answers.',
+      '4. **Retrieval-Augmented Generation**: The solution to the window constraint. Rather than uploading a 500-page manual, we find the 3 most relevant pages and send only those.',
+      '5. **Model Differences**: Foundation models differ by context sizes (e.g., 8k to 2M tokens), which impacts how much historical conversation can fit concurrently.'
+    ]
+  },
+  liveDemo: {
+    type: 'ai-context-demo',
+    title: 'Context Window Playground',
+    description: 'Simulate conversation history growth. Add messages to watch tokens accumulate and see old data slide out of the active context window board.'
+  },
+  codeBlock: {
+    language: 'javascript',
+    filename: 'windowManager.js',
+    code: '// Simple Sliding Window Token Truncator\nfunction pruneContext(messages, limit = 100) {\n  let total = 0;\n  let active = [];\n  for (let i = messages.length - 1; i >= 0; i--) {\n    if (total + messages[i].tokens <= limit) {\n      active.unshift(messages[i]);\n      total += messages[i].tokens;\n    }\n  }\n  return active;\n}'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Eye',
+    analogy: 'The Sliding Conference Room & Eviction Registry (🏢 Context Board)',
+    traditional: 'Permanent memory belief: Assuming AI permanently retains every uploaded file and text block in a magical internal memory bank forever.',
+    reactWay: 'Optimized context sizing: Sending only essential system rules and highly relevant conversation context to keep execution inside model limits.'
+  }
+},
+{
+  id: 110,
+  slug: 'ai-embeddings',
+  title: 'Embeddings: How AI Understands Meaning Beyond Keywords',
+  category: 'Artificial Intelligence',
+  difficulty: 'Medium',
+  readTime: '7 mins',
+  description: 'Translate meaning to coordinates: Semantic Embeddings (GPS coordinates of language) and Vector Search for finding similar conceptual contexts.',
+  language: 'AI & LLMs',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Software Company – Document Search Team\n\nCompany lo 10 lakh documents files database updates. Employee handbook leave policy target details checks verify. Search rule matches details checks.',
+      messageEnglish: 'CodeVerse Software Company – Document Search Team\n\nJunior has to query employee rules from a database of 10 lakh files. He searches "leave policy" and finds the document.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Next search: "vacation rules". Traditional database index records check chesanu results zero display empty updates how is that?',
+      messageEnglish: 'Sir... Now I search "vacation rules" but get zero results. Why? Isn\'t vacation the same as leave?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Exactly. Traditional search matching words coordinates look chesindi, meaning target analysis look cheyaledu. AI system text context embeddings vectors logic math setup coordinates transform chesthundhi.',
+      messageEnglish: 'Because traditional databases match exact characters, not meanings. AI converts sentences into embeddings—a list of coordinate numbers in space representing concepts.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nSemantic mapping checks coordinates values: "I love coding" ➔ [0.23, -0.81, 0.45]. Sentences with similar meanings group close together on the mathematical map.',
+      messageEnglish: 'Twist: AI converts text to lists of numbers. Meanings that are similar produce vectors that are physically close on a semantic map.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... Keywords vector databases options list storage structure check points?',
+      messageEnglish: 'Sir... How do we store and search millions of these coordinates quickly?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Special databases called Vector Databases! (like Pinecone, Weaviate, Qdrant). Normal databases can\'t calculate cosine similarities at scale rapidly.',
+      messageEnglish: 'Using specialized Vector Databases (like Pinecone, Qdrant, Weaviate). They are built to perform fast coordinate distance searches.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ GPS Coordinate Analogy:\nDocument = Book. Embedding = GPS Coordinates. Vector DB = Map. Nearest Points = Similar Meanings.',
+      messageEnglish: 'GPS Analogy: Document = Book. Embedding = GPS Coordinates. Vector DB = Map. Nearest Points = Similar meanings.'
+    }
+  ],
+  concept: {
+    title: 'Semantic Vectors and Embedding Spaces',
+    paragraphs: [
+      'Embeddings translate lexical tokens into continuous vector representations, capturing deep semantic relationships.',
+      '1. **Semantic Embeddings**: Dense vector outputs from models (like OpenAI Ada or text-embedding-3) representing the contextual meaning of words, phrases, or full documents.',
+      '2. **Vector Space**: A high-dimensional mathematical coordinate plane (often 768 or 1536 dimensions) where similar topics reside in close proximity.',
+      '3. **Cosine Similarity**: The metric used to calculate distance. Instead of looking for exact matching characters, we measure the angle cosine between vectors.',
+      '4. **Vector Databases**: Infrastructure optimized to store high-dimensional coordinate records and run nearest neighbor algorithms (HNSW, IVF) at scale.',
+      '5. **Semantic Overlap**: Allows searching across synonyms and foreign translations, matching "auto lease" to "car agreement" even with zero shared characters.'
+    ]
+  },
+  liveDemo: {
+    type: 'ai-embeddings-demo',
+    title: 'Embedding Vector Explorer',
+    description: 'Type queries to view their coordinates in vector space. Compare keyword lookup vs vector cosine similarity matches.'
+  },
+  codeBlock: {
+    language: 'python',
+    filename: 'embeddings.py',
+    code: '# Generate Embeddings & Query Vector DB\nfrom sentence_transformers import SentenceTransformer\nmodel = SentenceTransformer("all-MiniLM-L6-v2")\n\n# Convert text to coordinates\nvector = model.encode("vacation rules") # [0.12, -0.44, 0.88, ...]\n\n# Query Vector Database\nresults = vector_db.query(vector, top_k=3)'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Compass',
+    analogy: 'The Semantic GPS & Nearest Coordinate Locator (🗺️ GPS Map)',
+    traditional: 'Character comparisons: Running SQL `LIKE` queries with wildcards, failing when users type synonyms or related conceptual terms.',
+    reactWay: 'Semantic search indexing: Mapping texts to vector models and querying vector databases to return meaning-matched context to the prompt.'
   }
 }
 ];
