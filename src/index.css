@@ -173,3 +173,34 @@
   margin-bottom: 0.75rem;
   color: var(--color-text-muted);
 }
+
+/* ── Dark Theme Sandbox for Live Demos ── */
+.dark-theme-sandbox {
+  /* Slate palette overrides */
+  --color-slate-50: #f8fafc;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-350: #94a3b8;
+  --color-slate-400: #94a3b8;
+  --color-slate-555: #64748b;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-850: #0f172a;
+  --color-slate-900: #0f172a;
+  --color-slate-950: #020617;
+
+  /* Theme color overrides */
+  --color-border: #1e293b;
+  --color-card: #0f172a;
+  --color-card-hover: #1e293b;
+  --color-text-main: #f8fafc;
+  --color-text-muted: #cbd5e1;
+  --color-text-faint: #64748b;
+
+  /* Baseline colors */
+  background-color: #020617;
+  color: #f8fafc;
+}

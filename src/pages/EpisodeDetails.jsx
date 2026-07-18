@@ -112,7 +112,9 @@ function EpisodeDetails() {
           {episode.liveDemo.description}
         </p>
 
-        <LiveDemo type={episode.liveDemo.type} />
+        <div className="dark-theme-sandbox p-6 rounded-2xl border border-border shadow-sm">
+          <LiveDemo type={episode.liveDemo.type} />
+        </div>
       </section>
 
       {/* Section Divider */}
