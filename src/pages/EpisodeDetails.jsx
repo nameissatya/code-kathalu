@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ArrowLeft, ArrowRight, Play, Pause, BookOpen, BrainCircuit, Code2, HelpCircle, ToggleLeft, ToggleRight, FastForward } from 'lucide-react';
+import { ChevronLeft, ArrowLeft, ArrowRight, Play, Pause, BookOpen, BrainCircuit, Code2, ToggleLeft, ToggleRight, FastForward } from 'lucide-react';
 import { episodes } from '../data/episodes';
 import DialogBubble from '../components/episode/DialogBubble';
 import LiveDemo from '../components/episode/LiveDemo';
@@ -10,6 +10,11 @@ import CodeBlock from '../components/ui/CodeBlock';
 function EpisodeDetails() {
   const { slug } = useParams();
   
+  useEffect(() => {
+    // Scroll page to top when slug changes
+    window.scrollTo(0, 0);
+  }, [slug]);
+
   // Find current episode
   const episodeIndex = episodes.findIndex((ep) => ep.slug === slug);
   const episode = episodes[episodeIndex];
@@ -31,11 +36,6 @@ function EpisodeDetails() {
   // Prev / Next episodes
   const prevEpisode = episodeIndex > 0 ? episodes[episodeIndex - 1] : null;
   const nextEpisode = episodeIndex < episodes.length - 1 ? episodes[episodeIndex + 1] : null;
-
-  useEffect(() => {
-    // Scroll page to top when slug changes
-    window.scrollTo(0, 0);
-  }, [slug]);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8 relative z-10 w-full">

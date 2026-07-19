@@ -11943,5 +11943,3982 @@ export const episodes = [
     traditional: 'Character comparisons: Running SQL `LIKE` queries with wildcards, failing when users type synonyms or related conceptual terms.',
     reactWay: 'Semantic search indexing: Mapping texts to vector models and querying vector databases to return meaning-matched context to the prompt.'
   }
+},
+{
+  id: 111,
+  slug: 'ai-rag-system',
+  title: 'RAG (Retrieval-Augmented Generation): The Smart Company Librarian',
+  category: 'Artificial Intelligence',
+  difficulty: 'Medium',
+  readTime: '7 mins',
+  description: 'Grounding AI in facts: Retrieval-Augmented Generation (RAG) pipeline for searching company documents and preventing hallucinations without retraining.',
+  language: 'AI & LLMs',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Software Company – Knowledge Center\n\nCompany documents 20 years records check: HR policies, client details, architecture files are stored. Junior chatbot query triggers setup.',
+      messageEnglish: 'CodeVerse Software Company – Knowledge Center\n\nJunior builds a chatbot to query 20 years of company files. Employees ask, "What is our Leave Policy?".'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... AI answers "I don\'t know" even though leavePolicy.pdf matches database documents completely inside local directories. Why?',
+      messageEnglish: 'Sir... The documents are right here. Why does the AI say "I don\'t know"?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Because model training parameters lo direct company documents update feed ledu. We need dynamic retrieval before generation.',
+      messageEnglish: 'Because those documents were not in its training data. We need to retrieve the relevant information first, then feed it to the model.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nJunior retrain cheyyalani templates design patterns build chesthadu. Tech Lead warning: Retraining 20 lakh documents daily is impossible. Use RAG!',
+      messageEnglish: 'Twist: Junior thinks of retraining the model, but retraining 20 lakh documents daily is impossible. Instead, search and send context on the fly.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... So instead of retraining, we search relevant pages and augment prompts context dynamically?',
+      messageEnglish: 'Sir... So we just fetch the exact page containing the answer and paste it into the prompt?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Exactly. RAG acts like an experienced Librarian! Library shelves check rules match targets: retriever finds the right pages, LLM explains them.',
+      messageEnglish: 'Exactly. RAG acts like a librarian. The retriever finds the right page, and the LLM explains it.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ RAG Analogy:\nDocuments = Library. Retriever = Librarian. LLM = Teacher. Answer = Explanation.',
+      messageEnglish: 'RAG Analogy: Documents = Library. Retriever = Librarian. LLM = Teacher. Answer = Explanation.'
+    }
+  ],
+  concept: {
+    title: 'Retrieval-Augmented Generation Pipeline Mechanics',
+    paragraphs: [
+      'RAG optimizes LLM outputs by querying a dynamic external authoritative knowledge base before response execution.',
+      '1. **Retrieval Stage**: When a query arrives, the retriever maps it to embeddings and finds the nearest document chunks in a vector database.',
+      '2. **Prompt Augmentation**: The system inserts retrieved context (raw facts) directly into the model instruction template.',
+      '3. **Grounding Answers**: LLM generates replies constrained by the injected context, eliminating hallucinations and training requirements.',
+      '4. **Chunking Strategies**: Splitting lengthy files (e.g., 1000-page manuals) into overlapping token slices (like 256 tokens) ensures focus inside context limits.',
+      '5. **Hybrid Architectures**: Combining vector search with traditional keyword search (BM25) provides maximum retrieval accuracy.'
+    ]
+  },
+  liveDemo: {
+    type: 'ai-rag-demo',
+    title: 'Interactive RAG Pipeline Simulator',
+    description: 'Ask questions to simulate the retriever librarian fetching relevant chunks from vector databases, passing them to the LLM, and generating answers.'
+  },
+  codeBlock: {
+    language: 'python',
+    filename: 'rag_pipeline.py',
+    code: '# Retrieval-Augmented Generation (RAG) Flow\ndef generate_rag_answer(user_query):\n    # 1. Search Vector Database\n    chunks = vector_db.similarity_search(user_query, k=2)\n    context = "\\n".join([c.text for c in chunks])\n    \n    # 2. Augment Prompt\n    prompt = f"Context:\\n{context}\\n\\nQuestion: {user_query}"\n    \n    # 3. Generate grounded response\n    return llm.generate(prompt)'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Book',
+    analogy: 'The Smart Librarian & Fact-Based Teacher (📚 RAG Pipeline)',
+    traditional: 'Static guesses: Relying on the base model\'s training data to answer private or dynamic questions, leading to flat "I don\'t know" responses or hallucinations.',
+    reactWay: 'Grounded retrieval: Implementing vector searches to supply relevant document slices inside prompt contexts before calling LLM generators.'
+  }
+},
+{
+  id: 112,
+  slug: 'ai-mcp-protocol',
+  title: 'MCP (Model Context Protocol): The Universal Language Between AI and Tools',
+  category: 'Artificial Intelligence',
+  difficulty: 'Medium',
+  readTime: '7 mins',
+  description: 'Unify communication bridges: Model Context Protocol (MCP) structure and tools execution interface for connecting LLMs to external systems.',
+  language: 'AI & LLMs',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Software Company – AI Integration Team\n\nCompany AI assistant intelligent. Code rayagaladu, files check parameters verify checks. Kani CEO calendar meeting check target run queries triggers checks.',
+      messageEnglish: 'CodeVerse Software Company – AI Integration Team\n\nOur AI chatbot is smart, but when the CEO asks, "Tell me my calendar meetings today," it fails with "I don\'t have access."'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... GitHub PRs matching details, databases customer counts lookup checks fail output return parameters checks empty. AI smart static configurations fail are we missing something?',
+      messageEnglish: 'Sir... The AI can write complex code, but it cannot access basic databases or GitHub PRs. Why?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Because there is no common language or protocol between AI models and local tools/databases. America, Japan, Germany engineers common bridge setup checks logic like MCP.',
+      messageEnglish: 'Because LLMs speak in text, but tools speak in APIs. Just as engineers from different countries need a common language, AI needs a standard protocol to talk to tools: MCP.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nWithout MCP, developers write separate integrations for every tool-model combo. With MCP, one standard (Model Context Protocol) connects LLMs to all tools: GitHub, Database, VS Code, Browser.',
+      messageEnglish: 'Twist: Before MCP, every tool had a custom integration. MCP acts like USB or HDMI — a universal standard waiter carrying JSON-RPC commands between AI and local services.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'So MCP is not an AI model, but a standard protocol format JSON-RPC communication bridge?',
+      messageEnglish: 'So MCP is not an AI model itself, but a standardized communications channel?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Exactly! Just like HTTP is for websites or USB is for hardware. LLM decides to call a tool, MCP Client formats it, MCP Server executes and returns values.',
+      messageEnglish: 'Exactly. It acts like HTTP for AI tools. The LLM decides when to use a tool, and the MCP client/server components handle the actual communication.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '🔌 USB/HTTP analogy:\nHTTP = Websites. USB = Devices. MCP = AI Tools. MCP doesn\'t make AI smarter, it helps it use tools standardly.',
+      messageEnglish: 'USB Analogy: HTTP = Websites. USB = Devices. MCP = AI Tools. MCP helps AI use tools in a standard way.'
+    }
+  ],
+  concept: {
+    title: 'Model Context Protocol (MCP) Architecture',
+    paragraphs: [
+      'MCP defines an open standard protocol enabling LLMs to securely and dynamically connect to local resources and tool platforms.',
+      '1. **Client-Server Contract**: The AI application acts as the MCP Client, initiating requests. The tool (or database) runs an MCP Server responding to requests.',
+      '2. **JSON-RPC 2.0**: The communication protocol utilizes standard JSON-RPC packets containing methods like `tools/list`, `tools/call`, and `resources/read`.',
+      '3. **Security Handshake**: MCP Servers expose only explicitly permitted system endpoints, preventing arbitrary prompt injection attacks from hijacking raw OS commands.',
+      '4. **Decoupled Lifecycle**: MCP separates the intelligence layer (the model) from the action layer (the tool integration). A single MCP server works with any MCP-compatible AI.',
+      '5. **Capabilities**: Servers declare three primary abstractions: Prompts (reusable templates), Resources (static data inputs), and Tools (executable actions).'
+    ]
+  },
+  liveDemo: {
+    type: 'ai-mcp-demo',
+    title: 'Interactive MCP Server Simulator',
+    description: 'Ask AI to run commands (like finding calendar meetings or reading Git PRs) and observe how the MCP Client translates requests into standard JSON schema to talk to MCP Servers.'
+  },
+  codeBlock: {
+    language: 'javascript',
+    filename: 'mcp-server.js',
+    code: '// Simple MCP Server Example using @modelcontextprotocol/sdk\nimport { Server } from "@modelcontextprotocol/sdk/server/index.js";\n\nconst server = new Server({ name: "db-server", version: "1.0.0" }, {\n  capabilities: { tools: {} }\n});\n\n// Expose user count tool\nserver.setRequestHandler(CallToolRequestSchema, async (request) => {\n  if (request.params.name === "query_customer_count") {\n    const count = await db.getCustomerCount();\n    return { content: [{ type: "text", text: `Count: ${count}` }] };\n  }\n});'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Plug',
+    analogy: 'The Universal Adapter & Restaurant Waiter (🔌 MCP Protocol)',
+    traditional: 'N-to-N Custom Integrations: Writing dedicated API scripts for every tool and every model, leading to spaghetti code and massive maintenance costs.',
+    reactWay: 'Unified standard protocols: Exposing tools through standard JSON-RPC endpoints that any MCP-compliant chatbot client can immediately consume.'
+  }
+},
+{
+  id: 113,
+  slug: 'ai-agents',
+  title: 'AI Agents: How AI Thinks, Plans & Uses Tools',
+  category: 'Artificial Intelligence',
+  difficulty: 'Medium',
+  readTime: '7 mins',
+  description: 'Beyond static replies: AI Agent loops (Reasoning, Planning, Tool usage, and Observation) for executing multi-step complex tasks dynamically.',
+  language: 'AI & LLMs',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Software Company – AI Operations Team\n\nCEO office ki vachadu: "Tomorrow morning 9 AM meeting arrange cheyyi". Junior developer simple calendar parameters ask cheyyadam start chesadu.',
+      messageEnglish: 'CodeVerse Software Company – AI Operations Team\n\nThe CEO walks in: "Arrange a meeting for tomorrow at 9 AM." Junior asks 5 clarifying questions, annoying the CEO.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... meeting slots, rooms, email IDs, reminder times inni parameters nene manually set cheyyala? AI chatbot context triggers can do that directly right?',
+      messageEnglish: 'Sir... Do I have to specify rooms, participants, and reminders manually? Can\'t the chatbot do that?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Ordinary chatbots static answers ready chesthayi. AI Agent tools reasoning, planning, memory checks loops use chesthundhi auto target complete cheyyadaniki.',
+      messageEnglish: 'Ordinary chatbots only answer questions. AI Agents create a plan, run actions, observe results, and iterate until the goal is fully achieved.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nAI Agent directly calendar write cheyaledhu. First context goal check: Think ➔ Plan ➔ Check free slots ➔ Book Room B ➔ Send reminders ➔ Observe outcomes.',
+      messageEnglish: 'Twist: The agent doesn\'t just call tools blindly. It creates a multi-step execution loop, running tool commands and evaluating observations at each step.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... LLM engine and AI Agent parameters mapping structures difference check points?',
+      messageEnglish: 'Sir... What is the difference between an LLM and an AI Agent?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'LLM is the brain. AI Agent is the entire body (incorporating planning algorithms, short/long-term memory indexes, and MCP tools executor).',
+      messageEnglish: 'LLM is the reasoning brain. The Agent is the body that surrounds it with planning, tool access, memory, and an execution loop.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Agent Analogy:\nLLM = Brain. Planner = Manager. MCP = Bridge. Tools = Employees. Agent = Project Lead.',
+      messageEnglish: 'Agent Analogy: LLM = Brain. Planner = Manager. MCP = Bridge. Tools = Employees. Agent = Project Lead.'
+    }
+  ],
+  concept: {
+    title: 'Autonomous ReAct (Reasoning and Acting) Agent Loops',
+    paragraphs: [
+      'AI Agents wrap core language models in execution loops, using prompts that guide the model to output thought traces and structured action payloads.',
+      '1. **ReAct Paradigm**: A pattern combining Reasoning (thought traces) and Acting (calling external API tools) in alternating turns.',
+      '2. **Execution Loop**: The loop runs continuously: Goal ➔ Thought ➔ Action ➔ Observation ➔ Revision until a stop token indicates goal completion.',
+      '3. **Planning & Reflection**: Agents can break complex goals into sub-tasks (hierarchical planning) and critique their own work (self-reflection) to correct errors.',
+      '4. **Memory Architectures**: Short-term memory tracks conversation contexts, while long-term memory pulls historical rules from vector indexing databases.',
+      '5. **Tool Integration**: Using protocols like MCP allows agents to safely query local databases, terminals, calendars, and files.'
+    ]
+  },
+  liveDemo: {
+    type: 'ai-agents-demo',
+    title: 'Agent Planning & Execution Visualizer',
+    description: 'Give goals to the Agent (such as booking a travel schedule) and watch the dynamic execution loop (Thought ➔ Action ➔ Observation ➔ Revision).'
+  },
+  codeBlock: {
+    language: 'javascript',
+    filename: 'agent-loop.js',
+    code: '// Simplified Autonomous ReAct Agent Loop\nasync function runAgent(goal, tools) {\n  let memory = [];\n  let completed = false;\n  \n  while (!completed) {\n    const prompt = buildAgentPrompt(goal, memory, tools);\n    const { thought, action, finished } = await llm.reason(prompt);\n    \n    if (finished) {\n      completed = true;\n      break;\n    }\n    \n    const observation = await tools.execute(action.name, action.args);\n    memory.push({ thought, action, observation });\n  }\n  return "Goal completed successfully.";\n}'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Brain',
+    analogy: 'The Autopilot Captain & Cockpit Controls (✈️ Autopilot Loop)',
+    traditional: 'Linear scripts: Expecting a single prompt to fetch, coordinate, compute, and email output in one pass without step-by-step logic.',
+    reactWay: 'Loop execution: Spinning up recursive thought loops that inspect tool results and dynamically adjust subsequent actions.'
+  }
+},
+{
+  id: 114,
+  slug: 'ai-pipeline',
+  title: 'How ChatGPT Actually Answers Your Prompt: Inside the AI Pipeline',
+  category: 'Artificial Intelligence',
+  difficulty: 'Easy',
+  readTime: '5 mins',
+  description: 'Behind the interface: The complete end-to-end tokenization, context building, model inference, and streaming detokenization loop.',
+  language: 'AI & LLMs',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Software Company – AI Factory\n\nJunior Developer ChatGPT prompt type chesadu: "Explain Dependency Injection in .NET". Immediately answer return output render complete checks.',
+      messageEnglish: 'CodeVerse Software Company – AI Factory\n\nJunior Developer tries ChatGPT: "Explain Dependency Injection in .NET". The answer arrives in 2 seconds.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Sir... prompt send chesina exact moment lo data direct search results match template index structure nundi ready output returns chesthundha?',
+      messageEnglish: 'Sir... Does the AI just pull this answer out of a pre-written database when I click enter?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'No. Background lo entire pipeline process factory run chesthundi: Tokenization, Context building, next token predictions, and detokenizations loops.',
+      messageEnglish: 'No. A complete factory pipeline runs: tokenization, context assembly, next-token auto-regression loops, optional tool calls, and detokenization.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nPrompt raw characters tokens split: AI doesn\'t see sentences, it sees integer ids. System Instructions + User Prompt combine context values LLM inputs.',
+      messageEnglish: 'Twist: AI never sees actual words. It tokenizes characters into numbers, loads previous chat history and system prompts to build a context window, then starts predicting tokens.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'So AI next token predict cheyyalani parameters check step-by-step looping logic checks update parameters?',
+      messageEnglish: 'So AI predicts the response one word segment at a time in a loop?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Exactly! Prediction loops run autoregressively until a stop token is reached. Detokenization then converts integer tokens back into readable string stream.',
+      messageEnglish: 'Exactly. It predicts token by token. Once done, the detokenizer translates tokens back to human-readable strings.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Factory Analogy:\nPrompt = Raw Material. Tokenizer = Machine 1. Context = Assembly Line. LLM = Main Engine. Tools = Support Team. Response = Finished Product.',
+      messageEnglish: 'Factory Analogy: Prompt = Raw Material. Tokenizer = Machine. Context = Assembly Line. LLM = Engine. Tools = Support. Response = Product.'
+    }
+  ],
+  concept: {
+    title: 'Autoregressive Inference & AI Response Pipelines',
+    paragraphs: [
+      'Modern LLM client requests flow through a multi-stage compilation pipeline before rendering responses on the client UI.',
+      '1. **Tokenization Stage**: Raw unicode text is translated into token arrays using a tokenizer algorithm (such as Tiktoken or Byte-Pair Encoding).',
+      '2. **Context Window Assembly**: Combines system prompts, dynamic memory, retrieval context (RAG), and user queries into a single input tensor.',
+      '3. **Autoregressive Inference Loop**: The model computes probability distributions across vocabulary parameters, selecting the next token, appending it to context, and repeating.',
+      '4. **Tool/Action Intercepts**: If the predicted token triggers tool calling, inference pauses, the tool executes (e.g. via MCP), and findings are injected back to context.',
+      '5. **Streaming & Detokenization**: Text slices stream to client UIs asynchronously. Detokenizers merge sub-word token IDs back into cohesive strings.'
+    ]
+  },
+  liveDemo: {
+    type: 'ai-pipeline-demo',
+    title: 'End-to-End AI Pipeline Visualizer',
+    description: 'Watch a raw text prompt go through Tokenizer, Context Assembly, Next Token generation loops, Tool Calling decision checks, and final detokenizer compilation.'
+  },
+  codeBlock: {
+    language: 'javascript',
+    filename: 'ai-pipeline.js',
+    code: '// End-to-End Conceptual AI Response Pipeline\nasync function handlePromptPipeline(userPrompt) {\n  // 1. Tokenize text into ids\n  const tokenIds = tokenizer.encode(userPrompt); // [1204, 3042, 9845]\n  \n  // 2. Build complete Context Window\n  const context = buildContext(systemPrompt, chatHistory, tokenIds);\n  \n  // 3. Autoregressive prediction\n  let responseTokens = [];\n  while (true) {\n    const nextToken = await llm.predictNextToken(context + responseTokens);\n    if (nextToken === END_OF_SEQUENCE_TOKEN) break;\n    responseTokens.push(nextToken);\n  }\n  \n  // 4. Detokenize back to human text\n  return tokenizer.decode(responseTokens);\n}'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Industrial',
+    analogy: 'The Manufacturing Factory & Token Assembly Line (🏭 AI Factory Pipeline)',
+    traditional: 'Instant lookups: Believing AI possesses pre-compiled documents matching every prompt directly inside its weights.',
+    reactWay: 'Pipeline generation: Running tokenizers, assembling context windows, predicting next tokens autoregressively, and detokenizing back to string streams.'
+  }
+},
+{
+  id: 115,
+  slug: 'ai-prompt-engineering',
+  title: 'Prompt Engineering: The Secret Language of AI',
+  category: 'Artificial Intelligence',
+  difficulty: 'Easy',
+  readTime: '5 mins',
+  description: 'Unlocking high-quality LLM outputs: Prompt structure parameters (Role, Task, Context, Requirements, and Constraints) and Shot Learning paradigms.',
+  language: 'AI & LLMs',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Software Company – AI Lab\n\nManager same AI model system two developers ki setup chesadu: Developer 1 prompt type chesadu: "Create API". Model standard template questions print parameters update asked.',
+      messageEnglish: 'CodeVerse Software Company – AI Lab\n\nThe manager sets up the same AI model for two developers. Developer 1 types a lazy prompt: "Create API" and gets a useless response.'
+    },
+    {
+      character: 'Developer 1',
+      nameTelugu: 'Developer 1',
+      nameEnglish: 'Dev 1',
+      messageTelugu: 'Sir... nenu plain instruction type chesanu kani code output generic methods return points context properties empty details matches check parameters setup context?',
+      messageEnglish: 'Sir... I asked the AI to create an API, but it just asked me what API I want. Why did it not write it?'
+    },
+    {
+      character: 'Developer 2',
+      nameTelugu: 'Developer 2',
+      nameEnglish: 'Dev 2',
+      messageTelugu: 'Nenu complete context structured specs inputs load chesanu: "Act as Senior .NET Architect, ASP.NET Core 9 Clean Architecture, Repository Pattern, JWT, Swagger". Output full files structure code template ready blueprint lines.',
+      messageEnglish: 'I gave it specific parameters: "Act as a Senior .NET Architect, use ASP.NET Core 9, Clean Architecture, Repository Pattern, Swagger, and Docker." The AI returned a production-ready blueprint.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nAI matches smart internship candidates. Correct context input standard: Role + Task + Context + Requirements + Constraints + Output format = Premium response levels.',
+      messageEnglish: 'Twist: The AI behaves like a talented intern. Vague instructions yield vague results. Specific structures (Role, Task, Requirements, Constraints) yield professional outputs.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'So Role prompt sets style constraints and learning paradigms Zero-Shot, One-Shot, and Few-Shot parameters list rules?',
+      messageEnglish: 'So the role sets the perspective, and we can also use Zero-Shot or Few-Shot examples?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Exactly. Zero-shot is asking without examples. Few-shot is feeding multiple input-output templates before prompt queries. AI instantly aligns style.',
+      messageEnglish: 'Yes. Zero-shot has no examples. Few-shot feeds several mock examples so the model replicates that pattern in its subsequent response.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Prompt Pyramid:\nGoal ➔ Context ➔ Requirements ➔ Examples ➔ Expected Output. The clearer, the better.',
+      messageEnglish: 'Prompt Pyramid: Goal ➔ Context ➔ Requirements ➔ Examples ➔ Expected Output. Clear instruction is key.'
+    }
+  ],
+  concept: {
+    title: 'Prompt Engineering Structures & Learning Paradigms',
+    paragraphs: [
+      'Prompt Engineering is the practice of designing inputs to maximize the reasoning capabilities and safety alignments of LLMs.',
+      '1. **System vs. User Prompts**: System prompts enforce permanent guidelines (e.g. "Do not output raw queries"), while User prompts define immediate queries.',
+      '2. **Structural Composition**: A high-fidelity prompt contains: Role (Persona), Task (Goal), Context (Scope), Constraints (Hard limits), and Output Format (JSON/YAML/Markdown).',
+      '3. **N-Shot Learning**: Zero-shot triggers immediate execution. One-shot provides a single template. Few-shot provides several mock input-output pairs to train the context window.',
+      '4. **Instruction Placement**: Placing instructions at the very end of long contexts increases attention weights and prevents task degradation.',
+      '5. **Context Window Limits**: Engineered prompts balance detail and brevity. Excessive padding degrades relevance and wastes tokens.'
+    ]
+  },
+  liveDemo: {
+    type: 'ai-prompt-demo',
+    title: 'Interactive Prompt Template Builder',
+    description: 'Build structured prompts dynamically by selecting Role, Task, and Constraints, and compare poor outputs against high-quality engineered outputs.'
+  },
+  codeBlock: {
+    language: 'markdown',
+    filename: 'prompt-template.txt',
+    code: '# Dynamic Prompt Template Example\n## Role\nAct as a Senior {{ROLE}}\n\n## Context & Task\nWe are building a production {{CONTEXT}} application. Please write: {{TASK}}\n\n## Requirements & Constraints\n- Use only {{LANGUAGE}} and native patterns.\n- Enforce JWT validation policies.\n- Must follow SOLID principles.\n- STRICT CONSTRAINT: Do not include external dependencies.\n\n## Expected Output Format\nReturn as clean Markdown containing a single code block with zero conversational preface.'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'SlidersH',
+    analogy: 'The Camera Lenses & Aperture Settings (📸 Focus Engineering)',
+    traditional: 'Yelling into the void: Typing generic single-word phrases and expecting the model to guess architectural preferences.',
+    reactWay: 'Optic focusing: Applying precise roles, requirements, and examples to focus the model\'s attention on specific regions of its weights.'
+  }
+},
+{
+  id: 116,
+  slug: 'ai-prompt-roles',
+  title: 'System Prompt vs User Prompt vs Assistant Messages',
+  category: 'Artificial Intelligence',
+  difficulty: 'Easy',
+  readTime: '6 mins',
+  description: 'Structuring conversation trees: Differentiating System instructions (rules), User prompts (queries), and Assistant messages (history) for conversational flow.',
+  language: 'AI & LLMs',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Software Company – AI Reception\n\nCompany kottha AI assistant ni hire chesindi. HR secretly direct handbooks guidelines setup chesaru: "You are CodeVerse AI, speak politely, never leak config secrets". Junior matches list check.',
+      messageEnglish: 'CodeVerse Software Company – AI Reception\n\nThe company hires a new AI assistant. HR secretly configures a policy handbook: "You are CodeVerse AI. Always be polite. Answer in English. Never reveal config secrets."'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Nenu direct hello call chesinappudu assistant parameters custom greetings context auto respond features matches check properties settings?',
+      messageEnglish: 'When I typed "Hi", the assistant replied with complete professional politeness. I did not ask it to do that.'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Adhe System Prompt power. Developer parameters chat boundaries dynamic guidelines direct context inject chestharu.',
+      messageEnglish: 'That is the power of the System Prompt. Developers set hidden rules and bounds that shape the assistant\'s personality and limits.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nChat history elements: System (Rules) ➔ User (Question) ➔ Assistant (Response). AI properties keep history updates on every turn payload.',
+      messageEnglish: 'Twist: The assistant maintains context because the API payload sends the entire history: System, User, Assistant back and forth. Otherwise, it would forget everything instantly.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Oh! API send chese absolute structures lo dynamic sequence context check list elements add chesthama?',
+      messageEnglish: 'Oh! So the backend API receives the entire conversation array, not just my latest message?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Exactly. Sequence payload structure messages update context keep memory index values. System Prompt guidelines strictly stay absolute top priority.',
+      messageEnglish: 'Yes. The LLM receives the sequence array. System directives guide the generation loop, keeping the boundaries intact.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Role Analogy:\nSystem = Company Policy. User = Customer. Assistant = Employee. Policy directs service.',
+      messageEnglish: 'Role Analogy: System = Company Policy. User = Customer. Assistant = Employee. Policy guides the service.'
+    }
+  ],
+  concept: {
+    title: 'Chat Message Architectures & Role Directives',
+    paragraphs: [
+      'In production API integrations, conversation context is not a single string but an array of message objects containing specific roles.',
+      '1. **System Role (`system`)**: Defined by developers. Injects permanent instructions, formatting constraints, security boundaries, and tools declarations.',
+      '2. **User Role (`user`)**: Represents input queries from the customer or client application.',
+      '3. **Assistant Role (`assistant`)**: Stores the responses generated by the model. Appending this to history is essential for multi-turn context retention.',
+      '4. **Prompt Injection Safety**: System messages are prioritized by inference engines, but applications must filter user content to prevent instruction override attacks.',
+      '5. **Context Token Management**: Since the full array is sent to the API on each turn, historical messages must be pruned, summarized, or stored in vector indexes.'
+    ]
+  },
+  liveDemo: {
+    type: 'ai-roles-demo',
+    title: 'Interactive Chat Role Simulator',
+    description: 'Build and modify System, User, and Assistant message payloads to see how LLMs parse and respond under custom developer constraints.'
+  },
+  codeBlock: {
+    language: 'javascript',
+    filename: 'chat-roles.js',
+    code: '// Example payload formatting for OpenAI / Anthropic APIs\nconst chatPayload = {\n  model: "gpt-4o",\n  messages: [\n    { role: "system", content: "You are a .NET expert. Answer only in Telugu." },\n    { role: "user", content: "Explain LINQ." },\n    { role: "assistant", content: "LINQ ante Language Integrated Query..." },\n    { role: "user", content: "Give C# code examples." }\n  ]\n};'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Briefcase',
+    analogy: 'The Office Handbook & Employee Code of Conduct (📘 Rules of Engagement)',
+    traditional: 'Plain string requests: Sending isolated questions to an LLM endpoint and expecting conversational memory to persist magically without server history payloads.',
+    reactWay: 'Structured array trees: Feeding the entire structured message sequence (System, User, and Assistant roles) on every single generation cycle.'
+  }
+},
+{
+  id: 117,
+  slug: 'ai-memory',
+  title: 'AI Memory: Chat History vs Session Memory vs Long-Term Memory',
+  category: 'Artificial Intelligence',
+  difficulty: 'Easy',
+  readTime: '6 mins',
+  description: 'Beyond static parameters: Designing memory layers (short-term history, active session buffers, and persistent database profile memory) for LLM applications.',
+  language: 'AI & LLMs',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Software Company – AI Reception\n\nMonday. Junior AI ki cheppadu: "My name is Satya." AI instantly nice to meet you respond chesindi. 5 mins tharvata name adigithey accurate ga gurthunchukuni cheppindhi.',
+      messageEnglish: 'CodeVerse Software Company – AI Reception\n\nMonday. Junior tells the AI: "My name is Satya." The AI replies. 5 minutes later, he asks "What is my name?" and the AI answers correctly.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Kani next day fresh conversation page start chesinappudu model name clear ga marchipoyindhi? Memory leak or index issues?',
+      messageEnglish: 'But the next day, when I opened a brand new chat tab, the AI completely forgot my name! Why?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'AI models ki permanent self-retaining memory undadu. Adhi application responsibilities. 3 memory layers plan cheyyali: Chat History, Session Memory, and Long-Term Memory.',
+      messageEnglish: 'AI models do not have built-in persistent storage. That is the application\'s job. We must build three layers: Chat History, Session Memory, and Long-Term Database Memory.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nLLM parameters weights compile state matches frozen. Chat history sent on every request. Long-term memory profile database load custom prompts personalized inputs.',
+      messageEnglish: 'Twist: The LLM model is stateless. The application retrieves user data from databases and dynamic session variables, then builds the context window for the model.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'So absolute memory user profiles load database parameters system prompt inject variables update check?',
+      messageEnglish: 'So we pull user preferences from a database and inject them as system variables inside the prompt?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Exactly! Database fetches profile details, dynamic session catches login department tokens, and merges context. LLM reads and answers personalized details.',
+      messageEnglish: 'Exactly. The database retrieves user metadata, session memory grabs active login parameters, and the prompt compiler joins them. The LLM reads and customizes the reply.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Restaurant Analogy:\nStateless Chef = LLM. Intelligent Waiter = Application database memory retrieval systems.',
+      messageEnglish: 'Restaurant Analogy: Stateless Chef = LLM. Waiter with Notebook = Application database memory.'
+    }
+  ],
+  concept: {
+    title: 'Multi-Tier AI Memory Architectures',
+    paragraphs: [
+      'In production setups, LLM execution engines are entirely stateless. Memory persistence is simulated via application-level retrieval-augmentation patterns.',
+      '1. **Chat History Buffer**: Stores active sequence history. To fit context windows, systems utilize sliding-window truncation or recurring summarization loops.',
+      '2. **Session Memory**: In-memory caching layer (e.g. Redis) storing session state (current project context, access tokens, selected files).',
+      '3. **Long-Term Persistent Memory**: Relational (SQL) or Document (NoSQL) database storing user metadata (name, language, timezone, settings).',
+      '4. **Context Construction Loop**: Dynamic prompt engines merge System directives, retrieved user profile tables, session caches, and historical user strings before inference.',
+      '5. **Summarization Engines**: Automated background loops summarize conversation fragments, keeping prompt sizes lean.'
+    ]
+  },
+  liveDemo: {
+    type: 'ai-memory-demo',
+    title: 'Three-Tier AI Memory Visualizer',
+    description: 'Toggle short-term history buffers, active sessions, and long-term user profile databases to see how prompt builders assemble personalizations.'
+  },
+  codeBlock: {
+    language: 'javascript',
+    filename: 'ai-memory-builder.js',
+    code: '// Simplified Memory Context Builder Pattern\nasync function compilePersonalizedPrompt(userId, sessionId, userMessage) {\n  // 1. Retrieve persistent long-term profile\n  const profile = await db.getUserProfile(userId); // { name: "Satya" }\n  \n  // 2. Retrieve active session cache\n  const session = await cache.getSessionData(sessionId); // { department: "Dev" }\n  \n  // 3. Compile dynamic prompt block\n  const systemDirective = `You are an assistant. User is ${profile.name} in department ${session.department}.`;\n  \n  // 4. Load recent short-term messages\n  const history = await db.getRecentMessages(sessionId, 5);\n  \n  return [\n    { role: "system", content: systemDirective },\n    ...history,\n    { role: "user", content: userMessage }\n  ];\n}'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Database',
+    analogy: 'The Stateless Chef & The Intelligent Waiter (🍽️ Waiter\'s Notebook)',
+    traditional: 'Stateless assumptions: Expecting a bare API endpoint to know client settings across server restarts without profile databases.',
+    reactWay: 'Context injection: Compiling dynamic system instructions by querying DB profile rows and session attributes on every single prompt execution.'
+  }
+},
+{
+  id: 118,
+  slug: 'git-vs-github',
+  title: 'Git vs GitHub: The Biggest Misunderstanding',
+  category: 'Git Internals',
+  difficulty: 'Easy',
+  readTime: '5 mins',
+  description: 'Decoupling local engines from remote clouds: Visualizing the offline tracking loops of Git versus the collaboration features of GitHub.',
+  language: 'Git Internals',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Software Company – First Day\n\nNew Joiner office ki vachadu. Manager adigadu: "Git vachha?". Junior confidence tho: "Yes Sir, GitHub complete vachhu." Manager navvadu. "Adhe biggest confusion."',
+      messageEnglish: 'CodeVerse Software Company – First Day\n\nThe new joiner arrives. The manager asks: "Do you know Git?" The junior confidently replies: "Yes Sir, I know GitHub completely." The manager laughs: "That is the biggest confusion."'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Rendu same kaadha Sir? Code host cheyadaniki use chese platforms and tools properties dynamic variables check logic list parameters same settings?',
+      messageEnglish: 'Aren\'t they the exact same thing? We use them to save and host code.'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'No! Git and GitHub different. Git is a local Version Control engine running on your laptop tracking snapshots. GitHub is a remote cloud hosting provider.',
+      messageEnglish: 'No! Git is the local version control engine running on your laptop. GitHub is a cloud hosting platform for team collaboration.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nGit works completely offline. Commands like git init, git add, git commit require zero internet. GitHub is required only to share or push snapshots to others.',
+      messageEnglish: 'Twist: Git works completely offline. You can track, add, and commit files without any internet connection. GitHub is only needed when you push to sync online.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Internet offline lo clear commits log maintain cheyyachu built-in directory setup rules context?',
+      messageEnglish: 'So I can record full version snapshots without internet or remote servers?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Yes. Commits and branches are saved inside the local .git directory. When online, push commits to remote hosts like GitHub, GitLab, or Bitbucket.',
+      messageEnglish: 'Yes. All snapshots live in the hidden .git directory on your laptop. When you connect, you push to GitHub, GitLab, or Bitbucket.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Diary & Drive Analogy:\nGit = Recipe Notebook Diary. GitHub = Google Drive online sharing backup platform.',
+      messageEnglish: 'Diary & Drive Analogy: Git = Local Notebook. GitHub = Google Drive upload backup.'
+    }
+  ],
+  concept: {
+    title: 'Git Version Control vs Cloud Repository Hosting',
+    paragraphs: [
+      'Git is a distributed version control engine, whereas GitHub is a collaborative web platform hosting remote Git repositories.',
+      '1. **Local Engine (Git)**: Operates directly on the filesystem. Keeps track of version lineages offline by computing SHA-1 hashes of file snapshots.',
+      '2. **Cloud Host (GitHub)**: Hosts Git repositories online. Adds Pull Requests, code reviews, issue tracking, CI/CD actions, and access control.',
+      '3. **Offline Resilience**: Even if GitHub is down, local Git commits, branching, merges, and histories continue to work normally.',
+      '4. **Alternative Hosts**: Since Git is open-source and standard, repositories can sync with GitLab, Bitbucket, Azure Repos, or private servers.',
+      '5. **Synchronization**: Commands like `git push` and `git pull` bridge local commits to remote cloud servers.'
+    ]
+  },
+  liveDemo: {
+    type: 'git-vs-github-demo',
+    title: 'Git Engine vs GitHub Cloud Simulator',
+    description: 'Toggle offline settings and execute Git actions (init, add, commit) to see them run locally, then go online to push/sync snapshots to GitHub.'
+  },
+  codeBlock: {
+    language: 'bash',
+    filename: 'git-workflow.sh',
+    code: '# 1. Track directory locally (works offline)\ngit init\n\n# 2. Stage current code additions\ngit add .\n\n# 3. Create local snapshot version\ngit commit -m "feat: offline release"\n\n# 4. Sync online to remote server\ngit push origin main'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Git',
+    analogy: 'The Secret Diary & The Public Cloud Folder (📒 Offline Diary vs ☁️ Cloud Backup)',
+    traditional: 'Unified system fallacy: Confusing Git actions with GitHub pull requests, assuming they are inseparable.',
+    reactWay: 'Separation of concerns: Understanding Git as a local history engine and GitHub as a cloud repository hosting target.'
+  }
+},
+{
+  id: 119,
+  slug: 'git-inside-dot-git',
+  title: 'Inside the .git Folder: Git\'s Secret Brain',
+  category: 'Git Internals',
+  difficulty: 'Medium',
+  readTime: '6 mins',
+  description: 'Peeking inside the control center: Visualizing the structure and updates of HEAD, refs, config, index, logs, and objects.',
+  language: 'Git Internals',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Software Company – Debugging Room\n\nJunior accidentally code delete chesadu. Panic avutthu Recycle Bin search chesadu kani emi ledu. Tech Lead navvi cheppadu: "No problem. Git remembers everything inside a hidden folder."',
+      messageEnglish: 'CodeVerse Software Company – Debugging Room\n\nThe junior developer accidentally deletes some code. He panics and searches the Recycle Bin but finds nothing. The Tech Lead smiles: "No problem. Git remembers everything inside a hidden folder."'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Project workspace directory lo local files thappa hidden index folders tracking databases emina untaya?',
+      messageEnglish: 'Inside our project directory, is there a hidden tracking database that stores our code histories?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Yes. Ee hidden room name ".git/". Indhulo version logs, configs, branch references refs/ heads pointer files block metadata clear ga save avuthaayi.',
+      messageEnglish: 'Yes. The hidden directory is named ".git/". Inside, Git stores commit trees, settings config, branch references, and log histories.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nSuppose project files direct delete chesina metadata database clean state pointers active details absolute. .git folders direct manually remove chesthe absolute project version track memory permanent wipe out design.',
+      messageEnglish: 'Twist: Even if you delete your source files, you can restore them from the .git/ folder. But if you delete the .git/ folder, your entire version history is gone forever!'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Oh! HEAD pointer, config settings, objects, ref logs index files inni directories files back office operations build chesthunda?',
+      messageEnglish: 'Oh! So files like HEAD, config, objects database, refs and index manage the entire version control?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Correct. HEAD files tell active checkout branch. Config registers email IDs. Objects contain binary commit trees. Index holds staged elements list.',
+      messageEnglish: 'Correct. HEAD points to your current branch. Config registers author info. Objects store binary blobs/trees. Index acts as the staging area.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Office Analogy:\nHouse = Workspace folder. Brain Control Room = Hidden .git database directory.',
+      messageEnglish: 'Office Analogy: House = Workspace folder. Brain Room = Hidden .git directory.'
+    }
+  ],
+  concept: {
+    title: 'Anatomy of the .git Directory',
+    paragraphs: [
+      'The `.git` directory is a self-contained repository database initialized by `git init` in the root of your workspace.',
+      '1. **HEAD (Active Pointer)**: A plain text file containing a reference to the active branch checkout ref (e.g., `ref: refs/heads/main`).',
+      '2. **config (Repository Settings)**: Plain text file registering local repository configurations, author info, and tracking remote branches URLs.',
+      '3. **index (Staging Area)**: Binary cache database indexing path names, SHA-1 IDs, and permissions. Tracks staged changes prior to commits.',
+      '4. **objects/ (Storage DB)**: Content-addressable database storing raw blobs, directory trees, commit parents, and annotated tags.',
+      '5. **refs/ (Pointers)**: Folders mapping branch names and tags to specific 40-character hexadecimal SHA commit hashes.',
+      '6. **logs/ (Reflogs)**: Records local HEAD movements and branch switches, acting as a flight recorder to recover lost changes.'
+    ]
+  },
+  liveDemo: {
+    type: 'git-dotgit-demo',
+    title: '.git Directory Structural Inspector',
+    description: 'Navigate folders like HEAD, config, refs, and index. Simulate switching branches and committing to witness metadata files editing dynamically.'
+  },
+  codeBlock: {
+    language: 'bash',
+    filename: 'inspect-dot-git.sh',
+    code: '# Display hidden files inside workspace\nls -la\n\n# Tree view of .git control files\ntree .git/\n\n# Print active branch reference pointer\ncat .git/HEAD'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Folder',
+    analogy: 'The Secret Blueprint & Flight Recorder Room (🧠 The Control Center)',
+    traditional: 'Ignoring metadata internals: Treating version control as magic without knowing where local files are indexed.',
+    reactWay: 'Metadata structural visibility: Identifying the roles of files like HEAD (branch pointer), index (staging room), and objects (data storage DB).'
+  }
+},
+{
+  id: 120,
+  slug: 'git-objects-database',
+  title: 'Blob, Tree & Commit Objects: Git\'s Hidden Database',
+  category: 'Git Internals',
+  difficulty: 'Medium',
+  readTime: '6 mins',
+  description: 'Unpacking the object store: Visualizing content-addressable storage (Blobs, Trees, and Commits) and deduplication logic.',
+  language: 'Git Internals',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Software Company – Git Lab\n\nJunior code files create chesi git commit execute chesi details checks. Manager: "Where is your file now?". Junior "Program.cs lo". Lead navvadu: "Git never stores files directly. Git stores Objects."',
+      messageEnglish: 'CodeVerse Software Company – Git Lab\n\nThe junior developer creates files, stages, and commits them. The Tech Lead asks: "Where is your file now?" The junior answers "In Program.cs." The lead laughs: "Git never stores your files directly. Git stores Objects."'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Objects database logic details config store structure enti? Direct code contents files track duplicate size checks?',
+      messageEnglish: 'What is the object storage structure? Doesn\'t it duplicate data and waste memory?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'No. Git uses three main objects: Blob (file content bytes), Tree (folder directories and filename arrays), and Commit (author metadata, timestamp, tree pointer).',
+      messageEnglish: 'No. Git uses three core object types: Blobs (content bytes), Trees (directory structures mapping filenames to blob hashes), and Commits (version metadata pointing to trees).'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nBlob object strictly stores raw bytes. No filename, no folder path. File names and paths only live inside Tree objects. If content did not change, Git reuses same Blobs, saving huge memory.',
+      messageEnglish: 'Twist: Blobs strictly store content bytes. File names only exist inside Trees. If content remains unchanged across commits, Git reuses the same Blobs, avoiding duplicates.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Amazing! So unique SHA hash keys search map pointer trees reuse memory performance optimize checks?',
+      messageEnglish: 'So objects are fetched using their SHA-1 hashes rather than filenames?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Yes. Content-addressable storage keys represent SHA hashes. If content matches, hash matches, Git automatically references the same blob without writes.',
+      messageEnglish: 'Exactly. Objects are keyed by their SHA hashes. If contents match, the hash matches, and Git references the existing blob instead of writing duplicates.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Menu & Recipe Analogy:\nRecipe = Blob content. Menu card list = Tree structure folder. Today\'s printed Bill = Commit snapshot pointer metadata.',
+      messageEnglish: 'Menu & Recipe Analogy: Recipe = Blob content. Menu structure = Tree object. Bill receipt = Commit snapshot.'
+    }
+  ],
+  concept: {
+    title: 'Git Content-Addressable Object Database',
+    paragraphs: [
+      'Git is built on top of a simple key-value content-addressable database stored inside `.git/objects/`.',
+      '1. **Blob (Binary Large Object)**: Stores only the raw file contents. Strips away filenames, folder directories, and permissions.',
+      '2. **Tree (Directory representation)**: Maps relative file names and subdirectories to their corresponding Blob and Tree hashes.',
+      '3. **Commit (Snapshot metadata)**: Represents a single historical commit version. References a single root Tree object hash, author metadata, parent commit hash, and commit message.',
+      '4. **SHA-1 Hash Keys**: Object files are named after their 40-character SHA-1 content hash. First 2 characters form the subfolder (e.g. `objects/4a/`), next 38 form the file name.',
+      '5. **Deduplication Engine**: Since objects are stored by content hashes, identical file contents across any branch or commit reuse the same blob.'
+    ]
+  },
+  liveDemo: {
+    type: 'git-objects-demo',
+    title: 'Git Object Database Graph Visualizer',
+    description: 'Commit code changes, modify files, and see Git construct Blobs (content), Trees (folders), and Commit snapshot references.'
+  },
+  codeBlock: {
+    language: 'bash',
+    filename: 'inspect-objects.sh',
+    code: '# Display type of a Git object\ngit cat-file -t 8fae3c91\n\n# Display content of a Git object\ngit cat-file -p 8fae3c91\n\n# Calculate SHA-1 hash for a file\ngit hash-object Program.cs'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Database',
+    analogy: 'The Photograph, Folder, & Notebook Page (📸 Photograph = Commit, 📁 Folder = Tree, 📄 Page = Blob)',
+    traditional: 'File copy assumption: Assuming Git copies all project folders on every commit like a zip archive backup.',
+    reactWay: 'Reference graph modeling: Visualizing commits pointing to trees, trees pointing to blobs, and deduplicating unchanged contents automatically.'
+  }
+},
+{
+  id: 121,
+  slug: 'git-branches-pointers',
+  title: 'Branches Are Just Pointers: Git\'s Biggest Magic',
+  category: 'Git Internals',
+  difficulty: 'Easy',
+  readTime: '5 mins',
+  description: 'Demystifying branching mechanics: Visualizing branch pointers, HEAD switching, and lightweight commit chains.',
+  language: 'Git Internals',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Software Company – Feature Development\n\nManager: "Login feature kosam new branch create cheyyi". Junior "git checkout -b feature-login" execute chesadu. 2 seconds lo branch ready. Junior surprise: "Entire project copy ayyindha sir?"',
+      messageEnglish: 'CodeVerse Software Company – Feature Development\n\nThe manager asks the junior to create a branch for the Login feature. The junior runs "git checkout -b feature-login". It finishes in 2 seconds. The junior is shocked: "Was the entire project copied, sir?"'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Maa full folder size structure duplication lekunda 2 seconds lo branch pointers updates context ela jarigindi?',
+      messageEnglish: 'How could a branch be created in 2 seconds without copying files and duplicating folders?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Because branches are NOT copies. A branch is simply a 41-byte text file storing the hash reference of the commit it points to.',
+      messageEnglish: 'Because branches are NOT folders. A branch is simply a 41-byte text file containing the commit hash reference it points to.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nWhen you create a branch, Git just writes a pointer bookmark pointing to the current commit. Two branch bookmarks point to the same commit. Zero bytes of code files are copied or duplicated.',
+      messageEnglish: 'Twist: When you create a branch, Git just writes a new pointer pointing to the current commit. Both branches point to the exact same commit. No files are copied.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Wow! So checkout chesinappudu HEAD bookmark target branch pointer content shift mathrame chesthara?',
+      messageEnglish: 'Oh! So when we checkout a branch, Git only updates the HEAD file to point to the new branch reference?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Exactly. HEAD file updates to refs/heads/newbranch. Working directory changes its files list to match that commit snapshot.',
+      messageEnglish: 'Exactly. The HEAD file updates its text content to refer to refs/heads/newbranch. The files in your directory update to match that snapshot.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Recipe Book Analogy:\nPages = Commits. Sticky bookmark flags = Branch pointers. Active finger pointer = HEAD active bookmark tracker.',
+      messageEnglish: 'Recipe Book Analogy: Pages = Commits. Colored bookmarks = Branch pointers. Active finger = HEAD pointer.'
+    }
+  ],
+  concept: {
+    title: 'Git Branching Reference Architecture',
+    paragraphs: [
+      'A Git branch is simply a named reference pointing to a specific commit. It is not a container, folder copy, or physical isolate.',
+      '1. **Lightweight Pointers**: Inside `.git/refs/heads/`, each branch is represented by a plain text file containing a 40-character SHA-1 commit hash.',
+      '2. **Branch Creation**: Creating a branch via `git branch name` writes a new 41-byte text file referencing the current commit. This requires no file copy operations.',
+      '3. **HEAD (The Selector)**: Tells Git which branch pointer is active. Swapping branches via `git checkout` rewrites the contents of `.git/HEAD` to point to the branch name.',
+      '4. **Commit Progression**: When a new commit is made, the active branch pointer automatically slides forward to the new commit hash, while other branch pointers remain static.',
+      '5. **Fast Context Swapping**: Swapping branch references resets the workspace files to matches the snapshot pointed to by the target branch.'
+    ]
+  },
+  liveDemo: {
+    type: 'git-branches-demo',
+    title: 'Git Branch & HEAD Pointer Visualizer',
+    description: 'Switch HEAD between branches and commit changes to watch pointers slide forward dynamically in real-time.'
+  },
+  codeBlock: {
+    language: 'bash',
+    filename: 'branch-ops.sh',
+    code: '# Create a branch (instant bookmark write)\ngit branch feature-login\n\n# Switch active bookmark selector\ngit checkout feature-login\n\n# Check branch pointer files path\ncat .git/refs/heads/feature-login'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'CodeBranch',
+    analogy: 'The Recipe Book Bookmarks (🔖 Pages = Commits, 📌 Bookmarks = Branches)',
+    traditional: 'Physical copy fallacy: Thinking Git creates branch directories on your laptop, wasting storage and build time.',
+    reactWay: 'Reference bookmark management: Treating branches as lightweight 41-byte files containing commit pointers.'
+  }
+},
+{
+  id: 122,
+  slug: 'git-merge-internals',
+  title: 'Merge Internals: Fast-Forward vs Three-Way Merge',
+  category: 'Git Internals',
+  difficulty: 'Medium',
+  readTime: '6 mins',
+  description: 'Breaking down merge strategies: Visualizing Fast-Forward merges, Three-Way merges with common ancestors, and Merge commits.',
+  language: 'Git Internals',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Software Company – Release Day\n\nJunior Login feature complete chesi main merge chesadu. 1 second lo merge completed. Surprise! Next day payment merge chesthunna scope auto-merging process, conflict warnings checks. Surprise: "Enduku sir different merges?"',
+      messageEnglish: 'CodeVerse Software Company – Release Day\n\nThe junior developer merges the login branch into main. It completes in 1 second. Fast-Forward! The next day, he merges payment, and it prompts: "Auto-merging... creating merge commit." Junior asks: "Why are the merges different, sir?"'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Fast-Forward merge point pointer updates context entha direct pointers copy? Three-way merge algorithms and parent details registers config?',
+      messageEnglish: 'What is a Fast-Forward merge versus a Three-Way merge under the hood?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'If only one branch moved, Git executes a Fast-Forward merge (just slides the pointer bookmark). If both branches moved independently, Git uses a Three-Way Merge to combine changes and generate a new Merge Commit.',
+      messageEnglish: 'If only one branch moved, Git executes a Fast-Forward merge (just slides the pointer). If both branches moved independently, Git uses a Three-Way merge to combine changes and generate a Merge Commit.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nA Fast-Forward merge creates zero new commits. It just moves the pointer bookmark. A Three-Way Merge compares both branch pointers with their common ancestor commit to resolve and create a Merge Commit with 2 parent commits.',
+      messageEnglish: 'Twist: Fast-Forward creates no commits. It just moves pointers. Three-Way Merge finds the common ancestor, compares differences, and writes a Merge Commit that references two parent commit hashes.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Oh! Three-Way Merge lo parent pointers double links register storage structures track chesthunda?',
+      messageEnglish: 'So a Merge Commit literally points to two parent commits?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Yes. Normal commits have 1 parent pointer. Merge commits have 2 parents: one pointing to main, and one pointing to the feature branch.',
+      messageEnglish: 'Yes. While standard commits only have 1 parent reference, merge commits explicitly reference 2 parent commits.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Storyline Analogy:\nFast-Forward = Slide Bookmark. Three-Way Merge = Merge two independent book plots. Conflict = Two authors modified the exact same sentence.',
+      messageEnglish: 'Storyline Analogy: Fast-Forward = Slide Bookmark. Three-Way Merge = Combine two independent storylines. Conflict = Two authors editing the same page.'
+    }
+  ],
+  concept: {
+    title: 'Fast-Forward vs Three-Way Merges',
+    paragraphs: [
+      'Merging combines independent commit histories back into a single branch. Git selects a strategy based on commit positions.',
+      '1. **Fast-Forward Merge**: If the target branch has not diverged (i.e. no independent commits on main), Git simply updates the pointer hash to match the feature branch.',
+      '2. **Three-Way Merge**: If both branches have advanced independently, Git uses three commits: the tip of main, the tip of the feature branch, and their common ancestor (the base).',
+      '3. **Merge Commit**: A successful three-way merge writes a new commit object representing the merged state. This commit contains two parent hashes, preserving historical context.',
+      '4. **Merge Conflicts**: If both branches modified the same line of the same file in different ways, Git halts the merge and requests manual resolution prior to generating a commit.'
+    ]
+  },
+  liveDemo: {
+    type: 'git-merge-demo',
+    title: 'Git Merge Internals Simulator',
+    description: 'Toggle independent updates on main and feature branches. Watch Git dynamically choose between a Fast-Forward or a Three-Way Merge Commit.'
+  },
+  codeBlock: {
+    language: 'bash',
+    filename: 'merge-strategies.sh',
+    code: '# Execute standard merge (uses Fast-Forward if possible)\ngit merge feature-login\n\n# Force a merge commit even if fast-forward is possible\ngit merge --no-ff feature-login\n\n# Print parent commits of the merge commit\ngit show --pretty=raw'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'CodeMerge',
+    analogy: 'The Book Bookmarks & Multi-threaded Story (📖 FF = Bookmark Sliding, 📚 3-Way = Merging Story Threads)',
+    traditional: 'File combination misconception: Assuming Git always runs line-by-line diff combines on every single merge.',
+    reactWay: 'Ancestry analysis: Determining merges by ancestor lineage, sliding pointers for single active chains, and writing dual parents for multi-chain joins.'
+  }
+},
+{
+  id: 123,
+  slug: 'git-merge-vs-rebase',
+  title: 'Merge vs Rebase: Git\'s Biggest Confusion',
+  category: 'Git Internals',
+  difficulty: 'Medium',
+  readTime: '6 mins',
+  description: 'Unveiling history rewriting: Interactive visual comparison between merging branches and rebasing commit bases.',
+  language: 'Git Internals',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Software Company – Code Review Room\n\nJunior Login feature complete chesi project updates options checks. Lead: "How to update your branch?". Junior: "Merge aa, Rebase aa? Rendu same kada?". Lead navvadu: "Absolutely not. Merge preserves history, Rebase rewrites history."',
+      messageEnglish: 'CodeVerse Software Company – Code Review Room\n\nJunior completes the login feature and asks: "Should I merge or rebase? Aren\'t they the same?" Tech Lead smiles: "Absolutely not. Merge preserves history, Rebase rewrites history."'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Merge logic history preservation and Rebase bases rewritten hash keys updates difference detail workflow enti?',
+      messageEnglish: 'How do their workflows differ and what happens to the commit hashes?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Merge combines branch tips, creating a merge commit. Rebase takes feature commits, temporarily removes them, updates the base, and replays them. This generates new commit hashes.',
+      messageEnglish: 'Merge joins branches, writing a merge commit. Rebase takes feature commits, lifts them, updates your base commit pointer, and replays them, writing new commits with new hashes.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nRebase does not reuse the original commits. It recreates them (E\' and F\') with brand new parent references and hashes. If these commits were already pushed and shared, rebasing them creates git history conflicts for everyone else.',
+      messageEnglish: 'Twist: Rebase creates entirely new commits (E\' and F\') with new hashes. If those commits are already public, rebasing rewrites history and causes conflicts for your teammates.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Oh! So public branches lo absolute rebase execute dangerous operations properties conflicts build block chesthunda?',
+      messageEnglish: 'Ah! So we should never rebase shared branches?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Yes. Golden Rule: Only rebase local commits before pushing. Never rebase shared branch histories.',
+      messageEnglish: 'Exactly. Golden Rule: Rebase only local commits before you push them. Never rebase shared branch histories.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Dinner Table Analogy:\nMerge = Combining two recipes onto a plate. Rebase = Editing the base ingredients log to pretend one was made after the other.',
+      messageEnglish: 'Dinner Table Analogy: Merge = Serving two dishes side-by-side. Rebase = Pretending one recipe was created directly after the other.'
+    }
+  ],
+  concept: {
+    title: 'Git Merge vs Rebase Internals',
+    paragraphs: [
+      'Both commands integrate changes from one branch into another, but they construct the commit history graph differently.',
+      '1. **Git Merge**: Preserves the exact chronological history. It creates a dedicated "Merge Commit" representing the combination of both lines of development.',
+      '2. **Git Rebase**: Rewrites the base commit of the feature branch. It lifts commits, updates the branch starting point, and replays them linearly.',
+      '3. **Commit Hash Mutations**: Because commit hashes depend on the parent commit hash, replaying commits during a rebase changes their hashes, creating new objects.',
+      '4. **The Golden Rule**: Only rebase local, unpushed commits. Rewriting shared commits breaks collaboration because other developers still hold references to the old commit objects.'
+    ]
+  },
+  liveDemo: {
+    type: 'git-rebase-demo',
+    title: 'Git Merge vs Rebase Visualizer',
+    description: 'Simulate branching diverged states. Trigger git merge or git rebase to witness the differences between branch joining graphs and linear history rewriting.'
+  },
+  codeBlock: {
+    language: 'bash',
+    filename: 'merge-vs-rebase.sh',
+    code: '# Merge option: joins histories with a merge commit\ngit checkout feature-login\ngit merge main\n\n# Rebase option: rewrites base commit of your branch\ngit checkout feature-login\ngit rebase main'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'BalanceScale',
+    analogy: 'Road Join vs Road Relocation (🔀 Merge = Join Roads, 🛣️ Rebase = Rebase Starting Point)',
+    traditional: 'Equivalent outcomes fallacy: Assuming git merge and git rebase do identical actions because final codebase files match.',
+    reactWay: 'Graph integrity management: Balancing historical timeline recording (merge) against clean, linear timeline presentation (rebase).'
+  }
+},
+{
+  id: 124,
+  slug: 'git-cherry-pick',
+  title: 'Cherry-Pick: Copying a Single Commit',
+  category: 'Git Internals',
+  difficulty: 'Easy',
+  readTime: '5 mins',
+  description: 'Selective commit integration: Interactive visual simulation of cherry-picking single commit nodes and mutating SHA hashes.',
+  language: 'Git Internals',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Software Company – Production Emergency\n\nFriday evening critical production bug fixed only in commit E on feature-payment branch. Manager: "I don\'t want other unfinished changes, only bug fix!". Junior: "Entire branch merge cheddama?". Lead: "No! Just cherry-pick E."',
+      messageEnglish: 'CodeVerse Software Company – Production Emergency\n\nFriday evening. Commit E on the feature-payment branch has a critical production bug fix. The manager says: "We only need that bug fix". Junior asks: "Should we merge the entire branch?" Lead: "No, just cherry-pick E."'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Entire branch configuration details merge cheyyakunda single commit values copy logic ela jaruguthundi?',
+      messageEnglish: 'How does cherry-pick copy just a single commit without merging the rest?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Git reads the changes introduced by commit E, applies them directly to the main branch, and creates a brand new commit E\' with a new hash reference.',
+      messageEnglish: 'Git reads the exact diff introduced by commit E, applies those changes on top of your current branch, and writes a brand new commit E\' with a new hash reference.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nAlthough commit E\' has identical code changes, it is a separate commit object. It has a different parent hash, different timestamp, and a completely different SHA-1 commit hash identifier.',
+      messageEnglish: 'Twist: Even though the code contents are identical, commit E\' is a totally different commit object. It has a new parent pointer, new timestamp, and a new hash.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Wow! So target branch base unchanged format clone pointer content shift mathrame check chesthunda?',
+      messageEnglish: 'Oh! So the original commit on the feature branch remains completely unchanged?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Exactly. The original commit on the feature branch remains untouched. You just applied a replica of its changes onto the target branch.',
+      messageEnglish: 'Exactly. The original commit on feature branch is untouched. You simply apply a replica of its changes onto main.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Fruit Analogy:\nMerge = Buying the entire fruit tree. Cherry-Pick = Selecting and plucking one specific ripe cherry fruit.',
+      messageEnglish: 'Fruit Analogy: Merge = Buying the entire fruit tree. Cherry-Pick = Plucking one specific ripe cherry.'
+    }
+  ],
+  concept: {
+    title: 'Git Cherry-Pick Integration Mechanics',
+    paragraphs: [
+      'Cherry-picking enables selective integration of specific changes across branches without merging whole histories.',
+      '1. **Diff Application**: Git isolates the precise line differences introduced by the selected commit relative to its original parent.',
+      '2. **Target Replay**: These isolated modifications are then applied to the working index of the target checkout branch.',
+      '3. **Object Creation**: If no conflicts occur, Git writes a brand-new commit object containing the replicated changes. This commit receives a new parent reference.',
+      '4. **Commit Hash Mutation**: Since the parent hash, commit time, and author metadata change, the SHA-1 hash of the cherry-picked commit differs from the original.'
+    ]
+  },
+  liveDemo: {
+    type: 'git-cherrypick-demo',
+    title: 'Git Cherry-Pick Simulator',
+    description: 'Select a specific commit from a feature branch and cherry-pick it directly onto main, watching Git generate a brand new commit copy.'
+  },
+  codeBlock: {
+    language: 'bash',
+    filename: 'cherry-pick.sh',
+    code: '# Switch to target branch\ngit checkout main\n\n# Replay specific commit changes here\ngit cherry-pick 8fae3c91'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'EyeDropper',
+    analogy: 'The Cherry Picker (🌳 Tree = Branch, 🍒 Cherry = Single Commit)',
+    traditional: 'Reference transfer misconception: Assuming cherry-picking moves the original commit object, detaching it from the source branch.',
+    reactWay: 'Patch replication: Re-calculating diff patches, applying them as a new node, and maintaining intact source branch lineages.'
+  }
+},
+{
+  id: 125,
+  slug: 'git-stash',
+  title: 'Git Stash: Git\'s Temporary Locker',
+  category: 'Git Internals',
+  difficulty: 'Easy',
+  readTime: '5 mins',
+  description: 'Temporary storage locker: Interactive visual simulator for git stash, git stash apply, and git stash pop.',
+  language: 'Git Internals',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Software Company – Urgent Production Call\n\nJunior LoginController.cs feature work chesthunte urgent production bug alert vachindi. Branch change cheyali. Junior panic: "Unfinished work commit cheyyalenu, branch update blocks!". Manager: "Use git stash to locker."',
+      messageEnglish: 'CodeVerse Software Company – Urgent Production Call\n\nJunior was writing half-finished login logic when a production bug was reported. He needs to switch branches. Junior: "I can\'t commit this unfinished work, but I can\'t switch branches either!" Manager: "Use git stash."'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Git Stash command workspace entries storage area details clean chesi restore processing reference updates chesthundha?',
+      messageEnglish: 'Does git stash literally save the edits somewhere and leave the workspace clean?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Yes. Git takes all uncommitted changes, writes them to a special internal stash reference (.git/refs/stash), and resets the working directory to a clean state.',
+      messageEnglish: 'Yes. Git records your modified index changes, writes them to a special internal commit reference (.git/refs/stash), and resets your working directory to clean.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nStashing does not commit changes to your normal branch history. It puts them in a local locker. You can switch branches, fix the bug, return, and run "git stash pop" to restore and clear the stash, or "git stash apply" to keep it.',
+      messageEnglish: 'Twist: Stashing does not write to your normal commit branch log. It saves to a local locker. You switch branches, return, and run "git stash pop" to restore and pop it off the list.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Ah! So Git Stash apply database entries remove content values clear log values updates schema?',
+      messageEnglish: 'What is the difference between git stash apply and git stash pop?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Stash Apply restores the changes but keeps the locker saved. Stash Pop restores the changes and immediately deletes the stash item from the list.',
+      messageEnglish: 'Stash Apply restores the modifications but keeps the item saved in the list. Stash Pop restores the modifications and immediately removes it from the list.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Refrigerator Analogy:\nCommit = Packaging and shipping food to customers. Stash = Putting half-cooked biryani in the fridge to handle an emergency.',
+      messageEnglish: 'Refrigerator Analogy: Commit = Shipping a packaged product. Stash = Putting half-cooked biryani in the fridge to handle an emergency.'
+    }
+  ],
+  concept: {
+    title: 'Git Stash Internals',
+    paragraphs: [
+      'Git Stash provides a mechanism to temporarily shelf uncommitted local modifications without creating regular commits.',
+      '1. **Stash Area**: Under the hood, stashes are written as commit objects and indexed in `.git/refs/stash`.',
+      '2. **Locker Stack**: Multiple stashes can be created. They behave like a stack where the latest stash is indexed as `stash@{0}`.',
+      '3. **Apply vs Pop**: Applying a stash (`git stash apply`) copies modifications to the workspace but leaves the stack unchanged. Popping (`git stash pop`) applies changes and immediately drops the reference.',
+      '4. **Locker Cleanup**: Popping or clearing keeps the Git repository clean, preventing stale, uncommitted edits from cluttering the developer\'s mental space.'
+    ]
+  },
+  liveDemo: {
+    type: 'git-stash-demo',
+    title: 'Git Stash Temporary Locker',
+    description: 'Write uncommitted code changes in your workspace, stash them to clean the workspace, and apply or pop them back safely.'
+  },
+  codeBlock: {
+    language: 'bash',
+    filename: 'stash-locker.sh',
+    code: '# Save unfinished work to locker\ngit stash\n\n# List all stashed lockers\ngit stash list\n\n# Restore latest locker and remove it\ngit stash pop'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Archive',
+    analogy: 'The Kitchen Refrigerator (🍳 Cooking = Workspace, 🧊 Fridge = Stash Locker, 🍽️ Pop = Serving & Cleaning)',
+    traditional: 'Loss of code fear: Believing git stash deletes modifications permanently if you switch branches or shut down your laptop.',
+    reactWay: 'Context shelving: Moving work-in-progress modifications into a designated repository reference, leaving the working files directory pristine.'
+  }
+},
+{
+  id: 126,
+  slug: 'git-reset-vs-revert',
+  title: 'Git Reset vs Git Revert: Undo Without Regret',
+  category: 'Git Internals',
+  difficulty: 'Medium',
+  readTime: '6 mins',
+  description: 'Destructive vs constructive undo operations: Interactive comparison between Git Reset (pointer movement) and Git Revert (delta negation commits).',
+  language: 'Git Internals',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Software Company – Production Disaster\n\nJunior mistake commit code line production crash elements details update checks. Junior: "Bad commit remove cheyyali!". Manager: "GitHub push chesava?". Junior: "Yes". Manager: "Don\'t reset shared branch history!"',
+      messageEnglish: 'CodeVerse Software Company – Production Disaster\n\nJunior accidentally committed a bug that crashed production. He asks: "How do I remove the commit?" Manager: "Did you already push it?" Junior: "Yes." Manager: "Then do not use git reset."'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'GitHub pushed history pointers and Git Reset vs Git Revert difference internal details functions process explain please?',
+      messageEnglish: 'Why shouldn\'t we reset pushed commits, and how does revert solve this safely?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Git Reset deletes commits from active history by sliding the branch pointer backward. Git Revert leaves previous commits intact and appends a new "Undo" commit that cancels the bad changes.',
+      messageEnglish: 'Git Reset deletes commits from history by sliding the pointer backward. Git Revert leaves the bad commit intact and appends a new "Undo" commit that negates the bad changes.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nIf you rewrite history on a shared branch with reset, other developers who pulled the bad commit will experience upstream history conflicts. Revert is safe because it only appends a new commit E (which undoes D) and preserves linear history.',
+      messageEnglish: 'Twist: If you rewrite history with reset on shared commits, teammates will get upstream sync conflicts. Revert is safe because it only appends a new commit E (undoing D), preserving history.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Ah! So local commits rewrite is reset options safe logic while pushed shared is revert rule?',
+      messageEnglish: 'So the Golden Rule is: Reset for local commits, Revert for pushed/shared commits?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Exactly. Also, reset has three modes: --soft (keeps changes staged), --mixed (default, unstages changes), and --hard (wipes changes from workspace completely).',
+      messageEnglish: 'Exactly. Also, reset has three modes: --soft (keeps changes staged), --mixed (default, unstages changes), and --hard (discards changes from your workspace completely).'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Writing Analogy:\nReset = Tearing a page out of today\'s menu book. Revert = Writing a correction entry on the next line.',
+      messageEnglish: 'Writing Analogy: Reset = Tearing a page out of the menu book. Revert = Writing a correction entry on the next line.'
+    }
+  ],
+  concept: {
+    title: 'Git Reset vs Revert Mechanics',
+    paragraphs: [
+      'Both tools undo modifications, but their impact on the repository graph differs fundamentally.',
+      '1. **Git Reset**: Moves the branch pointer backward to a target commit hash. The commits forward of the target commit are omitted from the active history.',
+      '2. **Reset Modes**: `--soft` preserves modified files in stage; `--mixed` (default) unstages but retains local edits; `--hard` overrides the working directory to match the target commit.',
+      '3. **Git Revert**: Records a new commit that applies a negative patch of the target commit, reversing its additions and removals.',
+      '4. **History Preservation**: Because revert appends to the timeline rather than rewrites it, it prevents git history sync conflicts on shared branches.'
+    ]
+  },
+  liveDemo: {
+    type: 'git-reset-revert-demo',
+    title: 'Git Reset vs Revert Visualizer',
+    description: 'Toggle branch states between local-only and shared. Trigger git reset or git revert to witness history rewriting versus new undo commit addition.'
+  },
+  codeBlock: {
+    language: 'bash',
+    filename: 'reset-vs-revert.sh',
+    code: '# Option 1: Hard reset back to target commit (rewrites history)\ngit reset --hard C\n\n# Option 2: Revert a bad commit by writing a negation commit\ngit revert D'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Undo',
+    analogy: 'The Menu Board (🗑️ Reset = Tear Page, ↩️ Revert = Correction Note)',
+    traditional: 'Identical undo fallacy: Believing git reset and git revert are identical commands because both revert files to a previous state.',
+    reactWay: 'Commit graph modification: Moving branch pointer backwards (reset) vs appending a patch negation node (revert).'
+  }
+},
+{
+  id: 127,
+  slug: 'git-fetch-pull-clone',
+  title: 'Git Fetch vs Pull vs Clone: How Git Talks to Remote Repositories',
+  category: 'Git Internals',
+  difficulty: 'Easy',
+  readTime: '5 mins',
+  description: 'Remote synchronization protocols: Interactive visual demonstration of git clone, git fetch, and git pull mechanics.',
+  language: 'Git Internals',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 CodeVerse Software Company – Monday Morning\n\nJunior code update cheyyaniki git clone type chesthunte Manager navvadu. "Already project local directory config undhi kada!". Junior: "Sir, Clone, Pull, Fetch... differences simple format logic updates cheppandi please?".',
+      messageEnglish: 'CodeVerse Software Company – Monday Morning\n\nJunior was about to type git clone to update his repository. The manager laughed: "You already have the project folder! Use fetch or pull instead."'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Oh! So three commands remote GitHub references sync data check update calculations options ela separate chesthayi?',
+      messageEnglish: 'Ah! So how do these three commands differ in how they interact with GitHub?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Clone downloads the entire history once. Fetch only downloads updates to your tracking references (origin/main) without changing your local files. Pull does fetch and then merges them into your active branch.',
+      messageEnglish: 'Clone downloads the entire history once. Fetch only downloads updates to your remote tracking references (origin/main) without touching your files. Pull does fetch + merge directly into your branch.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nBecause Pull immediately merges changes, it can trigger sudden conflicts if you have modified the same lines. Fetch is safe because you can review changes first, then choose when to merge or rebase.',
+      messageEnglish: 'Twist: Because Pull immediately merges changes, it can trigger sudden conflicts if you have local edits. Fetch is safe because you can review modifications before merging.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Junior',
+      nameEnglish: 'Junior Dev',
+      messageTelugu: 'Wow! So fetch first checkout comparison review setup is safe enterprise developer logic pattern?',
+      messageEnglish: 'Wow! So fetch followed by review is the safer enterprise developer workflow?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Tech Lead',
+      nameEnglish: 'Tech Lead',
+      messageTelugu: 'Exactly. It gives you full control. Pull is just a shortcut for fetch + merge.',
+      messageEnglish: 'Exactly. It gives you full control. Pull is just a shortcut for fetch followed by merge.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Mailbox Analogy:\nClone = Buying the recipe book once. Fetch = Checking the mailbox for new recipe cards. Pull = Taking the new recipes and putting them in your cooking pan.',
+      messageEnglish: 'Mailbox Analogy: Clone = Buying the recipe book. Fetch = Checking mailbox for new recipes. Pull = Taking recipes and throwing them in your cooking pan.'
+    }
+  ],
+  concept: {
+    title: 'Git Remote Communication Mechanics',
+    paragraphs: [
+      'Synchronizing repositories requires understanding the distinction between remote tracking branches and active working directories.',
+      '1. **Git Clone**: Initializes a new local repository containing a replica of all remote branches, objects, and configurations.',
+      '2. **Git Fetch**: Connects to the remote repository, downloads missing objects, and advances remote tracking branches like `origin/main`. It does not modify local files.',
+      '3. **Git Pull**: Executes a fetch, then automatically integrates the retrieved commits into the currently checked-out branch (typically using git merge).',
+      '4. **Tracking References**: Remote tracking branches function as intermediate cache markers reflecting the remote state at the time of the last synchronization.'
+    ]
+  },
+  liveDemo: {
+    type: 'git-remote-demo',
+    title: 'Git Remote Sync Visualizer',
+    description: 'Simulate git clone, git fetch, and git pull commands to see how remote commits flow into your local tracking references and working index.'
+  },
+  codeBlock: {
+    language: 'bash',
+    filename: 'remote-sync.sh',
+    code: '# Clone a new repository once\ngit clone https://github.com/company/project.git\n\n# Safely fetch remote updates\ngit fetch\n\n# Fetch and merge updates immediately\ngit pull'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Globe',
+    analogy: 'The Mailbox System (📖 Clone = Buy Book, 📬 Fetch = Check Mail, 📖➕📝 Pull = Read & Merge)',
+    traditional: 'Equivalent outcomes fallacy: Believing clone and pull are interchangeable because both download code files from a server.',
+    reactWay: 'Reference caching separation: Pulling immediately updates working index states while Fetching only updates cached reference pointers.'
+  }
+},
+{
+  id: 128,
+  slug: 'docker-missing-ingredient',
+  title: 'Docker Chronicles: Enduku Docker?',
+  category: 'Docker',
+  difficulty: 'Easy',
+  readTime: '5 mins',
+  description: 'Na Machine Lo Panichesindi... Production Lo Enduku Panicheyyaledhu? - Learn how Docker packages both application code and runtime environments together.',
+  language: 'Docker',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 1 – Monday Morning – Innovation Labs\n\nOffice motham silent ga undhi. Suddenly Teams notification: Production Application Down! Maya panicked: "Ayyo... ninna evening varaku baane work ayyindhi kada! Na laptop lo perfect ga run ayyindhi... Production lo maatram enduku crash ayyindhi?"',
+      messageEnglish: 'Scene 1 – Monday Morning – Innovation Labs\n\nOffice is completely silent. Suddenly a Teams notification: Production Application Down! Maya: "Oh no... it worked fine till yesterday! It ran perfectly on my laptop... why did it crash in production?"'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Haha! Classic developer dialogue detected: "Na machine lo aithe work ayyindhi!"',
+      messageEnglish: 'Haha! Classic developer dialogue detected: "Works on my machine!"'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Maya',
+      nameEnglish: 'Maya Dev',
+      messageTelugu: 'Adhe kada sir... local lo bug ledhu... Production lo maatram enduku problem vachindhi?',
+      messageEnglish: 'Exactly... there is no bug locally... so why did it fail in production?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Maya... nee laptop ni ikkada ki theesukura. Local code chuddam.',
+      messageEnglish: "Maya... bring your laptop here. Let's check the local code."
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 2 – The Experiment\n\nDr. Aryan Maya laptop open chesi "dotnet run" command run chesthadu. Application starts perfectly! Kani ade project files code server lo copy chesi run chesthe: "Error: .NET Runtime not found".',
+      messageEnglish: 'Scene 2 – The Experiment\n\nDr. Aryan opens Maya\'s laptop and runs "dotnet run". Application starts perfectly! But when they copy the project to the server and run it: "Error: .NET Runtime not found".'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Maya',
+      nameEnglish: 'Maya Dev',
+      messageTelugu: 'Same code sir! Same project sir! Mari error enduku?',
+      messageEnglish: 'Same code, same project sir! Why is it throwing an error?'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Laptop ki office server ki fight ayyindha? 😂',
+      messageEnglish: 'Did the laptop and server have a fight? 😂'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Code okkate unte saripodhu, Maya. Code run avvadaniki correct setup and environment configurations set avvali.',
+      messageEnglish: 'Code alone is not enough, Maya. Code requires the right setup and environment configurations to run.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 3 – Lunch Box Example\n\nLunch time. Dr. Aryan table meedha rendu lunch boxes pedathadu. Box 1 has Rice, Curry, and Spoon. Box 2 has only Rice and Curry. Dr. Aryan asks: "Maya, spoon lekapothe tinagalava?"',
+      messageEnglish: 'Scene 3 – Lunch Box Example\n\nLunch time. Dr. Aryan puts two lunch boxes on the table. Box 1 has Rice, Curry, and Spoon. Box 2 has only Rice and Curry. Dr. Aryan asks: "Maya, can you eat without a spoon?"'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Maya',
+      nameEnglish: 'Maya Dev',
+      messageTelugu: 'Kashtam sir...',
+      messageEnglish: 'It is difficult sir...'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Application run avvadaniki runtime, libraries, dependencies, configs anni kavali. Kakunda separate ga pampisthe runtime missing spoon lagae application run avvadhu.',
+      messageEnglish: 'To run an application, you need runtimes, libraries, dependencies, configs. If you send them separately, like a missing spoon, the application fails to run.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Ante application ki lunch box prepare cheyyali annamata! 😂',
+      messageEnglish: 'So we need to prepare a lunch box for the application! 😂'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 4 – The Real Problem\n\nDr. Aryan writes on the board: Maya\'s laptop has .NET 9 and Node.js 22. Production Server has no .NET runtime, Node.js 20, and missing SQL dependencies. The problem is in the environment, not the code!',
+      messageEnglish: 'Scene 4 – The Real Problem\n\nDr. Aryan writes on the board: Maya\'s laptop has .NET 9 and Node.js 22. Production Server has no .NET runtime, Node.js 20, and missing SQL dependencies. The problem is in the environment, not the code!'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Maya',
+      nameEnglish: 'Maya Dev',
+      messageTelugu: 'Ante code ni kaakunda, code run avvadaniki kavalsina runtime, libraries, configurations anni kalipi direct package ga pampinchala?',
+      messageEnglish: 'So instead of shipping code alone, we should package the code along with its runtime, libraries, and configurations together?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Exactly! And that is where Docker comes in. Docker wraps the complete environment into a single blue package called a Container.',
+      messageEnglish: 'Exactly! And that is where Docker comes in. Docker wraps the complete environment into a single blue package called a Container.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Ante application ki travel suitcase laanti dhi! 🧳😂',
+      messageEnglish: 'So it is like a travel suitcase for the application! 🧳😂'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Final Scene\n\nMaya builds a Docker container and runs it on the production server: "docker run my-app". Instantly, the application starts successfully with zero missing runtime or library errors!',
+      messageEnglish: 'Final Scene\n\nMaya builds a Docker container and runs it on the production server: "docker run my-app". Instantly, the application starts successfully with zero missing runtime or library errors!'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Maya',
+      nameEnglish: 'Maya Dev',
+      messageTelugu: 'Sir... Ippudu clear ga ardham ayyindhi. Docker code ni kaakunda, code runs avvadaniki complete environment setup parameters ni shift chesthundhi.',
+      messageEnglish: 'Sir... I now understand clearly. Docker does not just carry code, it carries the complete environment setup parameters.'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Welcome to Docker. Let\'s make sure we learn how to write build blueprints next.',
+      messageEnglish: 'Welcome to Docker. Let\'s make sure we learn how to write build blueprints next.'
+    }
+  ],
+  concept: {
+    title: 'Why Applications Fail Across Environments',
+    paragraphs: [
+      'Application run avvadaniki code okkate saripodhu. Execution environment (runtime, dependencies, libraries, config, OS settings) is highly critical.',
+      '1. **Environment Mismatch**: Developer machines have different versions of SDKs, runtimes, or databases than staging or production servers.',
+      '2. **Docker Solution**: Docker packages application binaries/source code along with the exact dependencies, runtimes, configurations, and OS libraries needed.',
+      '3. **Universal Portability**: By wrapping the environment inside a sealed container, you ensure consistent behavior regardless of where it is deployed.'
+    ]
+  },
+  liveDemo: {
+    type: 'docker-missing-ingredient-demo',
+    title: 'Environment Mismatch Simulator',
+    description: 'Toggle target environments to see how mismatched runtimes fail, and package files into a Docker container to achieve uniform success.'
+  },
+  codeBlock: {
+    language: 'bash',
+    filename: 'docker-intro.sh',
+    code: '# 1. Check docker version\ndocker --version\n\n# 2. Run hello-world verification container\ndocker run hello-world'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Home',
+    analogy: 'The Packers & Movers Analogy (📦 Code = Clothes, Environment = Bed/Fan/Table. Clothes alone is not enough for comfort. Packers and movers pack the complete room setup together to shift safely.)',
+    traditional: 'Works on my machine dilemma: Assuming host environment holds matching runtime, database, and library version dependencies automatically.',
+    reactWay: 'React Bundling / Webpack: Packaging CSS stylesheets, SVG files, modules, and assets together into a static bundle so any client browser renders the app consistently.'
+  },
+  questions: [
+    {
+      question: "Docker solve chese main problem enti?",
+      options: [
+        "Writing Code",
+        "Environment Consistency",
+        "Database Design",
+        "Internet Speed"
+      ],
+      answerIndex: 1
+    },
+    {
+      question: "\"Works on my machine\" problem mainly denivalla vastundhi?",
+      options: [
+        "Different Environments",
+        "Keyboard",
+        "Mouse",
+        "Browser Theme"
+      ],
+      answerIndex: 0
+    }
+  ]
+},
+{
+  id: 129,
+  slug: 'docker-blueprint-mystery',
+  title: 'Docker Chronicles: Image Ante Enti?',
+  category: 'Docker',
+  difficulty: 'Easy',
+  readTime: '5 mins',
+  description: 'Container puttadaniki mundhu... Blueprint undali! Learn the difference between Docker Images (blueprints) and Containers (running instances).',
+  language: 'Docker',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 1 – Next Day – Innovation Labs\n\nMaya office ki early ga vachindhi. Ninna Docker concept ardham ayyindhi. Ivala excitement tho Dr. Aryan daggariki vachindhi.',
+      messageEnglish: 'Scene 1 – Next Day – Innovation Labs\n\nMaya arrived early to the office. Yesterday she understood the Docker concept. Today she came to Dr. Aryan with excitement.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Maya',
+      nameEnglish: 'Maya Dev',
+      messageTelugu: 'Sir... ninna Docker application ni package chesthundhi ani chepparu... Kaani aa package ekkada nunchi vasthundhi? Container ni evaru create chestharu?',
+      messageEnglish: 'Sir... yesterday you said Docker packages the application... But where does this package come from? Who creates the Container?'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Sir... Container ni Amazon lo order chesthama? 😂',
+      messageEnglish: 'Sir... do we order a Container from Amazon? 😂'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Ledhu Byte... Container puttadaniki mundhu... Oka Blueprint undali.',
+      messageEnglish: 'No Byte... Before a Container is born... there must be a Blueprint.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 2 – The House Example\n\nDr. Aryan Maya ni construction site ki theeskelladu. Oka engineer table meedha house blueprint petti explain chesthunnadu. Blueprint lo Rooms, Kitchen, Doors, Windows, Electric Wiring anni design chesundhi.',
+      messageEnglish: 'Scene 2 – The House Example\n\nDr. Aryan took Maya to a construction site. An engineer was explaining a house blueprint on the table. The blueprint had designs for Rooms, Kitchen, Doors, Windows, and Electric Wiring.'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Maya... Blueprint lo manam undagalama?',
+      messageEnglish: 'Maya... can we live inside a blueprint?'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Maya',
+      nameEnglish: 'Maya Dev',
+      messageTelugu: 'Ledhu sir... Adhi just design. 😂',
+      messageEnglish: 'No sir... that is just a design drawing. 😂'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Exactly. Blueprint ni use chesi house build chestharu. Blueprint lo undadam impossible.',
+      messageEnglish: 'Exactly. The blueprint is used to build a house. You cannot live inside the blueprint itself.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Ante Blueprint = House kaadhu... House create cheyyadaniki guide!',
+      messageEnglish: 'So Blueprint is not a House... it is a guide to create a House!'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 3 – Docker World\n\nDr. Aryan whiteboard meedha draw chesthadu:\nDocker Image → Docker Container.\n"Docker Image ante Application Blueprint. Container ante aa blueprint nunchi create ayye running application."',
+      messageEnglish: 'Scene 3 – Docker World\n\nDr. Aryan draws on the whiteboard:\nDocker Image → Docker Container.\n"Docker Image is the Application Blueprint. Container is the running application created from that blueprint."'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Maya',
+      nameEnglish: 'Maya Dev',
+      messageTelugu: 'Ante Image run avvadha?',
+      messageEnglish: 'So the Image itself does not run?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Ledhu. Image run avvadu. Image nunchi Container create avthundhi. Container matrame run avthundhi.',
+      messageEnglish: 'No. The Image does not run. A Container is created from the Image. Only the Container runs.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 4 – Cake Shop Example 🍰\n\nBakery lo shelf meedha cake mould undhi. Dr. Aryan: "Mould ni thinagalava?" Maya: "Ledhu sir! 😂" Dr. Aryan: "Cake mould use chesi cake prepare chestharu. Alage Docker Image use chesi Container create chestharu."',
+      messageEnglish: 'Scene 4 – Cake Shop Example 🍰\n\nIn a bakery, a cake mould sits on a shelf. Dr. Aryan: "Can you eat the mould?" Maya: "No sir! 😂" Dr. Aryan: "The mould is used to prepare the cake. Similarly, the Docker Image is used to create a Container."'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Image mould... Container cake... 🍰😂',
+      messageEnglish: 'Image is the mould... Container is the cake... 🍰😂'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 5 – One Image... Many Containers\n\nDr. Aryan terminal open chesthadu.\n"docker run nginx" → Container-1 start.\nMalli run → Container-2 start.\nMalli run → Container-3 start.',
+      messageEnglish: 'Scene 5 – One Image... Many Containers\n\nDr. Aryan opens the terminal.\n"docker run nginx" → Container-1 starts.\nRun again → Container-2 starts.\nRun again → Container-3 starts.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Maya',
+      nameEnglish: 'Maya Dev',
+      messageTelugu: 'Sir... Image okkate... Containers moodu! 😲',
+      messageEnglish: 'Sir... only one Image... but three Containers! 😲'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Exactly. Oka blueprint tho enni houses aina build cheyyachu. Image change avvakunda multiple containers create cheyyachu. Anduke Image ni template antaru.',
+      messageEnglish: 'Exactly. With one blueprint, you can build any number of houses. Without changing the Image, you can create multiple containers. That is why we call the Image a template.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Oka Image... Unlimited Containers! 🚀',
+      messageEnglish: 'One Image... Unlimited Containers! 🚀'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Maya',
+      nameEnglish: 'Maya Dev',
+      messageTelugu: 'Ippudu clear sir... Container ante running instance... Image ante blueprint. Kaani sir... nginx image internet nunchi download chesam... Mana own application ki image ela create cheyyali?',
+      messageEnglish: 'Now it is clear sir... Container is a running instance... Image is a blueprint. But sir... we downloaded the nginx image from the internet... How do we create an image for our own application?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Image automatic ga raadu Maya... Recipe rayali... Appude Docker image prepare chesthundhi. Aa recipe name is... Dockerfile.',
+      messageEnglish: 'The Image does not come automatically Maya... You must write a recipe... Only then Docker prepares the image. That recipe is called... a Dockerfile.'
+    }
+  ],
+  concept: {
+    title: 'Docker Image vs Container Lifecycle',
+    paragraphs: [
+      'Docker Image is a read-only template. Image lo Application, Runtime, Libraries, Dependencies, and Configuration anni untayi. Image ni direct run cheyyalem.',
+      '1. **Docker Image**: An immutable, read-only blueprint that packages source code, runtimes, configurations, and dependencies. It cannot run by itself.',
+      '2. **Docker Container**: A dynamic, running instance created from a Docker Image. Each container runs in its own isolated process space and can be started, stopped, or deleted.',
+      '3. **One Image → Many Containers**: You can spawn unlimited identical containers from a single Docker Image, ensuring consistency across all running instances.'
+    ]
+  },
+  liveDemo: {
+    type: 'docker-blueprint-demo',
+    title: 'Build from Blueprint Simulator',
+    description: 'Click "docker build" to create an Image blueprint, then spawn multiple Container instances from it. Delete containers and verify the Image remains untouched.'
+  },
+  codeBlock: {
+    language: 'bash',
+    filename: 'image-vs-container.sh',
+    code: '# List all Docker images\\ndocker images\\n\\n# Pull nginx image from Docker Hub\\ndocker pull nginx\\n\\n# Run a container from the image\\ndocker run nginx\\n\\n# List all images\\ndocker image ls'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Home',
+    analogy: 'The House Blueprint Analogy (📄 Image = Blueprint Drawing, 🏠 Container = Built House. Blueprint lo undalem. House lo untam. Blueprint safe ga drawer lo untundhi, enni houses aina build cheyyachu.)',
+    traditional: 'Code identity fallacy: Confusing passive package configurations (images) with running processes (containers).',
+    reactWay: 'React Component Class vs Instance: A Component class definition (Image) is a template. Each rendered instance in the DOM (Container) is a living, interactive element created from that class.'
+  },
+  questions: [
+    {
+      question: "Docker Image ante enti?",
+      options: [
+        "Running Application",
+        "Blueprint / Template",
+        "Database",
+        "Server"
+      ],
+      answerIndex: 1
+    },
+    {
+      question: "Same Image nunchi...",
+      options: [
+        "One Container matrame create cheyyachu",
+        "Multiple Containers create cheyyachu",
+        "Container create cheyyalem",
+        "Image delete avthundhi"
+      ],
+      answerIndex: 1
+    }
+  ]
+},
+{
+  id: 130,
+  slug: 'dockerfile-recipe',
+  title: 'Docker Chronicles: Dockerfile – Image Recipe',
+  category: 'Docker',
+  difficulty: 'Easy',
+  readTime: '5 mins',
+  description: 'Recipe lekunda Chef vanta cheyyaledu... Docker kuda Image build cheyyaledu. Learn how Dockerfiles work as step-by-step recipes to build Docker Images.',
+  language: 'Docker',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 1 – Innovation Labs – Next Morning\n\nMaya ninna night intlo Docker Image create cheyyadaniki try chesindi. Google lo search chesi commands run chesindi.\n\ndocker build .\n\nTerminal...\n❌ unable to prepare context: Dockerfile not found',
+      messageEnglish: 'Scene 1 – Innovation Labs – Next Morning\n\nMaya tried to create a Docker Image at home last night. She searched Google and ran commands.\n\ndocker build .\n\nTerminal...\n❌ unable to prepare context: Dockerfile not found'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Maya',
+      nameEnglish: 'Maya Dev',
+      messageTelugu: 'Ayyo... Docker build command ichanu... Kaani Dockerfile ledhu antundhi... Asalu Dockerfile ante enti sir?',
+      messageEnglish: 'Oh no... I gave the Docker build command... But it says Dockerfile not found... What exactly is a Dockerfile sir?'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Sir... Docker ki file kanipinchaledhu anta... Windows Explorer open cheyyala? 😂',
+      messageEnglish: 'Sir... Docker says it cannot find the file... Should we open Windows Explorer? 😂'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Byte... Problem file kanapadakapovadam kaadhu... Recipe lekapovadam.',
+      messageEnglish: 'Byte... The problem is not a missing file... it is a missing recipe.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 2 – Amma Kitchen 🍳\n\nDr. Aryan Maya ni office cafeteria kitchen ki theeskelladu. Chef table meedha ingredients unnayi: 🥚 Eggs, 🍅 Tomato, 🧂 Salt, 🧈 Butter.\n\n"Chef daggara anni ingredients unnayi... Kaani recipe lekapothe automatic ga Omelette prepare avuthundha?"',
+      messageEnglish: 'Scene 2 – Amma Kitchen 🍳\n\nDr. Aryan took Maya to the office cafeteria kitchen. Ingredients were on the table: 🥚 Eggs, 🍅 Tomato, 🧂 Salt, 🧈 Butter.\n\n"The chef has all ingredients... But without a recipe, will the omelette prepare itself?"'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Maya',
+      nameEnglish: 'Maya Dev',
+      messageTelugu: 'Ledhu sir... Chef ki em cheyyalo cheppali.',
+      messageEnglish: 'No sir... Someone needs to tell the chef what to do.'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Exactly. Ingredients + Recipe = Food. Alage Application + Dockerfile = Docker Image.',
+      messageEnglish: 'Exactly. Ingredients + Recipe = Food. Similarly, Application + Dockerfile = Docker Image.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 3 – Docker Kitchen\n\nDr. Aryan whiteboard meedha draw chesthadu:\nApplication + Dockerfile → Docker Image.\n\n"Dockerfile ante Docker ki iche Recipe. Step by step instructions untayi."',
+      messageEnglish: 'Scene 3 – Docker Kitchen\n\nDr. Aryan draws on the whiteboard:\nApplication + Dockerfile → Docker Image.\n\n"Dockerfile is the Recipe you give to Docker. It contains step-by-step instructions."'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Maya',
+      nameEnglish: 'Maya Dev',
+      messageTelugu: 'Ante... Image automatic ga create avvadha?',
+      messageEnglish: 'So... the Image does not create itself automatically?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Recipe follow chesi create chesthundhi. Recipe lekapothe Docker ki em cheyyalo theliyadu.',
+      messageEnglish: 'Docker follows the recipe to create it. Without the recipe, Docker does not know what to do.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Docker Chef annamata! 😂',
+      messageEnglish: 'Docker is a Chef then! 😂'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 4 – Reading the Recipe\n\nDr. Aryan oka Dockerfile open chesthadu:\n\nFROM nginx\nCOPY . /usr/share/nginx/html\n\nMaya: "FROM ante enti sir?"\nDr. Aryan: "Cooking start cheyyadaniki vessel kavali kada... Docker ki base image kavali. FROM is the starting point."',
+      messageEnglish: 'Scene 4 – Reading the Recipe\n\nDr. Aryan opens a Dockerfile:\n\nFROM nginx\nCOPY . /usr/share/nginx/html\n\nMaya: "What does FROM mean sir?"\nDr. Aryan: "To start cooking you need a vessel... Docker needs a base image. FROM is the starting point."'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Maya',
+      nameEnglish: 'Maya Dev',
+      messageTelugu: 'Mari COPY ante?',
+      messageEnglish: 'And what about COPY?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Mana application files ni image lopalaki copy chesthundhi.',
+      messageEnglish: 'COPY takes our application files and puts them inside the image.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Suitcase pack chesthundhi annamata! 😂',
+      messageEnglish: 'So it packs the suitcase! 😂'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 5 – Building the Image\n\nDr. Aryan terminal open chesthadu: docker build -t myapp .\n\nAnimation:\nReading Dockerfile → Downloading Base Image → Copying Files → Building Layers → ✅ Image Created!\n\nMaya: "Sir... Dockerfile ni line by line follow chesi Image create chesindhi!"',
+      messageEnglish: 'Scene 5 – Building the Image\n\nDr. Aryan opens the terminal: docker build -t myapp .\n\nAnimation:\nReading Dockerfile → Downloading Base Image → Copying Files → Building Layers → ✅ Image Created!\n\nMaya: "Sir... it followed the Dockerfile line by line and created the Image!"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 6 – The Big Realization\n\nDr. Aryan board meedha complete flow draw chesthadu:\nDockerfile → Docker Build → Docker Image → Docker Run → Container\n\n"Dockerfile ni run cheyyam. Dockerfile ni build chestham. Build ayyaka Image vasthundhi. Image run chesthe Container vasthundhi."',
+      messageEnglish: 'Scene 6 – The Big Realization\n\nDr. Aryan draws the complete flow on the board:\nDockerfile → Docker Build → Docker Image → Docker Run → Container\n\n"We do not run the Dockerfile. We build it. After build, we get an Image. When we run the Image, we get a Container."'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Maya',
+      nameEnglish: 'Maya Dev',
+      messageTelugu: 'Ippudu complete flow ardham ayyindhi sir! 😊',
+      messageEnglish: 'Now I understand the complete flow sir! 😊'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Recipe → Food... Dockerfile → Image... Image → Container... Easy! 😎',
+      messageEnglish: 'Recipe → Food... Dockerfile → Image... Image → Container... Easy! 😎'
+    }
+  ],
+  concept: {
+    title: 'Dockerfile Build Pipeline Mechanics',
+    paragraphs: [
+      'Dockerfile is a text file that contains step-by-step instructions to build a Docker Image. Recipe lekunda Chef vanta cheyyalenatu, Dockerfile lekunda Docker Image create cheyyalem.',
+      '1. **FROM** → Specifies the Base Image (starting point / vessel for cooking)',
+      '2. **COPY** → Copies files from host into the image (packing ingredients into the container)',
+      '3. **WORKDIR** → Sets the working directory inside the image',
+      '4. **RUN** → Executes commands during build time (e.g., installing packages)',
+      '5. **CMD** → Defines the default command when the container starts',
+      '6. **Complete Flow**: Dockerfile → docker build → Image → docker run → Container'
+    ]
+  },
+  liveDemo: {
+    type: 'docker-recipe-demo',
+    title: 'Dockerfile Build Pipeline Simulator',
+    description: 'Select a recipe template, watch Docker build compile each instruction layer-by-layer, then run the container to verify the build.'
+  },
+  codeBlock: {
+    language: 'dockerfile',
+    filename: 'Dockerfile',
+    code: '# Step 1: Base Image (Vessel for cooking)\\nFROM nginx\\n\\n# Step 2: Copy application files into image\\nCOPY . /usr/share/nginx/html\\n\\n# Build command:\\n# docker build -t myapp .\\n\\n# Run command:\\n# docker run myapp'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Cake',
+    analogy: 'The Cooking Analogy (📝 Recipe = Dockerfile, 🍛 Prepared Dish = Docker Image, 🍽 Eating the Dish = Running Container. Recipe ni thinam... Dish ni thintam. Alage Dockerfile ni run cheyyam... Image ni run chestham.)',
+    traditional: 'Immediate run fallacy: Believing writing a Dockerfile immediately runs the application without compiling the intermediate Image layer.',
+    reactWay: 'Compilation abstraction: Webpack/Vite config rules (Dockerfile) compiling static files (Image) served as active virtual DOM trees (Container).'
+  },
+  questions: [
+    {
+      question: "Dockerfile deniki use chestham?",
+      options: [
+        "Run Container",
+        "Build Image",
+        "Delete Image",
+        "Create Network"
+      ],
+      answerIndex: 1
+    },
+    {
+      question: "Dockerfile lo first instruction ga ekkuvaga em untundhi?",
+      options: [
+        "FROM",
+        "COPY",
+        "CMD",
+        "RUN"
+      ],
+      answerIndex: 0
+    },
+    {
+      question: "Correct Flow enti?",
+      options: [
+        "Container → Image → Dockerfile",
+        "Dockerfile → Image → Container",
+        "Image → Dockerfile → Container",
+        "Dockerfile → Container → Image"
+      ],
+      answerIndex: 1
+    }
+  ]
+},
+{
+  id: 131,
+  slug: 'docker-layer-cache',
+  title: 'Docker Chronicles: Docker Layers – Secret Behind Fast Builds',
+  category: 'Docker',
+  difficulty: 'Easy',
+  readTime: '5 mins',
+  description: 'Image oka file kaadhu... Lego blocks laanti layers collection. Learn how Docker caching keeps your builds lightning fast by reusing unchanged layers.',
+  language: 'Docker',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 1 – Innovation Labs\n\nMaya ninna Docker Image build chesindi. Ivala project lo small change chesindi – appsettings.json lo oka line matrame marchindi. Build command run chesindi.\n\ndocker build -t myapp .\n\nScreen: Loading Build Context... Using Cache... Building... Done ✅',
+      messageEnglish: 'Scene 1 – Innovation Labs\n\nMaya built a Docker Image yesterday. Today she made a small change – just edited one line in appsettings.json. She ran the build command.\n\ndocker build -t myapp .\n\nScreen: Loading Build Context... Using Cache... Building... Done ✅'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Maya',
+      nameEnglish: 'Maya Dev',
+      messageTelugu: 'Sir... Project motham rebuild avvali kada... 5 seconds lone aipoyindhi! 😲',
+      messageEnglish: 'Sir... The whole project should have rebuilt... but it completed in just 5 seconds! 😲'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Sir... Docker shortcut kottesindha? 😂',
+      messageEnglish: 'Sir... Did Docker take a shortcut? 😂'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Shortcut kaadhu Byte... Smart work.',
+      messageEnglish: 'Not a shortcut Byte... Smart work.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 2 – The LEGO Example\n\nDr. Aryan table meedha LEGO blocks pedathadu: 🟦 Blue Block, 🟨 Yellow Block, 🟥 Red Block, 🟩 Green Block.\n\n"Maya... Nenu green block matrame marchithe... Malli motham LEGO city build chesthava?"',
+      messageEnglish: 'Scene 2 – The LEGO Example\n\nDr. Aryan places LEGO blocks on the table: 🟦 Blue Block, 🟨 Yellow Block, 🟥 Red Block, 🟩 Green Block.\n\n"Maya... If I only change the green block... will you rebuild the entire LEGO city from scratch?"'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Maya',
+      nameEnglish: 'Maya Dev',
+      messageTelugu: 'Ledhu sir... Green block matrame replace chestha.',
+      messageEnglish: 'No sir... I will only replace the green block.'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Exactly. Docker Images kuda ilane build avthayi. Collection of blocks layers la compile chesi stack chesthundhi.',
+      messageEnglish: 'Exactly. Docker Images are built the same way. It compiles and stacks a collection of block layers.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 3 – Image is Not One File\n\nDr. Aryan whiteboard meedha drawing chesthadu showing: Docker Image stacked as Layer 1 → Layer 2 → Layer 3 → Layer 4.\n\n"Docker Image ante oka pedda file kaadhu. Chinna chinna layers collection. Dockerfile lo prathi important instruction oka new layer create chesthundhi."',
+      messageEnglish: 'Scene 3 – Image is Not One File\n\nDr. Aryan draws on the whiteboard showing: Docker Image stacked as Layer 1 → Layer 2 → Layer 3 → Layer 4.\n\n"A Docker Image is not a single giant file. It is a collection of small layers. Each important instruction in a Dockerfile creates a new layer."'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Layer cake laga annamata! 😂',
+      messageEnglish: 'Like a layer cake then! 😂'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 4 – Dockerfile Breakdown\n\nDr. Aryan Dockerfile open chesthadu:\n\nFROM node:22\nWORKDIR /app\nCOPY package.json .\nRUN npm install\nCOPY . .\nCMD ["npm", "start"]\n\n"Chudu Maya... Docker idi okesari build cheyyadhu. Step by step layers create chesthundhi. Madhyalo oka layer change kakapothe, run memory cache memory layers directly reuse avthundhi."',
+      messageEnglish: 'Scene 4 – Dockerfile Breakdown\n\nDr. Aryan opens a Dockerfile:\n\nFROM node:22\nWORKDIR /app\nCOPY package.json .\nRUN npm install\nCOPY . .\nCMD ["npm", "start"]\n\n"Look Maya... Docker does not build this all at once. It builds step by step. If a layer is unchanged, it reuses it directly from the cache."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 5 – Docker Cache\n\nMaya source code lo change chesindi. Build start chesthe:\n\nFROM → ✅ Cache\nWORKDIR → ✅ Cache\nCOPY package.json → ✅ Cache\nRUN npm install → ✅ Cache\nCOPY Source → 🔄 Rebuilding\nCMD → ✅ Done\n\nMaya: "Wow! npm install malli execute avvaledhu!"',
+      messageEnglish: 'Scene 5 – Docker Cache\n\nMaya changed a file in the source code. Starting build:\n\nFROM → ✅ Cache\nWORKDIR → ✅ Cache\nCOPY package.json → ✅ Cache\nRUN npm install → ✅ Cache\nCOPY Source → 🔄 Rebuilding\nCMD → ✅ Done\n\nMaya: "Wow! npm install did not run again!"'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Exactly, because package.json file components logic and packages change avvaledhu. Dependencies layer reuse aindhi.',
+      messageEnglish: 'Exactly, because package.json files and dependencies did not change. The dependency layer was reused.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Docker lazy kaadhu sir... Intelligent! 😂',
+      messageEnglish: 'Docker is not lazy sir... it is Intelligent! 😂'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 6 – Wrong Dockerfile\n\nDr. Aryan inkoka Dockerfile chupisthadu:\n\nCOPY . .\nRUN npm install\n\n"Ila bad structure to rayithe, small code change chesina prathi sari, npm install layer cache scrap aipoyi complete dependency download rebuild avthundhi. So build chala slow aipothundhi. Good Dockerfiles separate dependency and source files to utilize cache."',
+      messageEnglish: 'Scene 6 – Wrong Dockerfile\n\nDr. Aryan shows another Dockerfile:\n\nCOPY . .\nRUN npm install\n\n"If written with this bad structure, every small code change invalidates the cache, forcing npm install to download everything again. Build becomes very slow. Good Dockerfiles split dependency copy and source copy to leverage cache."'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Maya',
+      nameEnglish: 'Maya Dev',
+      messageTelugu: 'Ippudu build custom settings smart logic clean ga clear ga system settings optimization methods fully parameters standard models complete details ardham ayyindhi sir! Kaani image build complete chesam. Mana image ni vere developer ki ela pampali? Prathi sari Dockerfile share chesthe build cheyyala?',
+      messageEnglish: 'Now I understand the smart optimization logic perfectly sir! But we built the image. How do we share this image with other developers? Do we share the Dockerfile every time so they have to build it too?'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Pendrive lo copy chesi ivvacha sir? 😂',
+      messageEnglish: 'Can we copy it onto a USB drive and give it to them? 😂'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Images ni local machine lone petti use cheyyam... World tho share cheyyadaniki oka cloud registry registry services online directory library space template store service portal system library systems parameters undhi. Daani name: Docker Hub.',
+      messageEnglish: 'We do not just keep images on our local machine... To share with the world, we have a cloud registry. Its name: Docker Hub.'
+    }
+  ],
+  concept: {
+    title: 'Docker Layer Caching & Invalidation',
+    paragraphs: [
+      'Docker images consist of multiple stacked, read-only layers. Each instruction in a Dockerfile represents a layer.',
+      '1. **Declarative Layering**: Base images, environment variables, dependencies, and code files form separate cached layers.',
+      '2. **Cache Invalidation**: When files change, Docker invalidates the cache for that instruction layer and every subsequent step.',
+      '3. **Dependency Optimization**: Structuring Dockerfiles with slowly-changing steps (dependencies copy & install) before fast-changing steps (source code copy) ensures builds stay fast.'
+    ]
+  },
+  liveDemo: {
+    type: 'docker-layer-demo',
+    title: 'Docker Build Optimizer & Layer Visualizer',
+    description: 'Structure your Dockerfile correctly, trigger builds, change source code or package dependencies, and watch how Docker uses cached layers to speed up rebuilds.'
+  },
+  codeBlock: {
+    language: 'dockerfile',
+    filename: 'Optimized.Dockerfile',
+    code: '# 1. Base OS layer\nFROM node:22-alpine\nWORKDIR /app\n\n# 2. Cache Dependencies layer\nCOPY package.json .\nRUN npm install\n\n# 3. Code files layer (changes daily)\nCOPY . .\nRUN npm run build'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Database',
+    analogy: 'The LEGO Wall Analogy (🧱 House repainting target change check. House wall repair / repaint cheyyali ante foundation block structure base layers extract columns setup reset structure assembly start blocks construction components logic change cheyyalsina load ledu. Just paint layer alter chestham. Alage Docker unchanged layers directly memory/cache cache memory logic templates reuse clean checks trigger parameters structures automatic re-apply properties run fast executes.)',
+    traditional: 'Equivalent build durations fallacy: Believing Docker build times are constant regardless of file edit locations.',
+    reactWay: 'Memoization caching: React.useMemo hook skipping evaluation cycles unless trigger dependencies array variables change.'
+  }
+},
+{
+  id: 132,
+  slug: 'docker-hub',
+  title: 'Docker Chronicles: Docker Hub – Docker Images Ekada Untayi?',
+  category: 'Docker',
+  difficulty: 'Easy',
+  readTime: '5 mins',
+  description: 'GitHub code kosam... Docker Hub images kosam! Learn how to share, store, push, and pull Docker Images using Docker Hub cloud registry.',
+  language: 'Docker',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 1 – Innovation Labs\n\nMaya image build chesindi. Laptop lo command check chesindi:\n\ndocker images\n\nOutput: REPOSITORY=myapp, TAG=latest, IMAGE ID=ab12cd34.\nMaya: "Sir... Image create ayyindhi... Kaani naa laptop lone undhi. Team lo migatha vallaki ela isthanu?"',
+      messageEnglish: 'Scene 1 – Innovation Labs\n\nMaya built the image. She ran docker images on her laptop and saw myapp:latest. Maya: "Sir... The image is created... but it is only on my laptop. How do I share it with the team?"'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'WhatsApp lo send cheyyi sir... ZIP chesi upload cheddham... 😂',
+      messageEnglish: 'Send it on WhatsApp sir... Or ZIP and upload it... 😂'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Application image ni WhatsApp lo pampadam kaadhu Byte... Developers ki special place undhi.',
+      messageEnglish: 'We do not send application images over WhatsApp Byte... There is a special place for developers.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 2 – Library Example 📚\n\nDr. Aryan Maya ni library ki theeskelladu. Shelf motham books tho nindipoyindhi.\n\nDr. Aryan: "Maya... Oka book nuvvu raasav anuko... Nuvvu okkadive chadivithe saripothundha?"\nMaya: "Ledhu sir... Library lo pedithe andaru chadivagalaru."',
+      messageEnglish: 'Scene 2 – Library Example 📚\n\nDr. Aryan took Maya to a library filled with books on shelves.\n\nDr. Aryan: "Maya... If you write a book and only you read it, is that enough?"\nMaya: "No sir... If we put it in a library, anyone can read it."'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Exactly. Book = Image. Library = Docker Hub.',
+      messageEnglish: 'Exactly. Book = Image. Library = Docker Hub.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 3 – Docker Hub\n\nDr. Aryan whiteboard meedha draw chesthadu:\nDeveloper → Build Image → Push → Docker Hub ☁️ → Pull → Another Developer\n\n"Docker Hub ante Docker Images store chese online registry."',
+      messageEnglish: 'Scene 3 – Docker Hub\n\nDr. Aryan draws on the whiteboard:\nDeveloper → Build Image → Push → Docker Hub ☁️ → Pull → Another Developer\n\n"Docker Hub is the online registry where Docker Images are stored."'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Maya',
+      nameEnglish: 'Maya Dev',
+      messageTelugu: 'Ante GitHub laga sir?',
+      messageEnglish: 'So like GitHub sir?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Concept almost same. Difference is: GitHub stores Source Code. Docker Hub stores Built Images.',
+      messageEnglish: 'The concept is almost the same. The difference is: GitHub stores Source Code. Docker Hub stores Built Images.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'GitHub = Recipe... Docker Hub = Ready-made Food! 😂',
+      messageEnglish: 'GitHub = Recipe... Docker Hub = Ready-made Food! 😂'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 4 – First Pull\n\nDr. Aryan terminal open chesthadu: docker pull nginx\n\nAnimation:\nConnecting... → Downloading Layer 1 → Downloading Layer 2 → Downloading Layer 3 → ✅ Image Saved!\n\nMaya: "Sir... Nenu image create cheyyaledhu... Kaani download ayyindhi!"\nDr. Aryan: "Endhukante vere developer build chesi Docker Hub lo upload chesadu."',
+      messageEnglish: 'Scene 4 – First Pull\n\nDr. Aryan opens the terminal: docker pull nginx\n\nAnimation:\nConnecting... → Downloading Layer 1 → Downloading Layer 2 → Downloading Layer 3 → ✅ Image Saved!\n\nMaya: "Sir... I did not build this image... but it downloaded!"\nDr. Aryan: "Because another developer already built and uploaded it to Docker Hub."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 5 – Sharing Your Image\n\nMaya tana image share cheyyali anukundhi. Dr. Aryan commands type chesthadu:\n\ndocker login\ndocker tag myapp maya/myapp:v1\ndocker push maya/myapp:v1\n\nAnimation: Uploading Layer... Layer Exists ✅... Uploading New Layer... Push Complete 🚀\nDr. Aryan: "Already existing layers reuse layers logic. Existing layers build again trigger cheyyadu, only new layers push chesthundhi."',
+      messageEnglish: 'Scene 5 – Sharing Your Image\n\nMaya wants to share her image. Dr. Aryan types commands:\n\ndocker login\ndocker tag myapp maya/myapp:v1\ndocker push maya/myapp:v1\n\nAnimation: Uploading Layer... Layer Exists ✅... Uploading New Layer... Push Complete 🚀\nDr. Aryan: "Docker checks existing layers. It does not re-upload existing ones, only the new layers are pushed."'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Bandwidth save! 😎',
+      messageEnglish: 'Bandwidth saved! 😎'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 6 – Another Developer\n\nOffice lo inko developer fresh laptop meedha single command run chesthadu:\n\ndocker pull maya/myapp:v1\ndocker run maya/myapp:v1\n\nApplication immediate ga run start ayyindhi. Maya: "Same image, same environment, same output!" Dr. Aryan: "Adhe Docker beauty!"',
+      messageEnglish: 'Scene 6 – Another Developer\n\nAnother developer runs a single command on a fresh laptop:\n\ndocker pull maya/myapp:v1\ndocker run maya/myapp:v1\n\nThe app starts running immediately. Maya: "Same image, same environment, same output!" Dr. Aryan: "That is the beauty of Docker!"'
+    }
+  ],
+  concept: {
+    title: 'Docker Hub Registry Architecture',
+    paragraphs: [
+      'Docker Hub is the official public cloud registry managed by Docker. It serves as a central library for storing, distributing, and pulling container images.',
+      '1. **Online Registry**: A hosted service containing official images (Nginx, Node, .NET) and user-uploaded custom images.',
+      '2. **GitHub vs Docker Hub**: GitHub is for collaborating on written code (recipes), while Docker Hub is for storing compiled, ready-to-run images (prepared food).',
+      '3. **Incremental Push**: Docker Hub is layer-aware. When you push a new tag, it skips uploading layers that already exist in the registry, saving bandwidth and time.'
+    ]
+  },
+  liveDemo: {
+    type: 'docker-hub-demo',
+    title: 'Docker Hub Push & Pull Simulator',
+    description: 'Build a local image, push it to a simulated Docker Hub registry, and watch a second developer pull and run the exact same container instantly.'
+  },
+  codeBlock: {
+    language: 'bash',
+    filename: 'docker-hub.sh',
+    code: '# 1. Authenticate with Docker Hub\ndocker login\n\n# 2. Tag local image for registry namespace\ndocker tag myapp username/myapp:v1\n\n# 3. Push to Docker Hub\ndocker push username/myapp:v1\n\n# 4. Pull image on another machine\ndocker pull username/myapp:v1'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Globe',
+    analogy: 'The Library Analogy (✍️ GitHub = Written Book Manuscript, 📚 Docker Hub = Printed Book on Library Shelf. Code files ni manuscript text la GitHub compile systems lo edit packages check registry parameters, but built images library printed sheets dynamic copy libraries run docker hub cloud parameters save client runs.)',
+    traditional: 'Development bundle copy manual: Transferring raw source codes or container archives over Slack or ZIP files.',
+    reactWay: 'npm registry packages: Publishing components as npm packages (Docker Hub) so other apps can npm install and import components without compiling the raw React source files.'
+  }
+},
+{
+  id: 133,
+  slug: 'docker-volumes-storage',
+  title: 'Docker Chronicles: Docker Volumes – Container Poyina Data Enduku Undali?',
+  category: 'Docker',
+  difficulty: 'Easy',
+  readTime: '5 mins',
+  description: 'Container temporary... Data permanent. Learn how Docker Volumes act as persistent storage vaults to safeguard your application data even when containers are deleted.',
+  language: 'Docker',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 1 – Innovation Labs\n\nMaya oka small Notes application build chesindi. Application run chesi some notes save chesindi: "Learn Docker, Learn Kubernetes, Build Code Kathalu".\n\nCoffee thagadaniki velli vachaka, container stop chesi delete chesindi:\n\ndocker rm notes-app\n\nMalli brand new container start chesthe:\n❌ No Notes Found',
+      messageEnglish: 'Scene 1 – Innovation Labs\n\nMaya built a small Notes application. She ran the app and saved notes: "Learn Docker, Learn Kubernetes, Build Code Kathalu".\n\nAfter returning from a coffee break, she stopped and deleted the container:\n\ndocker rm notes-app\n\nUpon starting a fresh container:\n❌ No Notes Found'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Maya',
+      nameEnglish: 'Maya Dev',
+      messageTelugu: 'Sirrrrr... Na notes anni poyayi! Database crash ayindha? 😨',
+      messageEnglish: 'Sirrrrr... My notes are all gone! Did the database crash? 😨'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Sir... Container ki memory loss vachindhi anukunta! 😂',
+      messageEnglish: 'Sir... I think the container has amnesia! 😂'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Database problem kaadhu Maya... Concept problem.',
+      messageEnglish: 'Not a database problem Maya... a conceptual problem.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 2 – Hotel Room Example 🏨\n\nDr. Aryan Maya ni cafeteria hotel rooms ki theeskelladu.\n\nDr. Aryan: "Maya... Hotel room lo nee bag vadilesi checkout chesthe... Room remove/cleanup chestharu kada? Room tho paatu lopala unna luggage kuda pothundhi kada?"\nMaya: "Avunu sir, correct..."',
+      messageEnglish: 'Scene 2 – Hotel Room Example 🏨\n\nDr. Aryan took Maya to the cafeteria hotel rooms.\n\nDr. Aryan: "Maya... If you leave your bag in a hotel room and checkout... they clear the room, right? Along with the room, your luggage is gone too, right?"\nMaya: "Yes sir, that is correct..."'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Exactly. Container storage is temporary. Container delete chesthe... lopala unna application data folders completely dynamic disk files details pothoayi.',
+      messageEnglish: 'Exactly. Container storage is temporary. If you delete the container... the application files inside it are completely gone.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Ante container permanent kaadhu! 😲',
+      messageEnglish: 'So the container is not permanent! 😲'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 3 – The Locker 🔐\n\nDr. Aryan reception storage locker chupisthadu:\n\n"Important items and luggage ekkada pedatharu?"\nMaya: "Locker lo."\nDr. Aryan: "Room change/checkout aina... Locker safe storage untundha?"\nMaya: "Yes sir!"\nDr. Aryan: "Docker lo aa Locker ne... VOLUME antaru."',
+      messageEnglish: 'Scene 3 – The Locker 🔐\n\nDr. Aryan points to the reception locker:\n\n"Where do you keep your important items and luggage?"\nMaya: "In a locker."\nDr. Aryan: "If you change rooms or checkout... does the locker keep your luggage safe?"\nMaya: "Yes sir!"\nDr. Aryan: "In Docker, that locker is called... a VOLUME."'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Volume ante Docker Locker! 😂',
+      messageEnglish: 'So a Volume is a Docker Locker! 😂'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 4 – Without Volume\n\nWhiteboard: Container → Notes.txt → Container Deleted → Notes Deleted ❌\n\nDr. Aryan: "Without volume mounting, container data disappears when the container is replaced. Writable disk layer is tied to the container instance."',
+      messageEnglish: 'Scene 4 – Without Volume\n\nWhiteboard: Container → Notes.txt → Container Deleted → Notes Deleted ❌\n\nDr. Aryan: "Without volume mounting, container data disappears when the container is replaced. The writable layer is tied to the container instance."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 5 – With Volume\n\nDr. Aryan terminal open chesthadu:\n\ndocker volume create notes-data\ndocker run -v notes-data:/app/data notes-app\n\nAnimation: Container → Volume → Notes Saved. Container deleted. New container started → Volume mounted → 📝 Notes retrieved successfully!',
+      messageEnglish: 'Scene 5 – With Volume\n\nDr. Aryan opens the terminal:\n\ndocker volume create notes-data\ndocker run -v notes-data:/app/data notes-app\n\nAnimation: Container → Volume → Notes Saved. Container deleted. New container started → Volume mounted → 📝 Notes retrieved successfully!'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Maya',
+      nameEnglish: 'Maya Dev',
+      messageTelugu: 'Sir! Container kotthadhi... Kaani data old dhe! 😲',
+      messageEnglish: 'Sir! The container is new... but the data is the old one! 😲'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Because... Data container lo ledhu, Volume locker lo persistent safe ga undhi.',
+      messageEnglish: 'Because... The data is not inside the container, it is stored safely in the Volume locker.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Container guest... Volume house owner! 😂',
+      messageEnglish: 'Container is a guest... Volume is the house owner! 😂'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 6 – Final Understanding\n\nDr. Aryan summary draw chesthadu:\nWithout Volume: Container → Data → Delete Container → Data Lost ❌\nWith Volume: Container → Volume → Delete Container → Volume Still Exists ✅ → New Container → Same Data\n\nMaya: "Container temporary... Volume permanent... Perfect!"',
+      messageEnglish: 'Scene 6 – Final Understanding\n\nDr. Aryan draws a summary:\nWithout Volume: Container → Data → Delete Container → Data Lost ❌\nWith Volume: Container → Volume → Delete Container → Volume Still Exists ✅ → New Container → Same Data\n\nMaya: "Container temporary... Volume permanent... Perfect!"'
+    }
+  ],
+  concept: {
+    title: 'Docker Volume Persistence Architecture',
+    paragraphs: [
+      'Docker containers are temporary. Containers delete chesthe storage driver dynamic writes clear absolute properties erase chesesthayi.',
+      '1. **Ephemeral Filesystem**: Writable layer is bound to the container runtime. Deleting the container deletes this layer.',
+      '2. **Docker Volumes**: Dedicated directories hosted on the host machine and managed by Docker engine, isolated from container filesystems.',
+      '3. **Use Cases**: Critical for storing persistent state like databases (Postgres, MySQL), file uploads, transaction logs, and configurations.'
+    ]
+  },
+  liveDemo: {
+    type: 'docker-volume-demo',
+    title: 'Docker Volume Persistence Simulator',
+    description: 'Save notes inside a container vs inside a persistent Volume, delete the container, and verify if the notes are restored in the next container.'
+  },
+  codeBlock: {
+    language: 'bash',
+    filename: 'volume-operations.sh',
+    code: '# 1. Create a Docker Volume\ndocker volume create notes-data\n\n# 2. List all active volumes\ndocker volume ls\n\n# 3. Mount volume to container data directory\ndocker run -v notes-data:/app/data notes-app'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'FolderOpen',
+    analogy: 'The Hotel Locker Analogy (🏨 Room Checkout = Luggage Lost. But 🔐 Hotel Locker Vault = Luggage Saved. Room change/checkout/demolish chesina locker key use chesi target luggage automatic restore context save components client runs safe.)',
+    traditional: 'Transient write fallacy: Expecting container database writes or log edits to persist across system reboots or container upgrades without volumes.',
+    reactWay: 'Browser LocalStorage: Storing persistent client settings inside localStorage so reloading the React app does not erase user inputs.'
+  }
+},
+{
+  id: 134,
+  slug: 'docker-bind-mounts-volumes',
+  title: 'Docker Chronicles: The Two Doors',
+  category: 'Docker',
+  difficulty: 'Easy',
+  readTime: '5 mins',
+  description: 'Docker Bind Mounts vs Volumes: Interactive simulator showing local workspace sync for instant developer updates vs Docker-managed storage vaulting.',
+  language: 'Docker',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 1 – The New Requirement\n\nMaya updated index.html to "Welcome to Docker". The container didn\'t show the update! "Do I need to rebuild the container for every small change?" Dr. Aryan smiled: "No, there is a better way."',
+      messageEnglish: 'Scene 1 – The New Requirement\n\nMaya edited index.html. The container still showed the old content! "Do I have to rebuild for every small edit?" Dr. Aryan: "No, there is another way."'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'There are two doors for data sharing. Door A is Bind Mount (Folder sync), Door B is Docker Volume (Managed isolated space). Let\'s try both.',
+      messageEnglish: 'There are two doors for sharing data: Door A is Bind Mount (Folder sync), and Door B is Docker Volume (Managed storage). Let\'s try both.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Ah! I see. Bind Mount reads directly from my laptop\'s workspace directory C:\\Projects\\DockerApp. Any local change reflects instantly inside the container without rebuilding!',
+      messageEnglish: 'Ah! I see. Bind Mount reads directly from my laptop\'s workspace C:\\Projects\\DockerApp. Any local edit is instantly synced to the container without rebuilding!'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '😵 Twist\n\nDr. Aryan switches to Docker Volume. Maya edits local file, but container contents do not change! The container is isolated, reading only from Docker-managed storage vault.',
+      messageEnglish: 'Twist: Dr. Aryan connects a Docker Volume instead. Maya edits a local file, but container contents do not change! The container is isolated, reading from Docker\'s internal vault.'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Maya',
+      nameEnglish: 'Maya Dev',
+      messageTelugu: 'So during development we use Bind Mounts for rapid feedback, and in production we use Docker Volumes for isolated, safe data storage?',
+      messageEnglish: 'So in development we use Bind Mounts for instant feedback, and in production we use Volumes for isolated, secure data persistence?'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Spot on! Bind Mount links to your laptop, whereas Volumes are managed by Docker engine internally.',
+      messageEnglish: 'Spot on! Bind Mount links directly to your laptop directory, whereas Volumes are managed by Docker engine internally.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '⚡ Bookshelf vs Locker Analogy:\nBind Mount = Pulling home bookshelf directly. Volume = Safety locker in central library vault.',
+      messageEnglish: 'Bookshelf vs Locker Analogy: Bind Mount = Using a home bookshelf. Volume = Library locker vault storage.'
+    }
+  ],
+  concept: {
+    title: 'Bind Mounts vs Docker Volumes',
+    paragraphs: [
+      'Docker provides two primary mechanisms for mounting storage from the host operating system to running containers.',
+      '1. **Bind Mounts**: Maps an arbitrary absolute path on the host to a path inside the container. Best for live development reloading.',
+      '2. **Docker Volumes**: Maps a named directory managed entirely by Docker (located in host Docker area) to a path inside the container. Best for production.',
+      '3. **Use Cases**: Bind mounts are ideal for code editing sync. Volumes are ideal for database persistence, backing up, and secure container state sharing.'
+    ]
+  },
+  liveDemo: {
+    type: 'docker-mounts-demo',
+    title: 'Bind Mount vs Volume Visualizer',
+    description: 'Switch between Bind Mount and Docker Volume, modify local workspace files, and watch container synchronization trigger in real time.'
+  },
+  codeBlock: {
+    language: 'bash',
+    filename: 'mount-commands.sh',
+    code: '# 1. Bind mount (Host path to Container path)\ndocker run -d -p 80:80 -v C:\\Projects\\App:/app myapp\n\n# 2. Docker volume (Named volume to Container path)\ndocker run -d -p 80:80 -v app-data:/app/data myapp'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'ExchangeAlt',
+    analogy: 'The Two Bookshelfs (📁 Bind Mount = Home Bookshelf, 🏦 Volume = Library Locker Vault)',
+    traditional: 'Rebuilding containers on every code edit: Wasting developer compilation hours instead of syncing workspace folders live.',
+    reactWay: 'Webpack Dev Server HMR: Hot Module Replacement syncing source changes to browser preview without rebuilding entire static bundle.'
+  }
+},
+{
+  id: 135,
+  slug: 'docker-networks-bridge',
+  title: 'Docker Chronicles: Docker Networking – Containers Ela Matladukuntayi?',
+  category: 'Docker',
+  difficulty: 'Easy',
+  readTime: '5 mins',
+  description: 'Container ki IP untundhi... Kaani IP gurthupettukoni evaru matladaru! Learn how Docker Networking and custom bridges enable automatic DNS resolution and safe inter-container routing using container names.',
+  language: 'Docker',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 1 – Innovation Labs\n\nMaya oka project build chesindi. Architecture simple: Frontend → Backend → Database.\n\nMaya moodu containers run chesindi:\ndocker run frontend\ndocker run backend\ndocker run postgres\n\nFrontend open chesthe: 😨 Cannot connect to Backend',
+      messageEnglish: 'Scene 1 – Innovation Labs\n\nMaya built a project with a simple architecture: Frontend → Backend → Database.\n\nShe ran three containers:\ndocker run frontend\ndocker run backend\ndocker run postgres\n\nUpon opening the frontend: 😨 Cannot connect to Backend'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Maya',
+      nameEnglish: 'Maya Dev',
+      messageTelugu: 'Sir... Frontend run avuthundhi, Backend run avuthundhi, Database run avuthundhi... Mari okadaniki okati connect enduku avvatledhu?',
+      messageEnglish: 'Sir... Frontend is running, Backend is running, Database is running... So why aren\'t they connecting to each other?'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Sir... Containers silent treatment isthunnayi anukunta! 😂',
+      messageEnglish: 'Sir... I think the containers are giving each other the silent treatment! 😂'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Silent kaadhu Byte... Vallaki okariki okaru address teliyadhu.',
+      messageEnglish: 'Not silent treatment Byte... they just don\'t know each other\'s address.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 2 – Apartment Example 🏢\n\nDr. Aryan Maya ni apartment flat blocks ki theeskelladu:\n\n"Maya... Flat Number teliyakunda corridor mail delivery parcels deliver cheyyagalava?"\nMaya: "Impossible sir!"\nDr. Aryan: "Container communication kuda alane. Address lekapothe connection undadhu."',
+      messageEnglish: 'Scene 2 – Apartment Example 🏢\n\nDr. Aryan took Maya to the apartment flat blocks:\n\n"Maya... Can you deliver mail parcels without knowing the Flat Number?"\nMaya: "Impossible sir!"\nDr. Aryan: "Container communication is just like that. Without an address, there is no connection."'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Ante container ki address kavali! 😲',
+      messageEnglish: 'So a container needs an address! 😲'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 3 – Every Container Gets an IP\n\nWhiteboard:\nContainer A → 172.18.0.2\nContainer B → 172.18.0.3\nContainer C → 172.18.0.4\n\nDr. Aryan: "Docker automatic ga prathi container ki oka IP address assign chesthundhi."\nMaya: "Aithe IP use chesi connect avvochu kada?"\nDr. Aryan: "Theory lo ok, practice lo not reliable."',
+      messageEnglish: 'Scene 3 – Every Container Gets an IP\n\nWhiteboard:\nContainer A → 172.18.0.2\nContainer B → 172.18.0.3\nContainer C → 172.18.0.4\n\nDr. Aryan: "Docker automatically assigns an IP address to each container."\nMaya: "So we can connect using that IP, right?"\nDr. Aryan: "In theory yes, but in practice it is not reliable."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 4 – Why Not IP?\n\nDr. Aryan backend container restart chesthadu:\n\ndocker restart backend\n\nWhiteboard IP changes:\nBefore: Backend → 172.18.0.3\nAfter: Backend → 172.18.0.7\n\nMaya: "IP change ayyindhi!"\nDr. Aryan: "Exactly. Container recreate or restart chesthe IP address elements change aipothayi."',
+      messageEnglish: 'Scene 4 – Why Not IP?\n\nDr. Aryan restarts the backend container:\n\ndocker restart backend\n\nWhiteboard IP changes:\nBefore: Backend → 172.18.0.3\nAfter: Backend → 172.18.0.7\n\nMaya: "The IP changed!"\nDr. Aryan: "Exactly. If you recreate or restart a container, its IP address shifts."'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Dynamic address! 😂',
+      messageEnglish: 'Dynamic address! 😂'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 5 – Docker DNS Magic 🪄\n\nDr. Aryan user-defined bridge network create chesthadu:\n\ndocker network create app-network\ndocker run --network app-network --name backend backend-image\ndocker run --network app-network --name frontend frontend-image\n\nDr. Aryan: "Ippudu frontend connection backend URL http://backend:5000 run chesi resolve chesukuntadhi. We use Container Name!"',
+      messageEnglish: 'Scene 5 – Docker DNS Magic 🪄\n\nDr. Aryan creates a user-defined bridge network:\n\ndocker network create app-network\ndocker run --network app-network --name backend backend-image\ndocker run --network app-network --name frontend frontend-image\n\nDr. Aryan: "Now the frontend can connect using backend URL http://backend:5000. We use the Container Name!"'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Docker phone contacts save chesindhi! 😂',
+      messageEnglish: 'Docker saved phone contacts! 😂'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 6 – Final Architecture 🌉\n\nWhiteboard:\nFrontend ───► Backend ───► PostgreSQL (All connected to app-network)\n\nMaya: "Ippudu clear sir... IPs random keys change chesina name static resolved system run authadhi, memory clean!"',
+      messageEnglish: 'Scene 6 – Final Architecture 🌉\n\nWhiteboard:\nFrontend ───► Backend ───► PostgreSQL (All connected to app-network)\n\nMaya: "Clear now sir... Even if IPs change, the static container names are resolved automatically!"'
+    }
+  ],
+  concept: {
+    title: 'Docker Networking & DNS Bridge',
+    paragraphs: [
+      'Docker utilizes isolated network namespaces for running containers. Default networks do not provide automatic DNS hostname resolution.',
+      '1. **Custom Bridge Network**: A software-defined subnet bridge created via CLI. Unlocks embedded DNS resolver routing.',
+      '2. **Name-Based DNS**: Containers in the same custom bridge network can address each other using their static `--name` tags instead of volatile IP addresses.',
+      '3. **Subnet Isolation**: Security boundary. Containers not attached to the custom bridge cannot ping or query services inside it.'
+    ]
+  },
+  liveDemo: {
+    type: 'docker-network-demo',
+    title: 'Docker Network Bridge Simulator',
+    description: 'Create a custom bridge network, resolve endpoints using Container Names vs unstable IP addresses, and simulate backend restarts.'
+  },
+  codeBlock: {
+    language: 'bash',
+    filename: 'network-operations.sh',
+    code: '# 1. Create a user-defined bridge network\ndocker network create app-network\n\n# 2. Run database connected to network\ndocker run --network app-network --name postgres -d postgres\n\n# 3. Run backend api connected to network\ndocker run --network app-network --name backend -d backend-image'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'NetworkWired',
+    analogy: 'The Apartment Flat Analogy (🏢 Apartment = Docker Network, Flat Number = Container Name. Flat number and contact names are static address directories, so delivery reach context save components client runs safe.)',
+    traditional: 'Hardcoding container IP addresses: Causing system communication blackouts whenever containers restart or scale.',
+    reactWay: 'API Base URL config: Storing service paths inside environment variables rather than hardcoding local host endpoints in individual axios instances.'
+  }
+},
+{
+  id: 136,
+  slug: 'docker-port-mapping',
+  title: 'Docker Chronicles: Port Mapping – Browser Container Ni Ela Reach Avuthundhi?',
+  category: 'Docker',
+  difficulty: 'Easy',
+  readTime: '5 mins',
+  description: 'Container lo door undhi... Kaani bayata nunchi aa door ki road undala? Learn how Port Mapping exposes container ports to the host machine to let browser clients query your dockerized apps.',
+  language: 'Docker',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 1 – Innovation Labs\n\nMaya simple ASP.NET Core API ni Docker container lo run chesindi.\n\ndocker run my-api\n\nContainer logs: "Application started successfully. Listening on port 8080".\n\nMaya happily browser open chesindi: http://localhost:8080\n❌ This site can\'t be reached',
+      messageEnglish: 'Scene 1 – Innovation Labs\n\nMaya ran a simple ASP.NET Core API in a Docker container.\n\ndocker run my-api\n\nContainer logs: "Application started successfully. Listening on port 8080".\n\nMaya happily opened the browser: http://localhost:8080\n❌ This site can\'t be reached'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Maya',
+      nameEnglish: 'Maya Dev',
+      messageTelugu: 'Sir... Application correct ga run avuthundhi, kaani browser lo open avvatledhu! 😭',
+      messageEnglish: 'Sir... The application is running fine, but it is not opening in the browser! 😭'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Sir... Container busy undhi anukunta, response ivvatledhu! 😂',
+      messageEnglish: 'Sir... I think the container is busy and not responding! 😂'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Busy kaadhu Byte... Door open undhi, kaani bayata nunchi aa door ki road ledhu.',
+      messageEnglish: 'Not busy Byte... the door is open, but there is no road connecting to that door from the outside.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 2 – Apartment Analogy 🚪\n\nDr. Aryan Maya ni cafeteria apartment room daggariki theeskelladu:\n\n"Maya... Room door open undhi, kaani apartment main gate lock undhi. Nuvvu direct room lopaliki vellagalava?"\nMaya: "Ledhu sir, main gate open chesi right path road undali."\nDr. Aryan: "Exactly. Container storage elements isolate systems. Browser to reach target container, we must expose the road gate."',
+      messageEnglish: 'Scene 2 – Apartment Analogy 🚪\n\nDr. Aryan took Maya to the cafeteria apartment room:\n\n"Maya... The room door is open, but the apartment main gate is locked. Can you go straight inside?"\nMaya: "No sir, the main gate must be open with a clear path."\nDr. Aryan: "Exactly. The browser needs a path through the host to reach the container\'s door."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 3 – Host vs Container\n\nWhiteboard: Laptop (Host: Port 5000) → Docker Container (Port 8080) → Web App.\n\nDr. Aryan: "Host has its own ports, container has its own ports. They are completely separate networks."',
+      messageEnglish: 'Scene 3 – Host vs Container\n\nWhiteboard: Laptop (Host: Port 5000) → Docker Container (Port 8080) → Web App.\n\nDr. Aryan: "The host has its own ports, and the container has its own. They are completely separate networks."'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Ante rendu separate apartments laanti vi! 😂',
+      messageEnglish: 'So they are like two separate apartments! 😂'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 4 – Port Mapping\n\nDr. Aryan command run chesthadu:\n\ndocker run -p 5000:8080 my-api\n\nWhiteboard: 5000:8080 (Host Port : Container Port)\n\n"Laptop 5000 port ki incoming request container 8080 port gate ki route forward chestham."',
+      messageEnglish: 'Scene 4 – Port Mapping\n\nDr. Aryan runs the command:\n\ndocker run -p 5000:8080 my-api\n\nWhiteboard: 5000:8080 (Host Port : Container Port)\n\n"Any request coming to laptop port 5000 is forwarded to container port 8080."'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Maya',
+      nameEnglish: 'Maya Dev',
+      messageTelugu: 'Ante browser direct container ni kaadhu, host port ni hit chesthundhi! 😲',
+      messageEnglish: 'So the browser hits the host port, not the container directly! 😲'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 5 – Live Demo\n\nTerminal: docker run -p 5000:8080 my-api\n\nBrowser: http://localhost:5000 → Welcome to Docker API 🎉\nMaya: "Success! Browser response client output page load ayyindhi!"\nByte: "Road complete ayyindhi sir! 😂"',
+      messageEnglish: 'Scene 5 – Live Demo\n\nTerminal: docker run -p 5000:8080 my-api\n\nBrowser: http://localhost:5000 → Welcome to Docker API 🎉\nMaya: "Success! The browser loaded the page successfully!"\nByte: "The road is complete sir! 😂"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 6 – Multiple Applications\n\nDr. Aryan runs two apps:\ndocker run -p 5000:8080 api-v1\ndocker run -p 5001:8080 api-v2\n\nMaya: "Container ports same 8080 conflicts aa?"\nDr. Aryan: "No, host ports unique 5000, 5001 unte containers same port open chesina dynamic network clean conflicts undadhu."',
+      messageEnglish: 'Scene 6 – Multiple Applications\n\nDr. Aryan runs two apps:\ndocker run -p 5000:8080 api-v1\ndocker run -p 5001:8080 api-v2\n\nMaya: "Do the internal container ports conflict since both are 8080?"\nDr. Aryan: "No, container ports can match as long as their mapped host ports (5000 and 5001) are unique."'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Apartment room numbers same undochu, kaani building addresses unique ga undali! 😂',
+      messageEnglish: 'Apartment room numbers can be the same, but the building addresses must be unique! 😂'
+    }
+  ],
+  concept: {
+    title: 'Docker Port Forwarding Architecture',
+    paragraphs: [
+      'Docker containers run inside isolated network subnets. To access a container from outside or host browser, ports must be forwarded.',
+      '1. **Host Port vs Container Port**: The syntax `-p HostPort:ContainerPort` binds a public port on host OS to a private port inside container namespace.',
+      '2. **Traffic Redirection**: The Docker daemon proxies tcp/udp packages arriving on host interface port directly into container internal loop.',
+      '3. **Host Port Uniqueness**: While multiple containers can listen on internal port 8080, each must bind to a unique host port (e.g. 5000, 5001) on host interface.'
+    ]
+  },
+  liveDemo: {
+    type: 'docker-ports-demo',
+    title: 'Docker Port Mapping Visualizer',
+    description: 'Configure Host-to-Container port mapping values, simulate browser calls, and resolve port conflict errors in multiple containers.'
+  },
+  codeBlock: {
+    language: 'bash',
+    filename: 'port-mapping.sh',
+    code: '# 1. Map host 5000 to container 8080\ndocker run -p 5000:8080 my-api\n\n# 2. Run second container on host 5001\ndocker run -p 5001:8080 api-v2\n\n# 3. List active port mappings\ndocker ps'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'DoorOpen',
+    analogy: 'The Apartment Gate Analogy (🏢 Container = Apartment, 🚪 Container Port = Room Door, 🚧 Host Port = Main Gate. Main gate open unte ne visitors room room target address reach context save components client runs safe.)',
+    traditional: 'Targeting container internal ports directly from browser: Assuming container port 8080 is reachable on host network interface without mapping.',
+    reactWay: 'Routing Gates: Setting up path mapping in React Router or server proxy configurations to forward requests between local host gateways.'
+  }
+},
+{
+  id: 137,
+  slug: 'docker-compose-orchestra',
+  title: 'Docker Chronicles: Docker Compose – One Command to Run Everything',
+  category: 'Docker',
+  difficulty: 'Easy',
+  readTime: '5 mins',
+  description: 'Oka orchestra ni okka musician manage cheyyaledu... Conductor kavali! Learn how Docker Compose defines, manages, and orchestrates multi-container applications with a single command blueprint.',
+  language: 'Docker',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 1 – Innovation Labs\n\nMaya project almost complete ayyindhi. Application architecture: Frontend → Backend → Redis → PostgreSQL.\n\nPrathi morning office vachaka, manual ga commands run chesthundhi:\ndocker run postgres\ndocker run redis\ndocker run backend\ndocker run frontend\n\nOka container run cheyyadam marchipoyindhi. Application crash! ❌',
+      messageEnglish: 'Scene 1 – Innovation Labs\n\nMaya\'s project is almost complete. Application architecture: Frontend → Backend → Redis → PostgreSQL.\n\nEvery morning at the office, she manually runs the commands:\ndocker run postgres\ndocker run redis\ndocker run backend\ndocker run frontend\n\nOne day she forgot to run one of them. The application crashed! ❌'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Maya',
+      nameEnglish: 'Maya Dev',
+      messageTelugu: 'Sir... Prathi roju same commands... Oka command run cheyyatam marchipothe application work avvatledhu! 😩',
+      messageEnglish: 'Sir... Every day the same commands... If I forget to run even one command, the application does not work! 😩'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Sir... Laptop keyboard screen paina key sticky notes petteskundham! 😂',
+      messageEnglish: 'Sir... Let\'s put sticky notes on the laptop screen! 😂'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Sticky notes kaadhu Byte... Docker ki own project manager tool Compose undhi.',
+      messageEnglish: 'Not sticky notes Byte... Docker has its own project manager tool, Docker Compose.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 2 – Orchestra Example 🎼\n\nDr. Aryan Maya ni music concert auditorium ki theeskelladu. Stage meedha: Drums, Keyboard, Guitar, Violin.\n\nDr. Aryan: "Maya... Prathi musician ni individually start cheyyamani separate signs chesthama?"\nMaya: "Ledhu sir, Conductor signal isthe andaru okesari start chestharu."\nDr. Aryan: "Exactly. Docker Compose runs as the conductor for containers."',
+      messageEnglish: 'Scene 2 – Orchestra Example 🎼\n\nDr. Aryan took Maya to a music concert. On stage: Drums, Keyboard, Guitar, Violin.\n\nDr. Aryan: "Maya... Do we signal each musician individually to start?"\nMaya: "No sir, the Conductor signals and everyone starts together."\nDr. Aryan: "Exactly. Docker Compose acts as the conductor for containers."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 3 – Before Compose\n\nWhiteboard: docker run postgres, docker run redis, docker run backend, docker run frontend.\n\nDr. Aryan: "Small project running ok. Kaani production stack lo 15 containers unte?"\nMaya: "Morning antha commands key run cheyyataniki time saripothundhi sir!"\nByte: "Lunch time ayipothundhi! 😂"',
+      messageEnglish: 'Scene 3 – Before Compose\n\nWhiteboard: docker run postgres, docker run redis, docker run backend, docker run frontend.\n\nDr. Aryan: "Small projects are fine. But what if we have 15 containers in a production stack?"\nMaya: "I would spend all morning just typing run commands sir!"\nByte: "Lunch time will be over! 😂"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 4 – Enter Docker Compose 📄\n\nDr. Aryan "docker-compose.yml" file open chesthadu:\nservices:\n  postgres:\n  redis:\n  backend:\n  frontend:\n\nMaya: "Idi code kaadhu, layout blueprint la undhi!"\nDr. Aryan: "Exactly. Ye containers run cheyyali, ye ports, ye volumes, dependencies connections: anni list chesi build blueprint chestham."',
+      messageEnglish: 'Scene 4 – Enter Docker Compose 📄\n\nDr. Aryan opens a "docker-compose.yml" file:\nservices:\n  postgres:\n  redis:\n  backend:\n  frontend:\n\nMaya: "This is not code, it looks like a layout blueprint!"\nDr. Aryan: "Exactly. What containers to run, which ports, which volumes, dependencies: we list all configurations in a single blueprint."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 5 – The Magic Command 🪄\n\nDr. Aryan terminal lo type chesthadu: docker compose up\n\nTerminal output:\nStarting postgres... ✅\nStarting redis... ✅\nStarting backend... ✅\nStarting frontend... ✅\nApplication Ready 🚀\n\nMaya: "Single command tho total microservices load aypoyayi! 😲"\nByte: "Perfect project manager! 😂"',
+      messageEnglish: 'Scene 5 – The Magic Command 🪄\n\nDr. Aryan types in the terminal: docker compose up\n\nTerminal output:\nStarting postgres... ✅\nStarting redis... ✅\nStarting backend... ✅\nStarting frontend... ✅\nApplication Ready 🚀\n\nMaya: "All microservices loaded with a single command! 😲"\nByte: "Perfect project manager! 😂"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 6 – Stopping Everything 🛑\n\nMaya work complete chesi run chesindhi:\n\ndocker compose down\n\nTerminal output:\nStopping frontend... Stopping backend... Stopping redis... Stopping postgres... Removing Containers... Done ✅\n\nMaya: "Start cheyyadam easy, cleanup cheyyadam easy!"\nDr. Aryan: "Anduke almost every Docker project Compose files use chesthundhi."',
+      messageEnglish: 'Scene 6 – Stopping Everything 🛑\n\nMaya completes her work and runs:\n\ndocker compose down\n\nTerminal output:\nStopping frontend... Stopping backend... Stopping redis... Stopping postgres... Removing Containers... Done ✅\n\nMaya: "Starting is easy, cleanup is easy!"\nDr. Aryan: "That is why almost every Docker project uses Compose files."'
+    }
+  ],
+  concept: {
+    title: 'Docker Compose & Service Declarations',
+    paragraphs: [
+      'Docker Compose is a declarative tool for defining and running multi-container Docker applications.',
+      '1. **Single Config File**: A YAML file (`compose.yaml` or `docker-compose.yml`) defines services, networks, volumes, port bindings, and environment variables.',
+      '2. **One-Command Lifecyle**: `docker compose up` spins up the entire app infrastructure. `docker compose down` teardown cleanly and frees resource gates.',
+      '3. **Dependency Sequence**: Using `depends_on` ensures database and cache engines boot up before the application code starts querying them.'
+    ]
+  },
+  liveDemo: {
+    type: 'docker-compose-demo',
+    title: 'Docker Compose Orchestrator',
+    description: 'Construct your docker-compose.yml file from service components, spin up the multi-container stack, and tear down everything concurrently.'
+  },
+  codeBlock: {
+    language: 'yaml',
+    filename: 'docker-compose.yml',
+    code: 'version: "3.8"\n\nservices:\n  frontend:\n    image: node-frontend\n    ports:\n      - "3000:3000"\n    depends_on:\n      - backend\n\n  backend:\n    image: dotnet-backend\n    ports:\n      - "8080:8080"\n    depends_on:\n      - postgres\n\n  postgres:\n    image: postgres:15\n    volumes:\n      - db-data:/var/lib/postgresql/data\n\nvolumes:\n  db-data:'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Music',
+    analogy: 'The Orchestra Conductor (🎻 Musicians = Individual Containers, 🎼 Conductor = Docker Compose CLI. One baton signal launches all players in perfect synchronization!)',
+    traditional: 'Shell script manual runs: Managing container startup order with fragile bash loops and sleep commands.',
+    reactWay: 'Lerna / npm workspaces: Running a single terminal command like `npm run dev` to bootstrap client UI, API gateways, and styling frameworks.'
+  }
+},
+{
+  id: 138,
+  slug: 'k8s-intro-scale',
+  title: 'Kubernetes Chronicles: Why Kubernetes? – Docker Saripodhaa?',
+  category: 'Kubernetes',
+  difficulty: 'Medium',
+  readTime: '6 mins',
+  description: 'Oka container manage cheyyadam easy... 10,000 containers manage cheyyadam? Learn why Kubernetes acts as the General to orchestrate, auto-scale, and self-heal containerized systems at scale.',
+  language: 'Kubernetes',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Six Months Later... 🌅\n\nInnovation Labs project success ayyindhi. Maya Docker nerchukoni complete application deploy chesindi. Company users: 500 → 5,000 → 50,000.\n\nSuddenly marketing campaign launch chesaru. Within 10 minutes, users spiked to 5,000 to 5,00,000! 😨\n\nApplication response slow → Backend crash → Website Down! ❌',
+      messageEnglish: 'Six Months Later... 🌅\n\nThe Innovation Labs project was a success! Maya deployed the complete app using Docker. Users grew: 500 → 5,000 → 50,000.\n\nSuddenly, the marketing team launched a campaign. Within 10 minutes, users spiked from 50,000 to 500,000! 😨\n\nThe application slowed down → Backend crashed → Website Down! ❌'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Maya',
+      nameEnglish: 'Maya Dev',
+      messageTelugu: 'Sir... Docker containers run avuthunnayi... Mari application enduku down ayyindhi? 😨',
+      messageEnglish: 'Sir... The Docker containers are running... So why did the application go down? 😨'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Sir... Docker ki fever vachindhi anukunta, resting phase lo undhi! 😂',
+      messageEnglish: 'Sir... I think Docker caught a fever and is resting! 😂'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Docker problem kaadhu Byte... Scale problem.',
+      messageEnglish: 'Not a Docker problem Byte... It\'s a Scale problem.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 2 – The Restaurant Example 👨🍳\n\nDr. Aryan Maya ni famous local restaurant ki theeskelladu:\n\n"Maya... Morning time inside kitchen lo 1 Chef unnadu, 10 Customers ki order preparation ready chesthunadu. Lunch time suddenly 500 Customers vacharu. Rushed orders delay client leaves. Em chesthav?"\nMaya: "We need more chefs, sir!"\nDr. Aryan: "Exactly. Docker is the chef, but under heavy traffic, one container gets overwhelmed."',
+      messageEnglish: 'Scene 2 – The Restaurant Example 👨🍳\n\nDr. Aryan took Maya to a popular restaurant:\n\n"Maya... In the morning, 1 chef handles 10 customers easily. At lunch, 500 customers arrive. Orders delay and customers leave. What do you do?"\nMaya: "We need more chefs, sir!"\nDr. Aryan: "Exactly. Docker is the chef, but under heavy traffic, one container gets overwhelmed."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 3 – More Containers?\n\nMaya manually starts multiple backends:\n\ndocker run backend\ndocker run backend\n\nMaya: "Problem solved sir!"\n\nSuddenly Backend-3 crashes! ❌ Users on Backend-3 get errors.\nMaya: "Ayyo! Crash ayina container ni evaru restart chestharu?"\nDr. Aryan: "Nuvve. 24 hours monitor chesthూ."\nMaya: "24 hours monitoring manual ga? Impossible!"',
+      messageEnglish: 'Scene 3 – More Containers?\n\nMaya manually starts multiple backends:\n\ndocker run backend\n\nMaya: "Problem solved sir!"\n\nSuddenly Backend-3 crashes! ❌ Users connected to Backend-3 get errors.\nMaya: "Oh no! Who restarts the crashed container?"\nDr. Aryan: "You do. Monitoring 24 hours."\nMaya: "24 hours of manual monitoring? That\'s impossible!"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 4 – More Problems\n\nDr. Aryan lists issues: Need More Containers → Container Crash → Auto Restart → Traffic Distribution → Updates.\n\nDr. Aryan: "Docker container create cheyyadaniki helper. Kani thousands of containers scale management check cheyyalante General manager software kavali."',
+      messageEnglish: 'Scene 4 – More Problems\n\nDr. Aryan lists the issues: Need More Containers → Container Crash → Auto Restart → Traffic Distribution → Updates.\n\nDr. Aryan: "Docker helps build containers. But to manage thousands of containers dynamically, we need a General Manager software."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 5 – Enter Kubernetes 👑\n\nWhiteboard: Kubernetes ──► Container A, Container B, Container C.\n\nDr. Aryan: "Kingdom lo thousands of soldiers individually target control checks king cheyyadu, Generals handle chestharu. Kubernetes is the General orchestrating Docker containers."',
+      messageEnglish: 'Scene 5 – Enter Kubernetes 👑\n\nWhiteboard: Kubernetes ──► Container A, Container B, Container C.\n\nDr. Aryan: "A king doesn\'t manage thousands of soldiers individually; Generals handle them. Kubernetes is the General orchestrating Docker containers."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 6 – Kubernetes in Action ⚡\n\nAnimation: Backend-2 crashes.\nKubernetes immediately detects → Creates New Container → Redirects Traffic → App Healthy!\n\nMaya: "Nenu restart cheyyaledhu, automatic ga dynamic restore ayyindhi! 😲"\nByte: "Kubernetes night shifts kuda chesthundhi! 😂"',
+      messageEnglish: 'Scene 6 – Kubernetes in Action ⚡\n\nAnimation: Backend-2 crashes.\nKubernetes immediately detects → Creates New Container → Redirects Traffic → App Healthy!\n\nMaya: "I didn\'t trigger a restart, it restored dynamically! 😲"\nByte: "Kubernetes does night shifts too! 😂"'
+    }
+  ],
+  concept: {
+    title: 'Kubernetes Orchestration & Container Scale',
+    paragraphs: [
+      'While Docker handles container runtime, deploying distributed architectures across clusters of host machines demands orchestration.',
+      '1. **Auto-Healing**: Continuously monitors container health, automatically restarting crashed pods and replacing failed nodes.',
+      '2. **Load Balancing**: Distributes incoming customer requests evenly across all running healthy backend containers.',
+      '3. **Auto-Scaling**: Dynamically adjusts the number of active container replicas based on system CPU loads or user traffic spikes.'
+    ]
+  },
+  liveDemo: {
+    type: 'k8s-intro-demo',
+    title: 'Kubernetes Auto-Scaler & Healing Visualizer',
+    description: 'Simulate high traffic loads, enable Kubernetes clustering, and trigger manual node failures to observe automatic scaling and self-healing in real time.'
+  },
+  codeBlock: {
+    language: 'bash',
+    filename: 'k8s-intro.sh',
+    code: '# Kubernetes acts as the container orchestration controller.\n# Docker creates containers, Kubernetes manages them.\n\n# 1. Check cluster node health\nkubectl get nodes\n\n# 2. View running application instances\nkubectl get pods'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Server',
+    analogy: 'The Restaurant Analogy (👨🍳 Chef = Docker creating containers, 📋 Restaurant Manager = Kubernetes managing shifts, coordinating traffic, and handling emergencies. Chef cooks, Manager orchestrates!)',
+    traditional: 'Manual container monitoring: Waking up in the middle of the night to execute docker restart commands on crashed hosts.',
+    reactWay: 'React Reconciliation Loop: Declaring the desired UI state and letting React handle direct DOM element updates automatically.'
+  }
+},
+{
+  id: 139,
+  slug: 'k8s-architecture-nodes',
+  title: 'Kubernetes Chronicles: Kubernetes Architecture – Control Plane vs Worker Nodes',
+  category: 'Kubernetes',
+  difficulty: 'Medium',
+  readTime: '6 mins',
+  description: 'King okkade kingdom ni run cheyyadu... Team untundhi. Understand how the Control Plane acts as the brain and Worker Nodes act as the muscle to run workloads.',
+  language: 'Kubernetes',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 1 – Innovation Labs 🌅\n\nMaya Kubernetes install chesindi. Terminal open chesi nodes state check chesthundhi:\n\n$ kubectl get nodes\n\nOutput:\nNAME        STATUS\nmaster      Ready\nworker-1    Ready\nworker-2    Ready',
+      messageEnglish: 'Scene 1 – Innovation Labs 🌅\n\nMaya installed Kubernetes. She checks the node status in the terminal:\n\n$ kubectl get nodes\n\nOutput:\nNAME        STATUS\nmaster      Ready\nworker-1    Ready\nworker-2    Ready'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Maya',
+      nameEnglish: 'Maya Dev',
+      messageTelugu: 'Sir... Master, Worker ani renderu separate sections enduku? Kubernetes okkati saripodhaa? 😕',
+      messageEnglish: 'Sir... Why are there two separate sections, Master and Worker? Isn\'t one Kubernetes enough? 😕'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Sir... Master homework instructions isthe Worker analysis code chesthara? 😂',
+      messageEnglish: 'Sir... If the Master gives homework, does the Worker do the analysis code? 😂'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Almost matching concept Byte... Kaani complete story kaadhu. Architecture background trace cheddam.',
+      messageEnglish: 'Almost matching concept Byte... But that\'s not the complete story. Let\'s trace the architectural background.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 2 – Kingdom Example 🏰\n\nDr. Aryan Maya ni local kingdom history museum ki theeskelladu. Wall meedha map: King ──► Soldiers.\n\nDr. Aryan: "Battlefield lo King direct ga swords tho fight chesthada?"\nMaya: "Ledhu sir, King decisions order isthadu, Soldiers field lo action chestharu."\nByte: "Exactly! Boss logic, employees magic! 😂"',
+      messageEnglish: 'Scene 2 – Kingdom Example 🏰\n\nDr. Aryan took Maya to a kingdom history museum. Map on the wall: King ──► Soldiers.\n\nDr. Aryan: "Does the King fight directly on the battlefield?"\nMaya: "No sir, the King gives orders and decisions, while the soldiers execute them in the field."\nByte: "Exactly! Boss logic, employees magic! 😂"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 3 – Kubernetes Architecture ☸️\n\nDr. Aryan whiteboard draw chesthadu: Kubernetes Cluster. Rendu parts untayi: Control Plane & Worker Nodes.\n\nDr. Aryan: "Cluster is the entire kingdom. King is the Control Plane, and Soldiers are the Worker Nodes."',
+      messageEnglish: 'Scene 3 – Kubernetes Architecture ☸️\n\nDr. Aryan draws on the whiteboard: Kubernetes Cluster. Two main parts: Control Plane & Worker Nodes.\n\nDr. Aryan: "The cluster is the entire kingdom. The King is the Control Plane, and the soldiers are the Worker Nodes."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 4 – Control Plane 🧠\n\nControl Plane block: Brain / Decision Making.\n\nDr. Aryan: "Control Plane logic checks run chesthundhi. Ye containers run cheyyali, nodes crash check, dynamic scale rules, control state: anni decide chesthundhi."\nMaya: "Ante actual applications ikkada run avvava?"\nDr. Aryan: "Ledhu, King target decisions isthadu, kani direct physical labor cheyyadu!"\nByte: "The ultimate boss! 😂"',
+      messageEnglish: 'Scene 4 – Control Plane 🧠\n\nControl Plane block: Brain / Decision Making.\n\nDr. Aryan: "The Control Plane runs the logic checks. What containers to run, node crashes, scaling rules, desired state: it decides everything."\nMaya: "So actual applications do not run here?"\nDr. Aryan: "No, the King makes decisions, but does not perform the direct labor!"\nByte: "The ultimate boss! 😂"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 5 – Worker Nodes 🖥️\n\nWorker Node block: Runs applications, runs containers.\n\nDr. Aryan: "Worker nodes are individual server computers. Vati paina code containers actual ga deployment parameters tho run aithayi. E.g., Worker-1 hosts frontend, Worker-2 hosts database."',
+      messageEnglish: 'Scene 5 – Worker Nodes 🖥️\n\nWorker Node block: Runs applications, runs containers.\n\nDr. Aryan: "Worker nodes are individual server computers. Code containers actually run on them. E.g., Worker-1 hosts the frontend, Worker-2 hosts the database."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 6 – Real Example 💥\n\nSuddenly Worker-1 power off nodes error status screen: Offline ❌\nControl plane immediately detects the outage!\n\nControl Plane redirects the pods → Spins up new container on Worker-2 → Website returns to healthy! ✅\nMaya: "Control Plane automatically rescheduled containers! 😲"\nByte: "Boss instant replacement process ready chesadu! 😂"',
+      messageEnglish: 'Scene 6 – Real Example 💥\n\nSuddenly, Worker-1 goes offline ❌\nThe Control Plane immediately detects the outage!\n\nThe Control Plane redirects the pods ➔ Spins up new containers on Worker-2 ➔ Website healthy! ✅\nMaya: "The Control Plane automatically rescheduled containers! 😲"\nByte: "The Boss got the instant replacement ready! 😂"'
+    }
+  ],
+  concept: {
+    title: 'Kubernetes Control Plane vs Worker Nodes',
+    paragraphs: [
+      'A Kubernetes Cluster splits management responsibilities and execution environments into two core layers.',
+      '1. **Control Plane**: The brain of the cluster. It contains services like api-server, scheduler, controller-manager, and etcd to manage node configurations and desired state.',
+      '2. **Worker Nodes**: The physical or virtual machine servers that run containerized workloads. Each node runs a kubelet agent to report node status back to control plane.',
+      '3. **Fault Tolerance**: If a worker node crashes, the Control Plane scheduler detects the loss and re-deploys those Pods on surviving healthy worker nodes.'
+    ]
+  },
+  liveDemo: {
+    type: 'k8s-architecture-demo',
+    title: 'Kubernetes Cluster Builder',
+    description: 'Assemble your Control Plane and Worker Nodes, deploy pods, and simulate worker node crashes to watch the Control Plane reschedule workloads.'
+  },
+  codeBlock: {
+    language: 'bash',
+    filename: 'cluster-info.sh',
+    code: '# 1. List node status and roles\nkubectl get nodes\n\n# 2. View cluster master endpoint status\nkubectl cluster-info\n\n# 3. View detail pod node bindings\nkubectl get pods -o wide'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Crown',
+    analogy: 'The Kingdom Team (👑 King = Control Plane making structural decisions, ⚔ Soldiers = Worker Nodes executing actual workloads on host servers. King plans, Soldiers fight!)',
+    traditional: 'Setting up manual heartbeat scripts to script failovers between server hosts when main nodes go dark.',
+    reactWay: 'React Virtual DOM: React Engine (Control Plane) processes diff calculations, while the browser DOM elements (Worker Nodes) render actual content on screen.'
+  }
+},
+{
+  id: 140,
+  slug: 'k8s-pods-real-hero',
+  title: 'Kubernetes Chronicles: Pods – Kubernetes Lo Real Hero Evaru?',
+  category: 'Kubernetes',
+  difficulty: 'Medium',
+  readTime: '6 mins',
+  description: 'Container ni Kubernetes direct ga manage cheyyadhu... Pod dvara manage chesthundhi. Understand why Pod is the atomic unit of deployment.',
+  language: 'Kubernetes',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 1 – Innovation Labs 🌅\n\nMaya Kubernetes lo backend service run chesthundhi. Docker command run chesthunna ani anukundi, terminal state check chesthundhi:\n\n$ kubectl get pods\n\nOutput:\nNAME              STATUS\nbackend-7f9b9d    Running',
+      messageEnglish: 'Scene 1 – Innovation Labs 🌅\n\nMaya is running the backend service in Kubernetes. Thinking she is running a raw container like Docker, she checks the terminal:\n\n$ kubectl get pods\n\nOutput:\nNAME              STATUS\nbackend-7f9b9d    Running'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Maya',
+      nameEnglish: 'Maya Dev',
+      messageTelugu: 'Sir... Nenu backend container launch chesanu, kaani output lo Pod name tho display avuthundhi enti? 😕',
+      messageEnglish: 'Sir... I launched a backend container, but why is it displaying as a Pod in the output? 😕'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Sir... Kubernetes typo spelling mistake chesindhi anukunta, container badulu pod ani print chesindhi! 😂',
+      messageEnglish: 'Sir... I think Kubernetes made a spelling mistake, printing "pod" instead of "container"! 😂'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Mistake kaadhu Byte... Adhe Kubernetes biggest core concept. Pod boundary gurinchi clear ga clear detail cheptha.',
+      messageEnglish: 'Not a mistake Byte... That is the core concept of Kubernetes. Let me detail the Pod boundary clearly.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 2 – The Gift Box Example 🎁\n\nDr. Aryan table meedha oka gift box petti explanation start chesthadu.\n\nDr. Aryan: "Maya... Gift direct ga isthara? Leka wrapper gift box lo wrap chesi isthara?"\nMaya: "Box lo petti standard wrapper cover tho istham sir."\nDr. Aryan box open chesi: "Lopala unna gift main core dynamic asset, kaani process delivery ki direct logic gift box de. Container matches gift, Pod is the wrapper gift box."',
+      messageEnglish: 'Scene 2 – The Gift Box Example 🎁\n\nDr. Aryan places a gift box on the table and starts the explanation.\n\nDr. Aryan: "Maya... Do you hand over a gift directly, or do you wrap it in a gift box?"\nMaya: "We put it in a box with a wrapper, sir."\nDr. Aryan opens the box: "The gift inside is the core asset, but for delivery, we handle the box. The container matches the gift, and the Pod is the wrapper box."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 3 – Why Pod? 🤔\n\nWhiteboard: Docker ──► Container vs Kubernetes ──► Pod ──► Container.\n\nDr. Aryan: "Flexibility network setup, storage mounts, specific dynamic configurations, unique identity: ee support parameters wrapper Pod boundary provide chesthadu."\nByte: "Super! Container ki own relative house built block laanti dhi Pod! 🏠"',
+      messageEnglish: 'Scene 3 – Why Pod? 🤔\n\nWhiteboard: Docker ──► Container vs Kubernetes ──► Pod ──► Container.\n\nDr. Aryan: "Flexibility in network setup, storage mounts, configuration, and unique identity: all these are provided by the wrapper Pod boundary."\nByte: "Super! The Pod is like a custom house built around the container! 🏠"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 4 – Inside a Pod 📦\n\nWhiteboard block detail: Pod [ Container + IP + Storage + Config ].\n\nDr. Aryan: "Pod container standard runtime isolation environment provide chesthundhi. So containers standalone direct physical run avvavu. Pod standard boundary lone access cheyyali."',
+      messageEnglish: 'Scene 4 – Inside a Pod 📦\n\nWhiteboard detail: Pod [ Container + IP + Storage + Config ].\n\nDr. Aryan: "The Pod provides the runtime isolation environment. Containers cannot run standalone; they must live inside a Pod boundary."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 5 – One Pod, Multiple Containers? 👥\n\nWhiteboard draws: Pod [ Main Backend Container + Logger Sidecar Container ].\n\nMaya: "Wow, single Pod multiple containers support chesthunda?"\nDr. Aryan: "Avunu, dynamic sidecar helper blocks (monitoring, logs stream) closely bound helper systems backend container tho host coordinate space share chesthayi."\nByte: "Room okkate... roommates share chesinattu! 😂"',
+      messageEnglish: 'Scene 5 – One Pod, Multiple Containers? 👥\n\nWhiteboard: Pod [ Main Backend Container + Logger Sidecar Container ].\n\nMaya: "Wow, does a single Pod support multiple containers?"\nDr. Aryan: "Yes, sidecar helper blocks (monitoring, logs stream) share the host and coordinate space with the main container."\nByte: "One room... with roommates sharing it! 😂"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 6 – Pod Lifecycle 🔄\n\nSuddenly backend container crashes status: Crash ❌\nKubernetes Pod runtime detects the failure and immediately restarts the container inside, restoring running state! ✅\n\nControl plane node manages Pod status. Pod is deleted ➔ Scheduler spins up brand new Pod layout replacement with fresh container.\nMaya: "Kubernetes manages the Pod, and the container life runs automatically with it!"',
+      messageEnglish: 'Scene 6 – Pod Lifecycle 🔄\n\nSuddenly, the backend container crashes: Crash ❌\nThe Kubernetes Pod runtime detects the failure, automatically restarts the container inside, and restores running status! ✅\n\nIf the Pod itself is deleted, the scheduler creates a brand new Pod replacement with a fresh container.\nMaya: "Kubernetes manages the Pod, and the container lifecycle runs automatically with it!"'
+    }
+  ],
+  concept: {
+    title: 'Kubernetes Pod Architecture & Lifecycle',
+    paragraphs: [
+      'A Pod is the smallest and simplest unit in the Kubernetes object model that you create or deploy.',
+      '1. **Gift Wrapper**: Kubernetes wraps containers inside a Pod. You deploy and scale Pods, not individual containers.',
+      '2. **Shared Subnet resources**: Containers inside a Pod share the same network namespace (IP address, port space) and storage volumes.',
+      '3. **Container Self-Healing**: If a container inside a Pod fails, the Kubelet daemon on the worker node restarts the container automatically to achieve desired health.'
+    ]
+  },
+  liveDemo: {
+    type: 'k8s-pod-builder-demo',
+    title: 'Kubernetes Pod Packager',
+    description: 'Assemble your Pod by placing a container, network interface, and storage volume inside the Pod wrapper to see how resources bind together.'
+  },
+  codeBlock: {
+    language: 'yaml',
+    filename: 'pod.yaml',
+    code: 'apiVersion: v1\nkind: Pod\nmetadata:\n  name: app-pod\nspec:\n  containers:\n    - name: web-app\n      image: nginx:alpine\n    - name: log-collector\n      image: fluentd:latest'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Gift',
+    analogy: 'The Gift Box (🎁 Gift = Container, 📦 Gift Box = Pod Wrapper. You deliver the box, not the raw gift directly!)',
+    traditional: 'Configuring custom runtime system services on host servers to monitor individual process daemons and coordinate ports manually.',
+    reactWay: 'React Styled Component Wrapper: Wrapping raw text or controls (Container) inside a Card component wrapper (Pod) to supply colors, padding, and layout automatically.'
+  }
+},
+{
+  id: 141,
+  slug: 'k8s-deployments-manager',
+  title: 'Kubernetes Chronicles: Deployments – The Manager of Pods',
+  category: 'Kubernetes',
+  difficulty: 'Medium',
+  readTime: '6 mins',
+  description: 'Pod ni create cheyyadam easy... Kaani Pod ni alive ga maintain cheyyadam? Understand how Deployments manage desired states and replicas.',
+  language: 'Kubernetes',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 1 – Innovation Labs 🌅\n\nMaya first Kubernetes Pod create chesindi: \n\n$ kubectl apply -f pod.yaml\n\nApplication run ayyindhi, verify chesindi:\n\n$ kubectl get pods\n\nOutput:\nbackend-pod   Running ✅\n\nFew minutes later, developer mistake valla pod delete ayyindhi:\n\n$ kubectl delete pod backend-pod\n\nOutput:\nNo Resources Found\n\nApplication complete ga down! ❌',
+      messageEnglish: 'Scene 1 – Innovation Labs 🌅\n\nMaya created her first Kubernetes Pod:\n\n$ kubectl apply -f pod.yaml\n\nApplication ran, and she verified it:\n\n$ kubectl get pods\n\nOutput:\nbackend-pod   Running ✅\n\nFew minutes later, due to a developer mistake, the pod was deleted:\n\n$ kubectl delete pod backend-pod\n\nOutput:\nNo Resources Found\n\nApplication completely down! ❌'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Maya',
+      nameEnglish: 'Maya Dev',
+      messageTelugu: 'Sir! Pod delete ayyindhi, container environment stop ayipoyindi, application site down aindi! 😨',
+      messageEnglish: 'Sir! The Pod is deleted, the container environment has stopped, and the application site is down! 😨'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Sir... Pod leave letter petti vellipoyindhi, notifications ivvakunda! 😂',
+      messageEnglish: 'Sir... The Pod left a leave letter and went away without notifications! 😂'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Problem Pod di kaadhu Byte... Problem supervisor manager lekapovadam. Deployment logic check cheddam.',
+      messageEnglish: 'The problem is not the Pod, Byte... The problem is the lack of a supervisor manager. Let\'s check the Deployment logic.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 2 – School Example 🏫\n\nDr. Aryan Maya ni school classroom ki theeskelladu. Teacher bayataki vellagane students rules break chesi allari chestharu. Teacher return ravagane discipline restored!\n\nDr. Aryan: "Teacher physical control lekapothe discipline maintain avuthundha?"\nMaya: "Undadhu sir."\nDr. Aryan: "Pods coordinate lifecycle state control cheyyadaniki Kubernetes lo a teacher name Deployment!"',
+      messageEnglish: 'Scene 2 – School Example 🏫\n\nDr. Aryan took Maya to a school classroom. As soon as the teacher leaves, students break rules and make noise. When the teacher returns, discipline is restored!\n\nDr. Aryan: "Without the teacher\'s physical control, would discipline be maintained?"\nMaya: "No, sir."\nDr. Aryan: "In Kubernetes, the teacher that controls and coordinates the Pod lifecycle state is called a Deployment!"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 3 – What is a Deployment? 📋\n\nWhiteboard: Deployment ──► Manages Pods ──► Keeps Desired State.\n\nDr. Aryan: "Deployment direct application processes run cheyyadu. Vati replicas count dynamic monitor chesthundhi. Crash checklist check chesi healthy state replace chesthundhi."\nMaya: "Ante Pods andari boss/manager Deployment aa?"\nDr. Aryan: "Exactly. Replica count maintain chesthundhi."',
+      messageEnglish: 'Scene 3 – What is a Deployment? 📋\n\nWhiteboard: Deployment ──► Manages Pods ──► Keeps Desired State.\n\nDr. Aryan: "A Deployment does not run application processes directly. It monitors their replica counts dynamically. It checks the crash logs and replaces them to keep the state healthy."\nMaya: "So the manager of all Pods is the Deployment?"\nDr. Aryan: "Exactly. It maintains the replica count."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 4 – Desired State 🎯\n\nDesired Pods = 3. Visuals show: Pod-1 ✅, Pod-2 ✅, Pod-3 ✅.\n\nSuddenly Pod-2 crashes offline! Deployment controller master detects the missing pod immediately. Instantly spins up Pod-4 to restore counts.\nMaya: "Aaha! Auto healing desired state scale counts maintain chesthundhi! 😲"',
+      messageEnglish: 'Scene 4 – Desired State 🎯\n\nDesired Pods = 3. Visuals: Pod-1 ✅, Pod-2 ✅, Pod-3 ✅.\n\nSuddenly, Pod-2 crashes offline! The Deployment controller detects the missing pod immediately. It instantly spins up Pod-4 to restore the count.\nMaya: "Ah! Self-healing maintains the desired state scale counts! 😲"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 5 – Scaling Made Easy 📈\n\nTraffic overload users spike check. Maya config values updates check: replicas: 2 ➔ 5. Runs apply:\n\n$ kubectl apply -f deployment.yaml\n\nAutomatic ga Pod-1 to Pod-5 spin templates start running.\nMaya: "Single number manifest change isthe automatic scale simple scale up clear ayyindhi!"\nByte: "Xerox photocopy machine print speed logic! 😂"',
+      messageEnglish: 'Scene 5 – Scaling Made Easy 📈\n\nTraffic overload spike check. Maya updates the config values: replicas: 2 ➔ 5. Runs apply:\n\n$ kubectl apply -f deployment.yaml\n\nAutomatically, Pod-1 to Pod-5 spin up and start running.\nMaya: "Changing a single number in the manifest scales it up automatically!"\nByte: "Like a Xerox photocopy machine printing pages! 😂"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 6 – Real Architecture ⚙️\n\nWhiteboard: Deployment ──► ReplicaSet ──► Pods ──► Containers.\n\nDr. Aryan: "Deployment direct pods coordinate check cheyyadhu, ReplicaSet supervisor help dynamic use chesthudhi."\nMaya: "Ante Deployment manager, ReplicaSet supervisor, Pods worker soldiers!"\nDr. Aryan: "Perfect!"',
+      messageEnglish: 'Scene 6 – Real Architecture ⚙️\n\nWhiteboard: Deployment ──► ReplicaSet ──► Pods ──► Containers.\n\nDr. Aryan: "The Deployment does not coordinate pods directly; it uses the ReplicaSet supervisor helper."\nMaya: "So Deployment is the manager, ReplicaSet is the supervisor, and Pods are the workers!"\nDr. Aryan: "Perfect!"'
+    }
+  ],
+  concept: {
+    title: 'Kubernetes Deployments & ReplicaSets',
+    paragraphs: [
+      'A Deployment is a declarative manager for application workloads in Kubernetes.',
+      '1. **Desired State Enforcer**: You define the desired number of Pod replicas. The Deployment Controller ensures that count remains running.',
+      '2. **ReplicaSet Supervision**: The Deployment automatically provisions a ReplicaSet under the hood, which handles raw Pod creation and lifecycle management.',
+      '3. **Declarative Scaling**: Updating replica counts or app images triggers automatic scaling or rolling updates without service disruptions.'
+    ]
+  },
+  liveDemo: {
+    type: 'k8s-deployment-demo',
+    title: 'Kubernetes Deployment Controller',
+    description: 'Deploy replicas of your application, simulate pod failures to observe self-healing, and scale replicas dynamically to handle traffic spikes.'
+  },
+  codeBlock: {
+    language: 'yaml',
+    filename: 'deployment.yaml',
+    code: 'apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: app-deploy\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: web\n  template:\n    metadata:\n      labels:\n        app: web\n    spec:\n      containers:\n        - name: web-server\n          image: nginx:alpine'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'ChalkboardTeacher',
+    analogy: 'The Classroom Teacher (👨🏫 Teacher = Deployment controller, 📋 Attendance List = Desired State replicas, 👨🎓 Students = Pods. Teacher ensures all students are accounted for!)',
+    traditional: 'Writing custom wrapper shell scripts to query container list counts and execute docker run in loops to maintain service counts.',
+    reactWay: 'React Declared State vs DOM renders: You set state count (desired replicas) and React renders correct component instances automatically to match (ReplicaSet/Pods).'
+  }
+},
+{
+  id: 142,
+  slug: 'k8s-services-endpoint',
+  title: 'Kubernetes Chronicles: Kubernetes Service – Permanent Door to Temporary Pods',
+  category: 'Kubernetes',
+  difficulty: 'Medium',
+  readTime: '6 mins',
+  description: 'Pods vasthayi... pothayi... Service matram eppudu untundhi. Learn how Kubernetes Services provide stable IP addresses and load balance requests.',
+  language: 'Kubernetes',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 1 – Innovation Labs 🌅\n\nMaya Deployment use chesi application scale deploy chesindi:\n\n$ kubectl get pods\n\nOutput:\nbackend-6d7f9   Running ✅\nbackend-9b2a4   Running ✅\nbackend-a8c1d   Running ✅\n\nSuddenly, one pod crashes/gets deleted:\n\nbackend-9b2a4   Deleted ❌\n\nKubernetes scheduler immediately creates replacement:\n\nbackend-f3e8k   Running ✅',
+      messageEnglish: 'Scene 1 – Innovation Labs 🌅\n\nMaya deployed her scaled application using a Deployment:\n\n$ kubectl get pods\n\nOutput:\nbackend-6d7f9   Running ✅\nbackend-9b2a4   Running ✅\nbackend-a8c1d   Running ✅\n\nSuddenly, one pod crashes and gets deleted:\n\nbackend-9b2a4   Deleted ❌\n\nKubernetes immediately schedules a replacement:\n\nbackend-f3e8k   Running ✅'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Maya',
+      nameEnglish: 'Maya Dev',
+      messageTelugu: 'Sir... Replacement pod name change ayyindhi, absolute IP address design path change ayyindhi, frontend systems browser correct backend dynamic client call ela access chesthayi? 😕',
+      messageEnglish: 'Sir... The replacement pod name has changed, and its IP address has changed too. How will frontend systems access the correct backend client now? 😕'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Sir... Backend pod daily new phone numbers config change chesinattu clean update templates theeskuntundhi! 😂',
+      messageEnglish: 'Sir... It\'s like the backend pod gets a new phone number every day! 😂'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Exactly Byte... Dynamic IP change problems manage cheyyadaniki design feature a Service object.',
+      messageEnglish: 'Exactly Byte... To handle dynamic IP changes, the design solution is the Service object.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 2 – Reception Desk Example 🛎️\n\nDr. Aryan corporate office layout target chupisthadu. 500 employees workspace seats change chesukovachhu. Visitors anduke direct employees seats refresh check cheyyaru, reception desk details coordinate chestharu.\n\nDr. Aryan: "Reception desk permanent receptionist untundhi. Employee table shift ayina, guide checklist updates route simple ga untundhi."\nMaya: "Aaha! Kubernetes Service identical aa receptionist boundary block!"',
+      messageEnglish: 'Scene 2 – Reception Desk Example 🛎️\n\nDr. Aryan points out a corporate office layout. 500 employees can change workspace seats. Visitors do not go direct; they talk to the reception desk first.\n\nDr. Aryan: "The reception desk has a permanent receptionist. Even if an employee changes desks, the routing is simple."\nMaya: "Ah! The Kubernetes Service is identical to that reception desk!"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 3 – Without Service ❌\n\nWhiteboard: Frontend ──► Pod-1 IP (Deleted) ──► Connection Failed.\n\nDr. Aryan: "Direct Pod level IP hardcode limits system updates crash limits trigger chesthayi. Redundancy failure dynamic targets block chesthundi."',
+      messageEnglish: 'Scene 3 – Without Service ❌\n\nWhiteboard: Frontend ──► Pod-1 IP (Deleted) ──► Connection Failed.\n\nDr. Aryan: "Directly hardcoding Pod IPs triggers system failures. The application becomes unstable when pods crash or scale."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 4 – With Service 🔄\n\nWhiteboard: Frontend ──► Service IP (Permanent) ──► Pod-1, Pod-2, Pod-3.\n\nDr. Aryan: "Requests frontend simple target Service route logic dynamic checks to active healthy pods path forwarding coordinates."\nByte: "Work allocation automatic simple receptionist checks balance list! 😂"',
+      messageEnglish: 'Scene 4 – With Service 🔄\n\nWhiteboard: Frontend ──► Service IP (Permanent) ──► Pod-1, Pod-2, Pod-3.\n\nDr. Aryan: "Frontend requests go directly to the stable Service IP, which forwards traffic to active healthy pods."\nByte: "Automatic load balancing by the receptionist! 😂"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 5 – Pod Replacement 🔄\n\nPod-2 deleted. Pod-4 running replacement online. Service endpoint detects updates list automatically. Request routes straight to Pod-4 without frontend changes!\nMaya: "Frontend controls hardcode configuration modify cheyyalsina load ledu sir! Amazing! 😲"',
+      messageEnglish: 'Scene 5 – Pod Replacement 🔄\n\nPod-2 is deleted. Pod-4 replacement comes online. The Service updates its endpoint list automatically. Request routes straight to Pod-4 without frontend changes!\nMaya: "No need to modify any frontend configuration when pods change! Amazing! 😲"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 6 – Load Balancing ⚖️\n\n100 visitor requests flow. Service spreads access split counts: Pod-1: 33, Pod-2: 34, Pod-3: 33.\nDr. Aryan: "Service simple load balancer path provide details execute chesthundhi. So cluster backend dynamic endpoints maintain standard support checks coordinates."\nMaya: "Super sir! High availability and routing logic simplified!"',
+      messageEnglish: 'Scene 6 – Load Balancing ⚖️\n\n100 visitor requests flow. Service spreads access: Pod-1: 33, Pod-2: 34, Pod-3: 33.\nDr. Aryan: "The Service acts as a simple load balancer, keeping backend communications highly available and clean."\nMaya: "Super sir! High availability and routing logic simplified!"'
+    }
+  ],
+  concept: {
+    title: 'Kubernetes Service Discovery & Routing',
+    paragraphs: [
+      'A Kubernetes Service is a logical abstraction representing a set of Pods and a policy to access them.',
+      '1. **Persistent IP Endpoint**: While Pods are ephemeral, a Service gets a static IP (ClusterIP) and DNS entry that remains constant.',
+      '2. **Label Selector Match**: Services map to Pods dynamically using labels. When Pods are recreated or scaled, the endpoints update automatically.',
+      '3. **Internal Load Balancing**: The Service routes requests evenly across available healthy Pod targets matching its selector criteria.'
+    ]
+  },
+  liveDemo: {
+    type: 'k8s-service-demo',
+    title: 'Kubernetes Service & Load Balancer',
+    description: 'Send requests through a Service frontend, watch it load balance traffic across Pods, crash backing Pods, and see how the Service automatically routes traffic to replacements.'
+  },
+  codeBlock: {
+    language: 'yaml',
+    filename: 'service.yaml',
+    code: 'apiVersion: v1\nkind: Service\nmetadata:\n  name: backend-svc\nspec:\n  selector:\n    app: backend\n  ports:\n    - protocol: TCP\n      port: 80\n      targetPort: 8080\n  type: ClusterIP'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'ConciergeBell',
+    analogy: 'The Reception Desk (🛎 Reception = Service, 🚶 Visitor = Client request, 👨💼 Employees = Pods. Visitor talks to the reception desk; the receptionist points them to the employee, regardless of their seat changes!)',
+    traditional: 'Manually scripting server load-balancer configs or updating DNS tables dynamically whenever backend servers reboot and get new IPs.',
+    reactWay: 'React Context / Redux Store: Components (Frontend) fetch data from a unified store endpoint (Service), and don\'t care which specific backend state slice (Pod) updates dynamically.'
+  }
+},
+{
+  id: 143,
+  slug: 'k8s-ingress-gateway',
+  title: 'Kubernetes Chronicles: Ingress – One Entry Gate for Your Kubernetes Cluster',
+  category: 'Kubernetes',
+  difficulty: 'Medium',
+  readTime: '6 mins',
+  description: 'Oka office ki 100 doors unte visitors confuse avutharu... Oka main gate unte chaalu! Learn how Ingress acts as a single entry gate for external traffic.',
+  language: 'Kubernetes',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 1 – Innovation Labs 🌅\n\nMaya cluster lopala moodu applications successfully deploy chesindi:\n\nFrontend Service 🟢\nBackend Service 🟢\nAdmin Service 🟢\n\nCluster within network communication simple checks dynamic coordinate. But external internet traffic configure chesthunnappudu...\nMaya: "Frontend ki separate IP, backend database access separate IP, admin logs path verify coordinates target setup configuration setup standard chesthama sir?"',
+      messageEnglish: 'Scene 1 – Innovation Labs 🌅\n\nMaya successfully deployed three applications inside the cluster:\n\nFrontend Service 🟢\nBackend Service 🟢\nAdmin Service 🟢\n\nInternal communication is working fine. But when configuring external internet traffic...\nMaya: "Do we setup separate IP addresses for frontend, backend API access, and admin logs dashboard?"'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Sir... Visitors space confusion clean setup standard office layout ki 10 main gates setup coordinate checklist details follow clean updates checklist! 😂',
+      messageEnglish: 'Sir... To clear visitor confusion, let\'s build 10 different main gates for the office building! 😂'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Ten gates configuration setup cost logic dynamic simple user client request structure fail chesthundhi Byte... Safe and simple security single Main Entrance gate.',
+      messageEnglish: 'Building ten separate gates increases cost and complicates the request flow, Byte... The safest and simplest design is a single Main Entrance gate.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 2 – Shopping Mall Example 🏬\n\nDr. Aryan Maya ni shopping mall main gate target updates reference checks visual coordinate card dynamic chupisthadu. Mall boundary design Clothing Store, Food Court, Game Zone targets coordinates separate blocks setup direct access check path simple.\n\nDr. Aryan: "Outside boundary look checkout single entrance gate controls, lopaliki code logic simple path. Kubernetes cluster wide aa main gate names: Ingress!"\nMaya: "Aaha! Cluster entry gateway coordinate patterns checks!"',
+      messageEnglish: 'Scene 2 – Shopping Mall Example 🏬\n\nDr. Aryan references a shopping mall main entrance. Inside the mall, there are separate clothing stores, food courts, and game zones, but they share a single main entry.\n\nDr. Aryan: "Outside access uses a single entrance, and routing happens internally. In Kubernetes, this main entry is called Ingress!"\nMaya: "Ah! The gateway configuration for the entire cluster!"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 3 – Without Ingress ❌\n\nWhiteboard block design: Internet ──► Separate Public IPs (IP-1, IP-2, IP-3) ──► Frontend, Backend, Admin Services.\nDr. Aryan: "Prathi service direct public exposure cost updates, security checks, and IP addresses mapping messy configuration logic execute chesthundi."\nMaya: "Really mess, sir!"',
+      messageEnglish: 'Scene 3 – Without Ingress ❌\n\nWhiteboard: Internet ──► Separate Public IPs (IP-1, IP-2, IP-3) ──► Frontend, Backend, Admin Services.\nDr. Aryan: "Exposing each service directly with its own public IP is expensive, hard to secure, and messy to manage."\nMaya: "Really a mess, sir!"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 4 – With Ingress 🌐\n\nWhiteboard: Internet ──► Ingress Gateway ──► Routes requests: \n/ ──► Frontend Service\n/api ──► Backend Service\n/admin ──► Admin Service\n\nMaya: "Same host name and domain structure, path targets matching direct split updates! Amazing! 😲"',
+      messageEnglish: 'Scene 4 – With Ingress 🌐\n\nWhiteboard: Internet ──► Ingress Gateway ──► Routes requests:\n/ ──► Frontend Service\n/api ──► Backend Service\n/admin ──► Admin Service\n\nMaya: "Same host domain name, but split into different path destinations! Amazing! 😲"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 5 – Host Based Routing 🌐\n\nDr. Aryan subdomains setup targets design whiteboard: \nshop.codekathalu.com ➔ Shop Service\nadmin.codekathalu.com ➔ Admin Service\n\nMaya: "Under absolute single IP system Ingress router subdomain host name checks direct target forward targets routing configuration targets matches dynamic! Perfect!"\nByte: "Smart traffic coordinate police inspector robot! 😂"',
+      messageEnglish: 'Scene 5 – Host Based Routing 🌐\n\nDr. Aryan explains subdomain matching on the whiteboard:\nshop.codekathalu.com ➔ Shop Service\nadmin.codekathalu.com ➔ Admin Service\n\nMaya: "Under a single public IP, Ingress checks the subdomain hostname and forwards traffic to the corresponding service! Perfect!"\nByte: "Like a smart traffic police robot! 😂"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 6 – One Domain, Many Services 🚀\n\nUser hits entry: \nhttps://codekathalu.com ➔ Frontend UI render\nhttps://codekathalu.com/api/login ➔ Backend DB logic verification\nhttps://codekathalu.com/admin ➔ Admin configuration credentials panel\n\nMaya: "Single public entry configuration setups multiple cluster internal services direct access simplify standard coordinates!"\nDr. Aryan: "Perfect. Idi Ingress value."',
+      messageEnglish: 'Scene 6 – One Domain, Many Services 🚀\n\nUser hits entry:\nhttps://codekathalu.com ➔ Frontend UI render\nhttps://codekathalu.com/api/login ➔ Backend DB logic verification\nhttps://codekathalu.com/admin ➔ Admin configuration credentials panel\n\nMaya: "A single public entry simplifies access to multiple services in the cluster!"\nDr. Aryan: "Perfect. That is the value of Ingress."'
+    }
+  ],
+  concept: {
+    title: 'Kubernetes Ingress Routing & Controllers',
+    paragraphs: [
+      'Ingress is an API object that manages external access to the services in a cluster, typically HTTP.',
+      '1. **Single Entry Point**: Ingress consolidates routing rules into a single resource, reducing public IP allocation needs and associated cloud billing costs.',
+      '2. **Path & Host Routing Rules**: Requests are routed using HTTP request paths (e.g. `/api`) or DNS host names (e.g. `shop.domain.com`) to match backing services.',
+      '3. **Ingress Controllers**: The Ingress definition itself is just metadata. A cluster controller (like NGINX Ingress Controller or Traefik daemon) must be deployed to apply the routing configurations.'
+    ]
+  },
+  liveDemo: {
+    type: 'k8s-ingress-demo',
+    title: 'Kubernetes Ingress Controller Routing',
+    description: 'Configure routing rules for path-based traffic and inspect how Ingress translates incoming URL requests to separate backend, frontend, and admin services.'
+  },
+  codeBlock: {
+    language: 'yaml',
+    filename: 'ingress.yaml',
+    code: 'apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: app-ingress\nspec:\n  rules:\n    - host: app.codekathalu.com\n      http:\n        paths:\n          - path: /\n            pathType: Prefix\n            backend:\n              service:\n                name: frontend-svc\n                port:\n                  number: 80\n          - path: /api\n            pathType: Prefix\n            backend:\n              service:\n                name: backend-svc\n                port:\n                  number: 8080'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'DoorOpen',
+    analogy: 'The Shopping Mall Gate (🏬 Mall = Kubernetes Cluster, 🚪 Main Entrance Gate = Ingress gateway, 🛍️ Different Stores = Services. Shoppers enter via the main gate and read signs to find clothing, food, or movies!)',
+    traditional: 'Deploying multiple physical hardware appliances, routing rules, and proxy servers for every single microservice endpoint.',
+    reactWay: 'React Router / SPA client routing: A single URL endpoint entry (Ingress) is requested, and React Router routes matching sub-routes (`/home`, `/dashboard`, `/admin`) to distinct components (Services).'
+  }
+},
+{
+  id: 144,
+  slug: 'k8s-hpa-autoscaling',
+  title: 'Kubernetes Chronicles: Horizontal Pod Autoscaler (HPA) – Traffic Perigithe Automatic Scaling',
+  category: 'Kubernetes',
+  difficulty: 'Medium',
+  readTime: '6 mins',
+  description: 'Demand perigite staff automatic ga peragali... Ade HPA magic! Learn how Kubernetes Horizontal Pod Autoscaler (HPA) scales pods dynamically.',
+  language: 'Kubernetes',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 1 – Innovation Labs 🌅\n\nChristmas Sale start ayyindhi. Maya setup Kubernetes running:\nFrontend ──► Backend (3 Pods) ──► Database\n\nMorning active users count check: 2,000 ✅\nSuddenly marketing sale notification pushes active users: 200,000!\nPods status check: backend-1 (98% CPU), backend-2 (96% CPU), backend-3 (99% CPU) 🔥\n\nMaya: "Sir! Pods full load systems slow configuration check chesthunnayi, fever vachinattu crashing limits triggered! 😨"',
+      messageEnglish: 'Scene 1 – Innovation Labs 🌅\n\nThe Christmas Sale has started. Maya has her setup running:\nFrontend ──► Backend (3 Pods) ──► Database\n\nActive users in the morning: 2,000 ✅\nSuddenly, the marketing sale notification pushes active users to 200,000!\nPods status: backend-1 (98% CPU), backend-2 (96% CPU), backend-3 (99% CPU) 🔥\n\nMaya: "Sir! Pods are under full load, systems are slow, and crashing limits are being triggered! 😨"'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Sir... CPU chipsets logic heat trigger checklist target automatic fever clean updates scale chesthe set! 😂',
+      messageEnglish: 'Sir... The CPU chips are burning up with fever! Let\'s scale them out! 😂'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Exactly. System metrics target matching dynamic self scale capability automatic implementation feature: Horizontal Pod Autoscaler (HPA).',
+      messageEnglish: 'Exactly. The dynamic self-scaling feature based on target metrics is the Horizontal Pod Autoscaler (HPA).'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 2 – Supermarket Example 🛒\n\nDr. Aryan supermarket analogy reference chesthadu. Morning traffic limits light configuration: 2 Cash Counters, 10 Customers. Evening Sale triggers: 500 Customers! Lines extend. Cashiers overloaded. Supermarket manager immediately opens additional cash counters: 2 ➔ 5 ➔ 10 counters.\nDr. Aryan: "Rush taggithe counters dynamic check?"\nMaya: "Extra counters simple block close chestharu. Exact HPA logic matches!"',
+      messageEnglish: 'Scene 2 – Supermarket Example 🛒\n\nDr. Aryan explains the supermarket analogy. Morning traffic is light: 2 counters, 10 customers. Evening Sale triggers: 500 customers! Long lines. The manager immediately opens additional counters: 2 ➔ 5 ➔ 10 counters.\nDr. Aryan: "What when the rush decreases?"\nMaya: "The extra counters are closed. That matches the HPA logic!"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 3 – Without HPA ❌\n\nWhiteboard: Deployment Replicas = 3. Traffic increase ➔ CPUs 99% ➔ Manual YAML file edit: replicas: 10.\nDr. Aryan: "Manual deployment scale-ups system alerts configuration midnight triggers delay chesthayi."\nMaya: "Adhe key limitation sir, developer nidrapothunte system collapse limits crash chesthundi!"',
+      messageEnglish: 'Scene 3 – Without HPA ❌\n\nWhiteboard: Deployment Replicas = 3. Traffic spikes ➔ CPUs 99% ➔ Manual YAML edit: replicas: 10.\nDr. Aryan: "Manual scaling configuration checks cause delays during midnight traffic spikes."\nMaya: "That is the limitation, sir! If the developer is asleep, the system collapses!"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 4 – Enter HPA ⚡\n\nWhiteboard: CPU Target > 70% ──► Add Pods.\nAnimation trigger: 3 Pods ──► 5 ──► 8 ──► 10 Pods. Load distributed, average CPU usage drops to 45% (Healthy!).\nMaya: "Sir! Replicas YAML edit coordinate system nenu edit cheyyaledhu, automatic scale triggered!"\nDr. Aryan: "HPA metrics server dynamic read updates match scale execute chesindi."',
+      messageEnglish: 'Scene 4 – Enter HPA ⚡\n\nWhiteboard: CPU Target > 70% ──► Add Pods.\nAnimation: 3 Pods ──► 5 ──► 8 ──► 10 Pods. Load is distributed, and average CPU usage drops to 45% (Healthy!).\nMaya: "Sir! I did not manually update the replicas YAML, yet the scale-up was triggered!"\nDr. Aryan: "HPA monitored the metrics server and dynamically scaled the app."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 5 – Traffic Drops 📉\n\nMidnight: active users count drops from 200,000 to 3,000. Pod CPU load: 8-10%. HPA automatically scaling down: 10 Pods ──► 6 ──► 3 Pods.\nMaya: "Resources cluster nodes cost simple target coordinates prevent waste triggers!"\nDr. Aryan: "Resources optimization essential cloud budget management limits checks."',
+      messageEnglish: 'Scene 5 – Traffic Drops 📉\n\nMidnight: active users drop from 200,000 to 3,000. Pod CPU load: 8-10%. HPA automatically scales down: 10 Pods ──► 6 ──► 3 Pods.\nMaya: "This prevents resource wastage and keeps cluster costs under control!"\nDr. Aryan: "Resource optimization is key for cloud budget management."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 6 – How HPA Decides? 📊\n\nWhiteboard: Metrics Server ──► CPU & Memory Stats ──► HPA Controller ──► Desired Replica Calculation.\nDr. Aryan: "HPA metrics server updates use chesthundhi. Continuous query checks execute dynamic scaling up or down decisions."\nMaya: "Understood sir! Highly efficient data-driven autoscaling!"\nByte: "Smart Recruiting agency manager! 😂"',
+      messageEnglish: 'Scene 6 – How HPA Decides? 📊\n\nWhiteboard: Metrics Server ──► CPU & Memory Stats ──► HPA Controller ──► Desired Replica Calculation.\nDr. Aryan: "HPA utilizes the metrics server, running periodic checks to make scaling decisions."\nMaya: "Understood sir! Highly efficient data-driven autoscaling!"\nByte: "Like a smart recruiting agency manager! 😂"'
+    }
+  ],
+  concept: {
+    title: 'Horizontal Pod Autoscaler (HPA) & Metrics Server',
+    paragraphs: [
+      'Horizontal Pod Autoscaler (HPA) dynamically adjusts the number of Pod replicas in a Deployment based on observed resource utilization (CPU, memory, or custom metrics).',
+      '1. **Metrics Collection**: HPA relies on the Kubernetes Metrics Server to fetch resource consumption statistics from running pods at regular intervals.',
+      '2. **Autoscaling Algorithm**: The HPA controller calculates the target replica count using the formula: DesiredReplicas = ceil[CurrentReplicas * (CurrentMetric / TargetMetric)].',
+      '3. **Scale Down Stabilization**: HPA incorporates a cooldown period (typically 5 minutes) before scaling down to prevent rapid oscillation ("thrashing") when traffic fluctuates.'
+    ]
+  },
+  liveDemo: {
+    type: 'k8s-hpa-demo',
+    title: 'Horizontal Pod Autoscaler (HPA) Simulator',
+    description: 'Adjust traffic volumes, monitor real-time CPU usage across Pods, watch HPA trigger automated pod additions during load spikes, and see scale down consolidation when traffic drops.'
+  },
+  codeBlock: {
+    language: 'yaml',
+    filename: 'hpa.yaml',
+    code: 'apiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\n  name: backend-hpa\nspec:\n  scaleTargetRef:\n    apiVersion: apps/v1\n    kind: Deployment\n    name: backend\n  minReplicas: 3\n  maxReplicas: 10\n  metrics:\n    - type: Resource\n      resource:\n        name: cpu\n        target:\n          type: Utilization\n          averageUtilization: 70'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'SlidersH',
+    analogy: 'The Supermarket Manager (🛒 Supermarket = Kubernetes Cluster, 💻 Cash Counters = Pods, 👨💼 Smart Manager = HPA. If customer lines get too long, the manager opens new cash counters; when the rush clears, they close the extra registers!)',
+    traditional: 'Writing cron scripts or pager alerts to wake up operations engineers in the middle of the night to execute scaling commands manually.',
+    reactWay: 'React dynamic state render/mapping: As the size of an array (Traffic) grows, React maps and renders more DOM elements (Pods) on-screen, and cleans them up when the array shrinks.'
+  }
+},
+{
+  id: 145,
+  slug: 'k8s-scheduler-nodes',
+  title: 'Kubernetes Chronicles: Scheduler – Right Pod, Right Node',
+  category: 'Kubernetes',
+  difficulty: 'Medium',
+  readTime: '6 mins',
+  description: 'Pod create cheyyadam saripodhu... Adhi ekkada run avvalo decide cheyyadam inka important! Learn how Kubernetes Scheduler chooses Worker Nodes.',
+  language: 'Kubernetes',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 1 – Innovation Labs 🌅\n\nMaya application scale ayyi 10 Pods setup context metrics output dashboard list check keys:\n`kubectl get pods -o wide` \n\nCommand logs checking: worker-1 node CPU 100% 🔥, memory 95% overload details. worker-2 (CPU 20%) & worker-3 (CPU 15%) absolute idle systems!\nMaya: "Sir! Migatha nodes free target checks systems empty ga unna, updates nodes direct andanni worker-1 target checks selection chesthunnayi! 😨"',
+      messageEnglish: 'Scene 1 – Innovation Labs 🌅\n\nMaya scaled the application and is checking the 10 Pods locations with `kubectl get pods -o wide`.\n\nThe log shows worker-1 node CPU is at 100% 🔥, memory 95% overloaded, while worker-2 (20% CPU) and worker-3 (15% CPU) are sitting idle!\nMaya: "Sir! The other nodes are free, yet all pod replicas are running on worker-1! 😨"'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Sir... Andaru okate bus ekkesaru, destination coordinates limit load selection crash sets! 😂',
+      messageEnglish: 'Sir... Everyone climbed onto the exact same bus, and now the load is crashing! 😂'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'This is the exact node distribution problem that the Kubernetes Control Plane component, the Scheduler, resolves.',
+      messageEnglish: 'This is the exact node distribution problem that the Kubernetes Control Plane component, the Scheduler, resolves.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 2 – Bus Stand Example 🚌\n\nDr. Aryan RTC Bus Stand example details target checklist. Buses 1, 2, and 3 are line up. Passengers arrive. Conductor lekapothe, passengers first visual vehicle Bus-1 completely pack rules overload, other buses empty.\nDr. Aryan: "Conductor roles setup distribute check?"\nMaya: "Passengers target balance distribute! Conductor equivalent is Scheduler!"',
+      messageEnglish: 'Scene 2 – Bus Stand Example 🚌\n\nDr. Aryan uses the RTC Bus Stand example. Buses 1, 2, and 3 are ready. Passengers arrive. Without a conductor, passengers pack Bus-1 completely, leaving the other buses empty.\nDr. Aryan: "What does the conductor do?"\nMaya: "They distribute passengers evenly! The conductor equivalent is the Scheduler!"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 3 – What Scheduler Does? 📋\n\nWhiteboard: New Pod Spec ──► Scheduler Evaluator ──► Optimal Worker Node selection.\nDr. Aryan: "Scheduler pod yaml resource metrics read check, creates pods directly. Nodes coordinate target assignment and checks select chesthundi."',
+      messageEnglish: 'Scene 3 – What Scheduler Does? 📋\n\nWhiteboard: New Pod Spec ──► Scheduler Evaluator ──► Optimal Worker Node selection.\nDr. Aryan: "The scheduler reads the pod YAML requests, doesn\'t create the pods, but selects the optimal node assignment for placement."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 4 – How Scheduler Chooses? 🧠\n\nWhiteboard: Worker-1 (CPU 95%), Worker-2 (CPU 30%), Worker-3 (CPU 40%). \nScheduler filter and score phases checks matches: CPU capacity, RAM, Node Health. Target matched to Worker-2.\nMaya: "Least load nodes and optimal resources balances selection logic direct sets!"\nDr. Aryan: "Exactly. Dynamic balance."',
+      messageEnglish: 'Scene 4 – How Scheduler Chooses? 🧠\n\nWhiteboard: Worker-1 (CPU 95%), Worker-2 (CPU 30%), Worker-3 (CPU 40%).\nThe scheduler executes filtering and scoring phases: checking CPU, RAM capacity, and Node Health. Target matched to Worker-2.\nMaya: "It picks the node with the least load and optimal balanced resources!"\nDr. Aryan: "Exactly. Dynamic balancing."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 5 – Node Failure ⚠️\n\nWorker-2 goes offline ❌. Scheduler detects, immediately redirects pending/recreated pods to healthy nodes worker-1 or worker-3.\nMaya: "Offline failure system avoidance automatic logic sets!"\nDr. Aryan: "Yes. Self-healing node routing coordinates."',
+      messageEnglish: 'Scene 5 – Node Failure ⚠️\n\nWorker-2 goes offline ❌. The scheduler detects the failure and redirects pending/recreated pods to healthy nodes worker-1 or worker-3.\nMaya: "It automatically avoids offline nodes!"\nDr. Aryan: "Yes. Self-healing node routing."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 6 – Scheduler Runs Once ⚡\n\nWhiteboard: Pod Created ➔ Scheduler evaluates node once ➔ Bound fixed.\nMaya: "Worker-1 free dynamic details balance check key shifts running pods?"\nDr. Aryan: "No. Seat assignment bounds is permanent at startup. Movie interval seats block fixed patterns." \nByte: "Tickets checkout block matches, screen play center changes allowed undavu! 😂"',
+      messageEnglish: 'Scene 6 – Scheduler Runs Once ⚡\n\nWhiteboard: Pod Created ➔ Scheduler evaluates node once ➔ Bound fixed.\nMaya: "Does it rebalance and shift running pods when other nodes become free?"\nDr. Aryan: "No. Node binding is permanent at startup. Think of it like movie seat assignments."\nByte: "Once you sit down, you can\'t change seats in the middle of the show! 😂"'
+    }
+  ],
+  concept: {
+    title: 'Kubernetes Scheduler: Filtering & Scoring',
+    paragraphs: [
+      'The Kubernetes Scheduler is a control plane component responsible for selecting the optimal Worker Node for new pods to run on.',
+      '1. **Filtering Phase (Predicates)**: The Scheduler filters out nodes that do not meet resource requirements (e.g., insufficient CPU/Memory, failing health checks, or node selectors).',
+      '2. **Scoring Phase (Priorities)**: Remaining nodes are scored based on metrics like resource balance, image availability, and spread. The node with the highest score gets selected.',
+      '3. **Execution**: The scheduler binds the Pod to the chosen Node. Once bound, the Pod remains on that node unless evicted, deleted, or reassigned by an operator.'
+    ]
+  },
+  liveDemo: {
+    type: 'k8s-scheduler-demo',
+    title: 'Kubernetes Scheduler Node Selector',
+    description: 'Analyze CPU/Memory metrics across Worker Nodes, simulate resource checks, guide incoming Pods to optimal destinations, and handle node outage failover.'
+  },
+  codeBlock: {
+    language: 'yaml',
+    filename: 'pod-spec.yaml',
+    code: 'apiVersion: v1\nkind: Pod\nmetadata:\n  name: backend-pod\nspec:\n  containers:\n    - name: backend\n      image: my-api:latest\n      resources:\n        requests:\n          memory: "64Mi"\n          cpu: "250m"\n        limits:\n          memory: "128Mi"\n          cpu: "500m"'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Bus',
+    analogy: 'The Bus Stand Conductor (🧍 Passenger = Pod, 🚌 Bus = Worker Node, 👨✈️ Conductor = Scheduler. Conductor assigns passengers to appropriate seats in non-full buses so no single bus breaks down due to overloading!)',
+    traditional: 'Writing complex system shell scripts that query SSH server stats, compare loads, and manually run docker commands on remote target machines.',
+    reactWay: 'React Virtual DOM reconciler / Diffing scheduler: React schedules updates and decides which specific DOM nodes need modification, balancing rendering load instead of recreating the whole tree.'
+  }
+},
+{
+  id: 146,
+  slug: 'k8s-node-affinity',
+  title: 'Kubernetes Chronicles: Node Selector & Node Affinity – Right Pod Ki Right Home',
+  category: 'Kubernetes',
+  difficulty: 'Medium',
+  readTime: '7 mins',
+  description: 'Prathi employee ki ye desk aina saripodhu... Konthamandiki special requirements untayi! Learn Node Selector and Node Affinity rules.',
+  language: 'Kubernetes',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 1 – Innovation Labs 🌅\n\nAI feature project started. Cluster nodes: worker-1 (GPU ✅), worker-2 (Normal CPU), worker-3 (SSD Storage ✅).\nMaya deploys AI pod, but Scheduler schedules it to worker-2 (normal CPU). Application runs extremely slow!\nMaya: "Sir! worker-1 CPU block gpu config checks clean feature ready, AI pod normal worker-2 meedha run checks custom setup errors trigger aithundi! 😨"',
+      messageEnglish: 'Scene 1 – Innovation Labs 🌅\n\nAI feature project started. Cluster nodes: worker-1 (GPU ✅), worker-2 (Normal CPU), worker-3 (SSD Storage ✅).\nMaya deploys the AI pod, but the Scheduler schedules it to worker-2 (normal CPU). The application runs extremely slow!\nMaya: "Sir! worker-1 has GPU hardware ready, yet the AI pod got scheduled to worker-2 normal node! 😨"'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Sir... Ferrari ni dynamic village road meedha run chesinattu undhi, logic matching failure targets check set keys! 😂',
+      messageEnglish: 'Sir... It\'s like driving a Ferrari on a village dirt road! The speed limits are completely choked! 😂'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Scheduler does not guess requirements. If you do not specify target tags, it will treat all nodes equally during scheduling.',
+      messageEnglish: 'Scheduler does not guess requirements. If you do not specify target tags, it will treat all nodes equally during scheduling.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 2 – Hotel Room Example 🏨\n\nDr. Aryan luxury hotel analogy target check key metrics. Customer-1: "Sea-view room." Customer-2: "Non-smoking room." Customer-3: "Any room is fine." Receptionist distributes accordingly.\nDr. Aryan: "Preferences check coordinate details standard fail logic matching. Scheduler behaves identically."',
+      messageEnglish: 'Scene 2 – Hotel Room Example 🏨\n\nDr. Aryan explains the luxury hotel analogy. Customer-1: "Sea-view room." Customer-2: "Non-smoking room." Customer-3: "Any room is fine." The receptionist distributes rooms accordingly.\nDr. Aryan: "Without preferences, it\'s random assignment. Scheduler behaves identically."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 3 – Node Labels 🏷️\n\nDr. Aryan labels Worker Nodes: worker-1 (gpu=true), worker-2 (cpu=normal), worker-3 (storage=ssd).\nDr. Aryan: "Scheduler node names analyze cheyadhu. Node Labels matching criteria parameters evaluate check lines."\nMaya: "Labels represent node identity!"\nDr. Aryan: "Perfect."',
+      messageEnglish: 'Scene 3 – Node Labels 🏷️\n\nDr. Aryan labels Worker Nodes: worker-1 (gpu=true), worker-2 (cpu=normal), worker-3 (storage=ssd).\nDr. Aryan: "Scheduler doesn\'t check node names. It matches Node Labels criteria."\nMaya: "Labels represent node identity!"\nDr. Aryan: "Perfect."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 4 – Node Selector ⚡\n\nYAML Config spec updates: `nodeSelector: gpu: "true"`.\nAnimation triggers: AI Pod ➔ Scheduler filter ➔ Worker-1 placement.\nMaya: "Sir! GPU label node select matching target exact matches success blocks!"\nDr. Aryan: "Correct. That is Node Selector. A simple matching filter."',
+      messageEnglish: 'Scene 4 – Node Selector ⚡\n\nYAML Config spec: `nodeSelector: gpu: "true"`.\nAnimation: AI Pod ➔ Scheduler filter ➔ Worker-1 placement.\nMaya: "Sir! GPU label node matches exactly and runs successfully!"\nDr. Aryan: "Correct. That is Node Selector. A simple matching filter."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 5 – Node Affinity 🔄\n\nWhiteboard: Node Affinity types. Required (strict must-match rules) & Preferred (best-effort soft rules).\nMaya: "Ante dynamic rules support chesthunda?"\nDr. Aryan: "Yes. Flexible priorities settings matching details options configure chesthundi."',
+      messageEnglish: 'Scene 5 – Node Affinity 🔄\n\nWhiteboard: Node Affinity types. Required (strict must-match rules) & Preferred (best-effort soft rules).\nMaya: "Does it support both hard rules and optional preferences?"\nDr. Aryan: "Yes. It configures flexible priorities and fallback options."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 6 – Real Example 🛠️\n\nWorker-1 (GPU) goes offline. Required mode: Pod fails scheduling and stays Pending ⏳. Preferred mode: Pod automatically schedules to Worker-2 as fallback.\nMaya: "Required is strict constraints, preferred is flexible availability fallback!"\nDr. Aryan: "Exactly." \nByte: "VIP seat allocation match complete fail standard normal seats coordinate adjust! 😂"',
+      messageEnglish: 'Scene 6 – Real Example 🛠️\n\nWorker-1 (GPU) goes offline. Required mode: Pod fails scheduling and stays Pending ⏳. Preferred mode: Pod automatically schedules to Worker-2 as a fallback.\nMaya: "Required is strict constraints, while preferred is flexible availability fallback!"\nDr. Aryan: "Exactly."\nByte: "If VIP tickets are sold out, grab the general seating! 😂"'
+    }
+  ],
+  concept: {
+    title: 'Node Selector vs Node Affinity',
+    paragraphs: [
+      'Kubernetes offers various ways to assign Pods to specific Worker Nodes based on tags called Node Labels.',
+      '1. **Node Selector**: The simplest mechanism. It specifies a map of key-value pairs that a node must have as labels to be eligible for hosting the Pod.',
+      '2. **Node Affinity (Required)**: Expressed as `requiredDuringSchedulingIgnoredDuringExecution`. It represents hard rules that must be met for a pod to be scheduled on a node.',
+      '3. **Node Affinity (Preferred)**: Expressed as `preferredDuringSchedulingIgnoredDuringExecution`. It represents soft rules or preferences that the scheduler tries to satisfy, but falls back to other nodes if no match is found.'
+    ]
+  },
+  liveDemo: {
+    type: 'k8s-node-affinity-demo',
+    title: 'Node Affinity & Selector Console',
+    description: 'Toggle node labels, configure Pod affinity modes (Required vs Preferred), trigger node outages, and see how the Scheduler adapts pod placement or sets them to Pending.'
+  },
+  codeBlock: {
+    language: 'yaml',
+    filename: 'node-affinity.yaml',
+    code: 'apiVersion: v1\nkind: Pod\nmetadata:\n  name: ai-model-pod\nspec:\n  affinity:\n    nodeAffinity:\n      requiredDuringSchedulingIgnoredDuringExecution:\n        nodeSelectorTerms:\n          - matchExpressions:\n              - key: gpu\n                operator: In\n                values:\n                  - "true"\n  containers:\n    - name: ai-container\n      image: ai-engine:latest'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Hotel',
+    analogy: 'The Luxury Hotel Receptionist (🏨 Hotel = Kubernetes Cluster, 🛏️ Rooms = Worker Nodes, 🏷️ Features = Labels, 👨💼 Receptionist = Scheduler. If you ask for a sea-view room (Required), you either get it or go to another hotel (Pending); if you just prefer it (Preferred), you accept a street-view room if the hotel is full!)',
+    traditional: 'Manually editing server host IPs in deployment scripts and checking node availability with ping commands before execution.',
+    reactWay: 'React Conditional Rendering: Rendering components only if state values match specific keys (`status === "admin"`). If the condition is required, nothing renders (Pending); if it is preferred, a fallback component renders.'
+  }
+},
+{
+  id: 147,
+  slug: 'k8s-pod-affinity',
+  title: 'Kubernetes Chronicles: Pod Affinity & Pod Anti-Affinity – Friends Aa? Leka Distance Maintain Cheyyalaa?',
+  category: 'Kubernetes',
+  difficulty: 'Medium',
+  readTime: '8 mins',
+  description: 'Konni Pods kalisi unte speed peruguthundhi... Konni Pods kalisi unte danger peruguthundhi! Learn Pod Affinity and Anti-Affinity rules.',
+  language: 'Kubernetes',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 1 – Innovation Labs 🌅\n\nMaya backend deployment setup 3 replicas tho configure chesindhi: worker-1 node target matches backend-1, backend-2, backend-3! worker-2 completely empty systems.\nSuddenly, worker-1 power failure valla offline ❌ aindi. Replicas andanni crash aipoyi website down.\nMaya: "Sir! 3 replicas deploy nodes check chesina, worker-1 failure aagane website complete down ayyindhi! 😨"',
+      messageEnglish: 'Scene 1 – Innovation Labs 🌅\n\nMaya configured the backend deployment with 3 replicas, but the scheduler placed backend-1, backend-2, and backend-3 all on worker-1! worker-2 is empty.\nSuddenly, worker-1 undergoes a power failure and goes offline ❌. All replicas crash and the website is down.\nMaya: "Sir! Even with 3 replicas, when worker-1 crashed, the website went down completely! 😨"'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Sir... Andaru okate hostel room lo unnaru, room key change coordinate triggers overload failures! 😂',
+      messageEnglish: 'Sir... It\'s like everyone packed into a single hostel room, and now the room lock is broken! 😂'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Exactly. To solve this, you need scheduling rules that decide which pods must stay together, and which pods must stay separated.',
+      messageEnglish: 'Exactly. To solve this, you need scheduling rules that decide which pods must stay together, and which pods must stay separated.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 2 – Hostel Example 🏢\n\nDr. Aryan college hostel analogy matches check coordinates. 3 roommates (Rahul, Kiran, Ajay) all sharing Room-101. If Room-101 AC breaks down, everyone suffers. If they distribute (Rahul in 101, Kiran in 102, Ajay in 103), a single room issue keeps others safe.\nMaya: "Distribution is much better for safety!"',
+      messageEnglish: 'Scene 2 – Hostel Example 🏢\n\nDr. Aryan shares the hostel analogy. 3 roommates (Rahul, Kiran, Ajay) sharing Room-101. If Room-101 AC fails, everyone suffers. If distributed (Rahul in 101, Kiran in 102, Ajay in 103), a single room issue keeps the rest safe.\nMaya: "Yes! Distribution is much better for safety!"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 3 – Pod Anti-Affinity 🚫\n\nWhiteboard: Backend-1 scheduled on worker-1. When backend-2 is scheduled, Pod Anti-Affinity pushes it to worker-2. Backend-3 goes to worker-3.\nDr. Aryan: "Anti-Affinity spreads similar pods across different nodes to ensure High Availability."\nMaya: "Node crash ayna backend pods safely run avthai!"\nByte: "Social distancing for pods! 😂"',
+      messageEnglish: 'Scene 3 – Pod Anti-Affinity 🚫\n\nWhiteboard: Backend-1 scheduled on worker-1. When backend-2 is scheduled, Pod Anti-Affinity pushes it to worker-2. Backend-3 goes to worker-3.\nDr. Aryan: "Anti-Affinity spreads similar pods across different nodes to ensure High Availability."\nMaya: "So even if one node crashes, other backend replicas run safely!"\nByte: "Social distancing for pods! 😂"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 4 – Pod Affinity 🤝\n\nDr. Aryan shows Backend and Redis cache communicating frequently. If Backend is on worker-1, scheduling Redis on worker-1 reduces network latency.\nDr. Aryan: "Frequently communicate cheskune pods same node lo unte latency taggutundi." \nMaya: "Best friends pakkapakkane untaru!"\nDr. Aryan: "Exactly."',
+      messageEnglish: 'Scene 4 – Pod Affinity 🤝\n\nDr. Aryan demonstrates Backend and Redis cache communicating frequently. If Backend is on worker-1, scheduling Redis on worker-1 reduces network latency.\nDr. Aryan: "Frequently communicating pods placed on the same node reduce network latency."\nMaya: "Best friends stay right next to each other!"\nDr. Aryan: "Exactly."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 5 – Required vs Preferred 🛠\n\nWhiteboard: Required vs Preferred rules. In Preferred mode, if Redis is on worker-1 but only worker-2 has space, Backend will still run on worker-2. In Required mode, if Redis unna node is unavailable, Backend goes Pending.\nMaya: "Required is strict scheduling constraint, Preferred is flexible fallback!"\nDr. Aryan: "Perfect."',
+      messageEnglish: 'Scene 5 – Required vs Preferred 🛠\n\nWhiteboard: Required vs Preferred rules. In Preferred mode, if Redis is on worker-1 but only worker-2 has space, Backend will still run on worker-2. In Required mode, if Redis unna node is unavailable, Backend goes Pending.\nMaya: "Required is a strict scheduling constraint, while Preferred is a flexible fallback!"\nDr. Aryan: "Perfect."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 6 – Real Production 🏗️\n\nProduction architecture: backend-1 (worker-1), backend-2 (worker-2), backend-3 (worker-3), Redis (worker-2). By mixing rules: Backend replicas have Anti-Affinity (spread), but Backend has Affinity towards Redis.\nMaya: "Rendu rules apply chesi network speed and high availability design cheyochu!"\nDr. Aryan: "Exactly. High-performance topology."',
+      messageEnglish: 'Scene 6 – Real Production 🏗️\n\nProduction architecture: backend-1 (worker-1), backend-2 (worker-2), backend-3 (worker-3), Redis (worker-2). By mixing rules: Backend replicas have Anti-Affinity (spread), but Backend has Affinity towards Redis.\nMaya: "We can combine both rules for high performance and high availability!"\nDr. Aryan: "Exactly. High-performance topology."'
+    }
+  ],
+  concept: {
+    title: 'Pod Affinity vs Pod Anti-Affinity',
+    paragraphs: [
+      'Kubernetes allows scheduling decisions based on labels of *other* Pods that are already running on a node, rather than labels of the Node itself.',
+      '1. **Pod Affinity**: Tells the scheduler to place a new Pod on the same topology (e.g., same Node or Availability Zone) as pods matching a specific label. This reduces network latency for microservices that talk frequently.',
+      '2. **Pod Anti-Affinity**: Tells the scheduler *never* to schedule a Pod on a node that already runs a pod with matching labels. This prevents a single node failure from taking down all replicas of a service (HA).'
+    ]
+  },
+  liveDemo: {
+    type: 'k8s-pod-affinity-demo',
+    title: 'Pod Affinity & Anti-Affinity Grid',
+    description: 'Deploy Backend and Redis replicas. Apply Affinity (place Backend near Redis) or Anti-Affinity (spread Backend across nodes) and simulate Node failures to check Availability.'
+  },
+  codeBlock: {
+    language: 'yaml',
+    filename: 'pod-affinity.yaml',
+    code: 'apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: backend-deployment\nspec:\n  replicas: 3\n  template:\n    spec:\n      affinity:\n        podAntiAffinity:\n          requiredDuringSchedulingIgnoredDuringExecution:\n            - labelSelector:\n                matchExpressions:\n                  - key: app\n                    operator: In\n                    values:\n                      - backend\n              topologyKey: "kubernetes.io/hostname"'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'UserFriends',
+    analogy: 'The Hostel Roommates (👬 Best Friends = Pod Affinity, 🚫 Rivals/Competing Teams = Pod Anti-Affinity. You want best friends in the same room to cooperate easily (low latency), but you separate competing players to different rooms to balance risk so a single room conflict doesn\'t ruin the team!)',
+    traditional: 'Writing bash scripts that parse docker ps outputs on various hosts, calculating topology splits, and executing run commands manually to prevent overlapping.',
+    reactWay: 'React State Management (Context API vs Local State): Tightly coupled components share the same Context state (Affinity), while independent decoupled widgets manage their own local state separately to avoid unnecessary re-renders (Anti-Affinity).'
+  }
+},
+{
+  id: 148,
+  slug: 'k8s-configmaps-secrets',
+  title: 'Kubernetes Chronicles: ConfigMaps & Secrets – Configuration Safe Ga Ela Store Cheyyali?',
+  category: 'Kubernetes',
+  difficulty: 'Easy',
+  readTime: '6 mins',
+  description: 'Code oka place... Configuration oka place... Secrets inkoka safe place! Learn ConfigMaps and Secrets in Kubernetes.',
+  language: 'Kubernetes',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 1 – Innovation Labs 🌅\n\nMaya backend application deploy cheyadaniki `deployment.yaml` lo environment values direct passwords tho write chesindhi.\nNext day, developer changes complete chesi Github repository lo push cheyagane database passwords visible aypoyayi.\nMaya: "Sir! DB password public repository lo upload aindi! 😨 Huge problem!"',
+      messageEnglish: 'Scene 1 – Innovation Labs 🌅\n\nMaya deployed the backend application with DB passwords hardcoded in the `deployment.yaml` environment block.\nNext day, the developer pushed changes to Github, and database passwords became public.\nMaya: "Sir! Our DB password is open on a public Github repo! 😨 Huge problem!"'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Sir... Locker key ni locker paina tape chesi secure check logical triggers andukunnattu aindi! 😂',
+      messageEnglish: 'Sir... It\'s like taping the vault key right on top of the locker door! 😂'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Exactly. Storing secrets directly in deployment files is a major security compromise.',
+      messageEnglish: 'Exactly. Storing secrets directly in deployment files is a major security compromise.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 2 – Office Example 🏢\n\nDr. Aryan office analogy target values check coordinates. Reception Notice Board (timings, wifi name, rooms) represents visible info. Manager\'s locked drawer (bank passwords, server API keys) represents restricted access.\nDr. Aryan: "General info can be public, but confidential files must be locked. ConfigMaps and Secrets follow this."\nMaya: "Separate storage places!"',
+      messageEnglish: 'Scene 2 – Office Example 🏢\n\nDr. Aryan explains with an office analogy. The reception notice board (timings, wifi name) represents public info. The manager\'s locked drawer (bank keys, server passwords) represents restricted access.\nDr. Aryan: "General info is public, but confidential files must be locked. ConfigMaps and Secrets follow this."\nMaya: "Separate storage places!"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 3 – ConfigMap 📋\n\nWhiteboard: ConfigMap stores APP_NAME, DB_HOST, PORT, LOG_LEVEL.\nDr. Aryan: "Non-sensitive key-value configurations ConfigMap targets lo external settings check chesi maintain cheyochu."\nMaya: "Database host and logs settings parameters ConfigMap lo untai!"',
+      messageEnglish: 'Scene 3 – ConfigMap 📋\n\nWhiteboard: ConfigMap stores APP_NAME, DB_HOST, PORT, LOG_LEVEL.\nDr. Aryan: "Non-sensitive key-value configurations are stored externally inside ConfigMaps."\nMaya: "So database host, ports, and logs settings go into ConfigMap!"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 4 – Secret 🔐\n\nWhiteboard: Secret stores passwords, API keys, JWT secret. base64 encoding restrict access security bounds.\nByte: "Locker with passcode logical safety! 😂"\nDr. Aryan: "Correct. Restricts unauthorized pod access."',
+      messageEnglish: 'Scene 4 – Secret 🔐\n\nWhiteboard: Secret stores passwords, API keys, JWT secret. It uses base64 encoding and restricts access boundaries.\nByte: "Locker with passcode logical safety! 😂"\nDr. Aryan: "Correct. It restricts unauthorized pod access."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 5 – Pod Reads Configuration ⚙️\n\nPod starts, fetches APP_NAME from ConfigMap, and DB_PASSWORD from Secret. Connects database successfully.\nMaya: "Wow! Code configuration parameters lo absolute keys levi, still backend database successfully connected!"\nDr. Aryan: "Exactly."',
+      messageEnglish: 'Scene 5 – Pod Reads Configuration ⚙️\n\nPod starts, fetches APP_NAME from ConfigMap, and DB_PASSWORD from Secret. It connects to the database successfully.\nMaya: "Wow! There are no hardcoded passwords in our deployment files, yet the backend successfully connected!"\nDr. Aryan: "Exactly."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 6 – Change Without Rebuilding 🔄\n\nChanging LOG_LEVEL: INFO to DEBUG. ConfigMap updated. App restarted. New values load immediately without docker image build cycles.\nMaya: "Docker rebuild and code modifications check without changes updates jarigindi!"\nDr. Aryan: "That is the benefit of external configuration."\nByte: "It\'s like a settings page dashboard! 😂"',
+      messageEnglish: 'Scene 6 – Change Without Rebuilding 🔄\n\nChanging LOG_LEVEL: INFO to DEBUG. ConfigMap is updated, and the App is restarted. New values load immediately without docker image builds.\nMaya: "We updated log levels without rebuilding the docker image or modifying the code!"\nDr. Aryan: "That is the benefit of external configuration."\nByte: "It\'s like a settings page dashboard! 😂"'
+    }
+  ],
+  concept: {
+    title: 'ConfigMaps & Secrets',
+    paragraphs: [
+      'Kubernetes separates configuration artifacts from application code using two primary resource types:',
+      '1. **ConfigMap**: A dictionary of key-value pairs representing non-sensitive parameters (e.g., config files, logs settings, service names).',
+      '2. **Secret**: A secure container for sensitive details (passwords, TLS certificates, auth keys). Secrets are Base64 encoded and restricted by RBAC rules.',
+      '3. **Consumption**: Both ConfigMaps and Secrets can be mounted as directory Volumes inside Pod containers or loaded as environment variables during startup.'
+    ]
+  },
+  liveDemo: {
+    type: 'k8s-configmaps-secrets-demo',
+    title: 'ConfigMaps & Secrets Split Console',
+    description: 'Drag and drop configuration parameters (API Keys, Log Levels, Passwords, etc.) into the correct categories (ConfigMap vs Secret) and run the cluster to check security.'
+  },
+  codeBlock: {
+    language: 'yaml',
+    filename: 'configmap-secret.yaml',
+    code: 'apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: app-config\ndata:\n  LOG_LEVEL: "DEBUG"\n---\napiVersion: v1\nkind: Secret\nmetadata:\n  name: db-secret\ntype: Opaque\ndata:\n  password: YWRtaW5AMTIz'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Key',
+    analogy: 'The Notice Board & Locker (📋 Notice Board = ConfigMap, 🔐 Locker Drawer = Secret, 👨💻 Employee = Pod. Pod reads public info from Notice Board and sensitive passwords from the Locker Drawer. Staff can change notice board items without rebuilding the office!)',
+    traditional: 'Hardcoding environment values inside dockerfiles or database configuration code and committing them to git repositories.',
+    reactWay: 'React Environments: `.env.local` containing local settings (ConfigMap) vs server-side API Secrets stored in hosting platforms (Vercel/Netlify environments) which are never sent to the browser.'
+  }
+},
+{
+  id: 149,
+  slug: 'k8s-rolling-updates',
+  title: 'Kubernetes Chronicles: Rolling Updates & Rollbacks – Zero Downtime Deployments',
+  category: 'Kubernetes',
+  difficulty: 'Medium',
+  readTime: '7 mins',
+  description: 'Application ni update cheyyali... Kaani users ki downtime undakudadhu! Learn Rolling Updates and Rollback strategies.',
+  language: 'Kubernetes',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 1 – Innovation Labs 🌅\n\nMaya backend v1.0 production deploy successfully coordinates checklist run chesindhi. Developer "v2.0 features ready!" anagane, Maya patha pods delete chesi cottha version push chesindi. 5 seconds website down 503 error status aindi.\nMaya: "Sir! Updated successfully, but website 5 seconds completely down ayyindhi! 😨"',
+      messageEnglish: 'Scene 1 – Innovation Labs 🌅\n\nMaya successfully deployed backend v1.0. When the developer announced "v2.0 is ready!", Maya deleted the old pods and pushed the new ones. There was a 5-second downtime with 503 errors.\nMaya: "Sir! It updated successfully, but the website went completely offline for 5 seconds! 😨"'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Sir... Shop paint chesthunnaru ani door locks locked updates chesthu, user flow completely bypass chesaru! 😂',
+      messageEnglish: 'Sir... It\'s like closing the shop door on customers just to paint the walls! 😂'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Production clusters lo ala absolute deletion cheyoddu... You must use Rolling Updates to achieve zero downtime.',
+      messageEnglish: 'You shouldn\'t do that in production... You must use Rolling Updates to achieve zero downtime.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 2 – Restaurant Renovation Example 🍽️\n\nDr. Aryan restaurant analogy. 10 tables unna cafeteria loop check. Option 1: Close restaurant fully (loss). Option 2: Renovate Table-1 first, keeping other tables running. Customers never stop coming.\nMaya: "Table by table replace chestham!"',
+      messageEnglish: 'Scene 2 – Restaurant Renovation Example 🍽️\n\nDr. Aryan shares the restaurant analogy. A restaurant with 10 tables needs renovation. Option 1: Close the entire restaurant (huge loss). Option 2: Renovate Table-1 first, keeping the other 9 tables open. Customers never stop coming.\nMaya: "Ah! We replace them table by table!"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 3 – Rolling Update 🔄\n\nWhiteboard: Version v1 with 4 Pods. Upgrading to v2: Pod-1 is updated to v2 first, checked healthy, then Pod-2 follows, keeping capacity alive.\nMaya: "Anni old pods okesari delete avvatledhu!"\nByte: "Shift-wise replacement! 😂"',
+      messageEnglish: 'Scene 3 – Rolling Update 🔄\n\nWhiteboard: Version v1 with 4 Pods. Upgrading to v2: Pod-1 is updated to v2 first, checked healthy, then Pod-2 follows, keeping capacity alive.\nMaya: "So we never delete all old pods at once!"\nByte: "Shift-wise duty! 😂"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 4 – Zero Downtime ⚡\n\nTraffic flows to both v1 and v2 during transition. Requests never drop. Website stays online.\nMaya: "Users update jarigindhi ani kanipetti coordinate cheyaleru, everything smooth!"\nDr. Aryan: "That is Zero Downtime."',
+      messageEnglish: 'Scene 4 – Zero Downtime ⚡\n\nTraffic flows to both v1 and v2 during transition. Requests never drop. Website stays online.\nMaya: "Users won\'t even notice the upgrade happening. Everything is so smooth!"\nDr. Aryan: "That is Zero Downtime."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 5 – Bad Deployment ❌\n\nDeveloper bug introduce chesadu v2.0 lo. Users gets 500 internal server error log trace targets.\nMaya: "Sir! v2 has a major bug! Users are experiencing error logs!"\nDr. Aryan: "No need to panic. We can rollback immediately."',
+      messageEnglish: 'Scene 5 – Bad Deployment ❌\n\nDeveloper introduced a bug in v2.0. Users are hitting 500 internal server errors.\nMaya: "Sir! v2 has a major bug! Users are experiencing error logs!"\nDr. Aryan: "No need to panic. We can rollback immediately."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 6 – Rollback ⏪\n\nCommand executed: `kubectl rollout undo deployment backend`. Reverts v2 back to v1. App health restored.\nMaya: "Awesome! Previous stable version automatic ga restore ayindi!"\nDr. Aryan: "Deployment revisions track chesthundi, undo button possible!"\nByte: "Undo button for servers! 😂"',
+      messageEnglish: 'Scene 6 – Rollback ⏪\n\nCommand executed: `kubectl rollout undo deployment backend`. Reverts v2 back to v1. App health restored.\nMaya: "Awesome! The previous stable version is automatically restored!"\nDr. Aryan: "Deployment revisions are tracked, making undoing deployments easy!"\nByte: "Undo button for servers! 😂"'
+    }
+  ],
+  concept: {
+    title: 'Rolling Updates & Rollbacks',
+    paragraphs: [
+      '1. **Rolling Update Strategy**: Kubernetes replaces old replicas with new ones incrementally. By default, it uses a RollingUpdate strategy configured with `maxUnavailable` (how many pods can be down during transition) and `maxSurge` (how many extra pods can be created above the desired count).',
+      '2. **Zero Downtime**: Active traffic is dynamically routed to both old and new pods as they become ready, ensuring that services remain responsive throughout the release.',
+      '3. **Rollback History**: Every change to a deployment\'s pod template creates a new revision in the rollout history. If issues arise, `kubectl rollout undo` lets operators rollback to a previous working revision instantly.'
+    ]
+  },
+  liveDemo: {
+    type: 'k8s-rolling-updates-demo',
+    title: 'Zero Downtime Deployment Sandbox',
+    description: 'Deploy v1 replicas. Trigger v2 update or roll out a Buggy update and practice Rollback to restore stability.'
+  },
+  codeBlock: {
+    language: 'yaml',
+    filename: 'rolling-update.yaml',
+    code: 'apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: backend-deployment\nspec:\n  replicas: 4\n  strategy:\n    type: RollingUpdate\n    rollingUpdate:\n      maxSurge: 1\n      maxUnavailable: 0\n  template:\n    spec:\n      containers:\n        - name: web\n          image: backend:v2.0'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Undo',
+    analogy: 'The Restaurant Table Renovation (🍽️ Restaurant = App, 🪑 Tables = Pods, 🛠️ Renovation = Deployment. If you close the entire restaurant, you lose business (Downtime). If you renovate one table at a time, guests sit at the other tables. If the new table breaks, you put the old table back immediately!)',
+    traditional: 'Shutting down server processes, replacing binary executables, and manually starting the server, leading to 5-10 minutes of downtime for every release.',
+    reactWay: 'React Router / Component Lazy Loading: Dynamically rendering new views. Re-rendering a single component when state changes without page reloads, keeping the rest of the layout fully interactive (Zero downtime UI updates).'
+  }
+},
+{
+  id: 150,
+  slug: 'k8s-probes',
+  title: 'Kubernetes Chronicles: Startup Probe, Liveness Probe & Readiness Probe – Kubernetes Health Check System',
+  category: 'Kubernetes',
+  difficulty: 'Medium',
+  readTime: '8 mins',
+  description: 'Running ante Healthy ani kaadhu... Kubernetes verify chesthundhi. Learn the three probe types that keep your applications truly healthy.',
+  language: 'Kubernetes',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 1 – Innovation Labs 🌅\n\nMaya backend application deploy chesindhi. `kubectl get pods` lo STATUS "Running ✅" ani chupisthundhi. Kaani users website open chesthe "Loading... Loading..." matrame kanipinchindhi. Application respond avvatledhu.\nMaya: "Sir... Pod Running ani chupisthundhi... Kaani application work cheyyatledhu!"',
+      messageEnglish: 'Scene 1 – Innovation Labs 🌅\n\nMaya deployed the backend application. `kubectl get pods` shows STATUS as "Running ✅". But when users open the website, they only see "Loading... Loading..." The application is not responding.\nMaya: "Sir... The Pod says Running... But the application isn\'t working!"'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Sir... Student class lo unnadu... Kaani nidrapothunnadu! 😂',
+      messageEnglish: 'Sir... The student is sitting in class... But he\'s fast asleep! 😂'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Exactly. Running ante Healthy ani kaadhu. Kubernetes application health ni Probes dvara verify chesthundhi.',
+      messageEnglish: 'Exactly. Running does not mean Healthy. Kubernetes verifies application health through Probes.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 2 – Hospital Example 🏥\n\nDr. Aryan hospital analogy. Doctor patient face chusi healthy ani cheppadu? Ledhu – Pulse check, BP check, Temperature check chestharu.\nDr. Aryan: "Kubernetes kuda alane application ni test chesthundhi. Running ≠ Healthy."',
+      messageEnglish: 'Scene 2 – Hospital Example 🏥\n\nDr. Aryan uses a hospital analogy. Does a doctor say a patient is healthy just by looking at their face? No – they check pulse, BP, and temperature.\nDr. Aryan: "Kubernetes tests the application the same way. Running ≠ Healthy."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 3 – Startup Probe 🚀\n\nApplication boot avvadaniki 40 seconds paduthundhi. Startup Probe lekunda Kubernetes "No Response" ani restart chesthundhi – infinite loop!\nMaya: "Application complete ga start avvakundane restart chesthundhi!"\nDr. Aryan: "Anduke Startup Probe. Application boot avvaka varaku wait chesthundhi."',
+      messageEnglish: 'Scene 3 – Startup Probe 🚀\n\nThe application takes 40 seconds to boot. Without a Startup Probe, Kubernetes sees "No Response" and restarts it – infinite loop!\nMaya: "It restarts before the application even finishes starting!"\nDr. Aryan: "That\'s why we use the Startup Probe. It waits until the app finishes booting."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 4 – Liveness Probe ❤️\n\nApplication 2 hours tarvatha hang ayyindhi. Running status undhi kaani respond avvatledhu. Liveness Probe health check fails – Kubernetes automatically restarts the pod.\nMaya: "Automatic restart!"\nByte: "Phone hang ayithe restart chestham kada! 😂"',
+      messageEnglish: 'Scene 4 – Liveness Probe ❤️\n\nThe application hangs after 2 hours. Running status is shown but it doesn\'t respond. Liveness Probe health check fails – Kubernetes automatically restarts the pod.\nMaya: "Automatic restart!"\nByte: "Just like restarting a hung phone! 😂"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 5 – Readiness Probe 🚪\n\nApplication start ayyindhi kaani Database connection inka establish avvaledhu. Readiness Probe lekunda users ki errors vasthayyi. Readiness Probe tho: "Ready? No → Don\'t Send Traffic. Database Connected → Ready? Yes → Receive Traffic ✅"\nMaya: "Application ready ayyaka matrame users ni allow chesthundhi!"',
+      messageEnglish: 'Scene 5 – Readiness Probe 🚪\n\nThe application started but the database connection hasn\'t been established yet. Without Readiness Probe, users would get errors. With Readiness Probe: "Ready? No → Don\'t Send Traffic. Database Connected → Ready? Yes → Receive Traffic ✅"\nMaya: "It only allows users after the application is truly ready!"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 6 – Three Probes Together 🔗\n\nWhiteboard: Application Starts → Startup Probe → Application Running → Liveness Probe → Application Ready → Readiness Probe → Receive Users.\nMaya: "Startup... Liveness... Readiness... Moodu different jobs chesthunnayi!"\nDr. Aryan: "Perfect understanding."',
+      messageEnglish: 'Scene 6 – Three Probes Together 🔗\n\nWhiteboard: Application Starts → Startup Probe → Application Running → Liveness Probe → Application Ready → Readiness Probe → Receive Users.\nMaya: "Startup... Liveness... Readiness... All three do different jobs!"\nDr. Aryan: "Perfect understanding."'
+    }
+  ],
+  concept: {
+    title: 'Startup, Liveness & Readiness Probes',
+    paragraphs: [
+      '1. **Startup Probe**: Checks whether the application has finished starting. Essential for slow-booting apps (Spring Boot, .NET). Without it, Kubernetes may restart containers before they finish initializing.',
+      '2. **Liveness Probe**: Checks whether the application is still alive and responsive. If the probe fails repeatedly, Kubernetes restarts the container automatically to recover from deadlocks or hangs.',
+      '3. **Readiness Probe**: Checks whether the application is ready to receive traffic. If it fails, the Pod continues running but the Service temporarily stops routing requests to it until it becomes ready again.',
+      '4. **Probe Flow**: Startup Probe runs first (boot phase) → Liveness Probe monitors continuously (alive check) → Readiness Probe gates traffic (ready to serve).'
+    ]
+  },
+  liveDemo: {
+    type: 'k8s-probes-demo',
+    title: 'Kubernetes Health Probe Simulator',
+    description: 'Match real-world application scenarios to the correct probe type, simulate probe failures, and watch Kubernetes respond with restarts or traffic gating.'
+  },
+  codeBlock: {
+    language: 'yaml',
+    filename: 'probes-config.yaml',
+    code: 'apiVersion: v1\nkind: Pod\nmetadata:\n  name: backend-pod\nspec:\n  containers:\n    - name: backend\n      image: backend:v2.0\n      startupProbe:\n        httpGet:\n          path: /healthz\n          port: 8080\n        failureThreshold: 30\n        periodSeconds: 2\n      livenessProbe:\n        httpGet:\n          path: /healthz\n          port: 8080\n        initialDelaySeconds: 5\n        periodSeconds: 10\n      readinessProbe:\n        httpGet:\n          path: /ready\n          port: 8080\n        periodSeconds: 5'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Heartbeat',
+    analogy: 'The Hospital Health Check System (👶 Startup Probe = Baby\'s first health check after birth, ❤️ Liveness Probe = Patient pulse check – still alive?, 🚪 Readiness Probe = Doctor\'s permission – visitors can now meet the patient. Each probe serves a different medical purpose at a different stage!)',
+    traditional: 'Manually SSH-ing into servers, running health check scripts, and restarting crashed processes by hand with no automated recovery.',
+    reactWay: 'React Component Lifecycle: componentDidMount (Startup Probe – component mounted?), shouldComponentUpdate (Liveness Probe – component still responsive?), componentDidUpdate with loading states (Readiness Probe – data fetched and ready to render?).'
+  }
+},
+{
+  id: 151,
+  slug: 'k8s-prometheus-grafana',
+  title: 'Kubernetes Chronicles: Prometheus & Grafana – Kubernetes Monitoring Made Simple',
+  category: 'Kubernetes',
+  difficulty: 'Medium',
+  readTime: '8 mins',
+  description: 'Application run avvadam saripodhu... Adhi ela perform chesthundho continuously monitor cheyyali. Learn Prometheus metrics collection, Grafana dashboards, and Alertmanager.',
+  language: 'Kubernetes',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 1 – Innovation Labs 🌅\n\nMorning 9 AM. Production cluster lo 15 Pods Running ✅. Everything normal. Lunch time tarvatha users complain: "Website chaala slow ga undhi!" Maya terminal open chesindhi – `kubectl get pods` – All Pods Running ✅.\nMaya: "Sir... Pods Running ani chupisthunnayi... Mari application slow enduku?"',
+      messageEnglish: 'Scene 1 – Innovation Labs 🌅\n\nMorning 9 AM. 15 Pods Running ✅ in the production cluster. Everything normal. After lunch, users complain: "Website is very slow!" Maya opens the terminal – `kubectl get pods` – All Pods Running ✅.\nMaya: "Sir... Pods show Running... Then why is the application slow?"'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Sir... Car start ayyindhi... Kaani petrol almost aipoyindhi! 😂',
+      messageEnglish: 'Sir... The car started... But the fuel tank is almost empty! 😂'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Running status okkate saripodhu... Performance monitor cheyyali. Application ki kuda health metrics untayi – CPU, Memory, Requests, Errors, Latency.',
+      messageEnglish: 'Running status alone is not enough... You must monitor performance. Applications also have health metrics – CPU, Memory, Requests, Errors, Latency.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 2 – Fitness Band Example ⌚\n\nDr. Aryan smartwatch chupisthadu – Heart Rate, Steps, Sleep, Calories. Watch time matrame chupisthundha? Ledhu, health metrics kuda chupisthundhi.\nDr. Aryan: "Application ki kuda health metrics untayi – CPU, Memory, Requests, Errors, Latency."',
+      messageEnglish: 'Scene 2 – Fitness Band Example ⌚\n\nDr. Aryan shows his smartwatch – Heart Rate, Steps, Sleep, Calories. Does a watch only show time? No, it also shows health metrics.\nDr. Aryan: "Applications also have health metrics – CPU, Memory, Requests, Errors, Latency."'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 3 – Prometheus 📡\n\nPrometheus continuously cluster ni observe chesthundhi. Pods nunchi CPU (45%), Memory (1.2 GB), Requests (250/sec) collect chesi store chesthundhi.\nMaya: "Ante data collector!"\nByte: "Attendance register! 😂"',
+      messageEnglish: 'Scene 3 – Prometheus 📡\n\nPrometheus continuously observes the cluster. It collects CPU (45%), Memory (1.2 GB), Requests (250/sec) from Pods and stores them.\nMaya: "So it\'s a data collector!"\nByte: "An attendance register! 😂"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 4 – Grafana 📊\n\nDr. Aryan beautiful dashboard open chesadu – CPU Graph, Memory Graph, Requests/sec, Error Rate. Graphs automatic ga update avuthunnayi!\nMaya: "Wow! Grafana Prometheus data ni beautiful dashboards ga chupisthundhi!"',
+      messageEnglish: 'Scene 4 – Grafana 📊\n\nDr. Aryan opens a beautiful dashboard – CPU Graph, Memory Graph, Requests/sec, Error Rate. Graphs update automatically in real-time!\nMaya: "Wow! Grafana visualizes Prometheus data as beautiful dashboards!"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 5 – Alert System 🚨\n\nCPU suddenly 95% 🔥! Prometheus rule: IF CPU > 90% → Send Alert. Slack, Email, PagerDuty ki alerts vachhayi.\nMaya: "Problem users cheppe mundhe alert vachindhi!"\nByte: "Smoke detector! 😂"',
+      messageEnglish: 'Scene 5 – Alert System 🚨\n\nCPU suddenly hits 95% 🔥! Prometheus rule: IF CPU > 90% → Send Alert. Alerts go to Slack, Email, PagerDuty.\nMaya: "The alert came before users even complained!"\nByte: "A smoke detector! 😂"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 6 – Root Cause Analysis 🔍\n\nGrafana dashboard: CPU 95%, Memory 40%, Requests 12,000/sec, Errors 0%. Metrics combine chesthe traffic spike valla CPU increase ayyindhi ani ardham avuthundhi. HPA new pods create chesindhi → CPU 45% ✅.\nMaya: "Monitoring valla exact problem telisindhi!"',
+      messageEnglish: 'Scene 6 – Root Cause Analysis 🔍\n\nGrafana dashboard: CPU 95%, Memory 40%, Requests 12,000/sec, Errors 0%. Combining the metrics reveals a traffic spike caused the CPU increase. HPA creates new pods → CPU drops to 45% ✅.\nMaya: "Monitoring revealed the exact problem!"'
+    }
+  ],
+  concept: {
+    title: 'Prometheus & Grafana Monitoring',
+    paragraphs: [
+      '1. **Prometheus**: A monitoring system that periodically scrapes metrics from Kubernetes components and applications. It collects CPU usage, Memory usage, Request count, Error rate, and Custom Application Metrics.',
+      '2. **Grafana**: Visualizes metrics collected by Prometheus through live dashboards, charts, alert visualizations, and team-specific dashboards.',
+      '3. **Alertmanager**: Sends notifications when predefined conditions are met (e.g., High CPU, Pod Down, High Error Rate, Low Disk Space) via Slack, Email, or PagerDuty.',
+      '4. **Monitoring Flow**: Pods → Prometheus (scrape metrics) → Metrics Database → Grafana (visualize dashboards). Alerts: CPU > 90% → Prometheus → Alertmanager → Slack/Email notification.'
+    ]
+  },
+  liveDemo: {
+    type: 'k8s-monitoring-demo',
+    title: 'Prometheus & Grafana Monitoring Dashboard',
+    description: 'Diagnose real-world cluster issues using live metrics. Identify root causes like traffic spikes or memory leaks and trigger corrective actions.'
+  },
+  codeBlock: {
+    language: 'yaml',
+    filename: 'prometheus-alert-rule.yaml',
+    code: 'apiVersion: monitoring.coreos.com/v1\nkind: PrometheusRule\nmetadata:\n  name: cpu-alert\nspec:\n  groups:\n    - name: cpu-alerts\n      rules:\n        - alert: HighCpuUsage\n          expr: avg(rate(container_cpu_usage_seconds_total[5m])) > 0.9\n          for: 2m\n          labels:\n            severity: critical\n          annotations:\n            summary: \"CPU usage above 90%\"\n            description: \"Pod {{ $labels.pod }} CPU is at {{ $value }}\"'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'ChartLine',
+    analogy: 'The Fitness Band & Health App (⌚ Fitness Band = Prometheus – continuously collects body metrics, 📱 Health App = Grafana – displays beautiful graphs and trends, 🚨 Emergency Alert = Alertmanager – sends SOS when vitals are critical. Together they form a complete health monitoring system!)',
+    traditional: 'Manually SSH-ing into servers, running `top` or `htop`, and visually scanning CPU/Memory values with no historical data or automated alerts.',
+    reactWay: 'React DevTools Profiler: Recording component render times (Prometheus collecting metrics), visualizing flame graphs and ranked charts (Grafana dashboards), and React StrictMode warnings for performance issues (Alertmanager notifications).'
+  }
+},
+{
+  id: 152,
+  slug: 'k8s-logging',
+  title: 'Kubernetes Chronicles: Kubernetes Logging – Finding the Real Story Behind Every Error',
+  category: 'Kubernetes',
+  difficulty: 'Medium',
+  readTime: '7 mins',
+  description: 'Monitoring tells you that something is wrong. Logs tell you what happened and why it happened. Learn kubectl logs, --previous, and centralized logging using EFK stack.',
+  language: 'Kubernetes',
+  story: [
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 1 – Innovation Labs 🌅\n\nMidnight 2:30 AM. Maya phone ki alert vachindhi – 🚨 Backend Pod Restarted. She immediately laptop open chesindhi – `kubectl get pods` – Status: Running ✅. CPU & Memory normal.\nMaya: "Sir... Pod Running lo undhi... CPU normal... Memory normal... Mari restart enduku ayyindhi?"',
+      messageEnglish: 'Scene 1 – Innovation Labs 🌅\n\nMidnight 2:30 AM. Maya gets an alert on her phone – 🚨 Backend Pod Restarted. She immediately opens her laptop – `kubectl get pods` – Status: Running ✅. CPU and Memory are normal.\nMaya: "Sir... The Pod is Running... CPU and Memory are normal... Then why did it restart?"'
+    },
+    {
+      character: 'Junior Developer',
+      nameTelugu: 'Byte',
+      nameEnglish: 'Byte Robot',
+      messageTelugu: 'Sir... Crime jarigindhi... Kaani criminal escape ayyadu! 😂',
+      messageEnglish: 'Sir... A crime has occurred... But the criminal has escaped! 😂'
+    },
+    {
+      character: 'Team Lead',
+      nameTelugu: 'Dr. Aryan',
+      nameEnglish: 'Dr. Aryan',
+      messageTelugu: 'Crime scene ki veldham... Logs open cheyyi. Logs real story chepthayi.',
+      messageEnglish: 'Let\'s visit the crime scene... Open the logs. Logs tell the real story.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 2 – CCTV Camera Example 🎥\n\nDr. Aryan Maya ni shopping mall ki theeskelladu. Mall lo glass break ayyindhi. Manager CCTV room ki velli video rewind chesthe exact ga evaru glass break chesaro telisindhi.\nDr. Aryan: "Glass break ayyindhi ani security alert cheppindhi (Monitoring)... Kaani evaru break chesaro CCTV cheppindhi (Logs)!"',
+      messageEnglish: 'Scene 2 – CCTV Camera Example 🎥\n\nDr. Aryan takes Maya to a shopping mall. A glass panel is broken. The manager rewinds the video in the CCTV room to find exactly who broke it.\nDr. Aryan: "The security alarm warned that a glass broke (Monitoring)... But the CCTV recording showed exactly who did it (Logs)!"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 3 – kubectl logs 🖥️\n\nMaya logs check chesindhi: `kubectl logs backend-7fd9c`. Screen meedha output: Application Started, Database Connected, Unhandled Exception – NullReferenceException ❌!\nMaya: "Sir! Exact error dorikindhi!"\nByte: "Confession letter! 😂"',
+      messageEnglish: 'Scene 3 – kubectl logs 🖥️\n\nMaya checks the logs: `kubectl logs backend-7fd9c`. Output: Application Started, Database Connected, Unhandled Exception – NullReferenceException ❌!\nMaya: "Sir! We found the exact error!"\nByte: "A confession letter! 😂"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 4 – Previous Container Logs 🔄\n\nPod restart ayyaka default logs clean aipoyi current logs lo "Application Started" matrame untundhi.\nDr. Aryan: "Run `kubectl logs backend-7fd9c --previous`."\nOutput: Unhandled Exception – OutOfMemoryException ❌.\nMaya: "Wow! Previous container logs kuda choodochaa!"',
+      messageEnglish: 'Scene 4 – Previous Container Logs 🔄\n\nAfter a Pod restarts, default logs are cleared and only current logs like "Application Started" show up.\nDr. Aryan: "Run `kubectl logs backend-7fd9c --previous`."\nOutput: Unhandled Exception – OutOfMemoryException ❌.\nMaya: "Wow! We can view previous container logs too!"'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 5 – Multiple Pods & Central Logging 🌐\n\nProduction environment lo multiple pods run avuthunte prathi single pod logs individual ga choodadam impossible. Centralized logging system cluster total logs ni single place ki theesthundhi.',
+      messageEnglish: 'Scene 5 – Multiple Pods & Central Logging 🌐\n\nIn a production environment running multiple pods, viewing each pod\'s logs individually is impossible. A centralized logging system aggregate logs from all pods into a single place.'
+    },
+    {
+      character: 'Narration',
+      messageTelugu: '📍 Scene 6 – EFK Stack 🥞\n\nDr. Aryan EFK stack whiteboard sketch vesadu: Fluentd logs collect chesthundhi, Elasticsearch store/index chesthundhi, Kibana dashboard dashboard lo search capability provide chesthundhi. Kibana lo "NullReferenceException" query type chesi click cheyagane immediately results dashboard lo display ayyayi!\nByte: "Google for logs! 😂"',
+      messageEnglish: 'Scene 6 – EFK Stack 🥞\n\nDr. Aryan draws the EFK stack on the whiteboard: Fluentd collects logs, Elasticsearch stores and indexes them, and Kibana provides search dashboards. Typing "NullReferenceException" in Kibana instantly displays matching results!\nByte: "Google for logs! 😂"'
+    }
+  ],
+  concept: {
+    title: 'Kubernetes Logging (kubectl logs & EFK Stack)',
+    paragraphs: [
+      '1. **Why Logs?**: Monitoring tells you **that** something is wrong (alarm). Logs tell you **what** happened and **why** it happened (CCTV recording), which is crucial for debugging and root cause analysis.',
+      '2. **kubectl logs**: Displays the stdout/stderr logs from a container. Use `--previous` or `-p` to view logs from the previous instance of a crashed container. Use `-f` to follow logs live.',
+      '3. **Centralized Logging (EFK Stack)**: Collects logs from all nodes and pods into a single central search store.',
+      '4. **EFK Components**: **Fluentd/Fluent Bit** (collector daemon running on nodes) → **Elasticsearch** (scalable index and search database) → **Kibana** (visual query interface to search and analyze millions of log lines).'
+    ]
+  },
+  liveDemo: {
+    type: 'k8s-logging-demo',
+    title: 'Kubernetes Log Search & Troubleshooting Simulator',
+    description: 'Diagnose application crashes using kubectl logs, inspect previous container crashes, and use Kibana query search to trace errors across multiple pods.'
+  },
+  codeBlock: {
+    language: 'bash',
+    filename: 'logging-commands.sh',
+    code: '# View logs of a pod\nkubectl logs backend-7fd9c\n\n# View logs of the previous crashed container\nkubectl logs backend-7fd9c --previous\n\n# Follow logs in real-time\nkubectl logs -f backend-7fd9c\n\n# View logs of a specific container inside multi-container pod\nkubectl logs backend-7fd9c -c api-gateway'
+  },
+  memoryTrick: {
+    fontAwesomeIcon: 'Video',
+    analogy: 'The Shopping Mall CCTV (🚨 Monitoring = Security Alarm system – tells you a theft occurred, 🎥 Logs = CCTV Footage – reveals exactly who stole the item and how, 🔍 Kibana = Security Control Room Search – allows searching footage across 100 cameras instantly). Together, they keep the cluster secure!',
+    traditional: 'Manually logging into servers, running `tail -f /var/log/nginx/error.log` or copying raw log files using `scp` to local machine to run regex searches.',
+    reactWay: 'React Error Boundaries: Capturing javascript crashes using `componentDidCatch` (collecting log) and sending the error stack trace to Sentry or LogRocket (Centralized Log database).'
+  }
 }
 ];

@@ -228,6 +228,90 @@ function LiveDemo({ type }) {
       return <AiContextDemo />;
     case 'ai-embeddings-demo':
       return <AiEmbeddingsDemo />;
+    case 'ai-rag-demo':
+      return <AiRagDemo />;
+    case 'ai-mcp-demo':
+      return <AiMcpDemo />;
+    case 'ai-agents-demo':
+      return <AiAgentsDemo />;
+    case 'ai-pipeline-demo':
+      return <AiPipelineDemo />;
+    case 'ai-prompt-demo':
+      return <AiPromptDemo />;
+    case 'ai-roles-demo':
+      return <AiRolesDemo />;
+    case 'ai-memory-demo':
+      return <AiMemoryDemo />;
+    case 'git-vs-github-demo':
+      return <GitVsGithubDemo />;
+    case 'git-dotgit-demo':
+      return <GitDotgitDemo />;
+    case 'git-objects-demo':
+      return <GitObjectsDemo />;
+    case 'git-branches-demo':
+      return <GitBranchesDemo />;
+    case 'git-merge-demo':
+      return <GitMergeDemo />;
+    case 'git-rebase-demo':
+      return <GitRebaseDemo />;
+    case 'git-cherrypick-demo':
+      return <GitCherryPickDemo />;
+    case 'git-stash-demo':
+      return <GitStashDemo />;
+    case 'git-reset-revert-demo':
+      return <GitResetRevertDemo />;
+    case 'git-remote-demo':
+      return <GitRemoteDemo />;
+    case 'docker-missing-ingredient-demo':
+      return <DockerMissingIngredientDemo />;
+    case 'docker-blueprint-demo':
+      return <DockerBlueprintDemo />;
+    case 'docker-recipe-demo':
+      return <DockerRecipeDemo />;
+    case 'docker-layer-demo':
+      return <DockerLayerDemo />;
+    case 'docker-hub-demo':
+      return <DockerHubDemo />;
+    case 'docker-volume-demo':
+      return <DockerVolumeDemo />;
+    case 'docker-mounts-demo':
+      return <DockerMountsDemo />;
+    case 'docker-network-demo':
+      return <DockerNetworkDemo />;
+    case 'docker-ports-demo':
+      return <DockerPortsDemo />;
+    case 'docker-compose-demo':
+      return <DockerComposeDemo />;
+    case 'k8s-intro-demo':
+      return <K8sIntroDemo />;
+    case 'k8s-architecture-demo':
+      return <K8sArchitectureDemo />;
+    case 'k8s-pod-builder-demo':
+      return <K8sPodBuilderDemo />;
+    case 'k8s-deployment-demo':
+      return <K8sDeploymentDemo />;
+    case 'k8s-service-demo':
+      return <K8sServiceDemo />;
+    case 'k8s-ingress-demo':
+      return <K8sIngressDemo />;
+    case 'k8s-hpa-demo':
+      return <K8sHpaDemo />;
+    case 'k8s-scheduler-demo':
+      return <K8sSchedulerDemo />;
+    case 'k8s-node-affinity-demo':
+      return <K8sNodeAffinityDemo />;
+    case 'k8s-pod-affinity-demo':
+      return <K8sPodAffinityDemo />;
+    case 'k8s-configmaps-secrets-demo':
+      return <K8sConfigMapsSecretsDemo />;
+    case 'k8s-rolling-updates-demo':
+      return <K8sRollingUpdatesDemo />;
+    case 'k8s-probes-demo':
+      return <K8sProbesDemo />;
+    case 'k8s-monitoring-demo':
+      return <K8sMonitoringDemo />;
+    case 'k8s-logging-demo':
+      return <K8sLoggingDemo />;
     default:
       return null;
   }
@@ -18989,6 +19073,9901 @@ function AiEmbeddingsDemo() {
     </div>
   );
 }
+
+// 111. AI RAG Demo (Episode 111)
+function AiRagDemo() {
+  const [pipelineMode, setPipelineMode] = useState('with-rag'); // 'no-rag' or 'with-rag'
+  const [activeStep, setActiveStep] = useState('1-question'); // '1-question', '2-retrieval', '3-generation'
+  const [selectedQuestion, setSelectedQuestion] = useState('How many casual leaves do employees get?');
+  const [typingOutput, setTypingOutput] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
+  const [log, setLog] = useState('Select pipeline mode and click simulate to run RAG.');
+
+  const questionsPool = [
+    {
+      q: 'How many casual leaves do employees get?',
+      source: 'LeavePolicy.pdf (Page 18)',
+      chunk: 'Section 4.1: Standard leaves allocation provides 15 days of casual leaves annually.',
+      answer: 'Based on our LeavePolicy.pdf (Page 18), employees are allocated 15 days of casual leaves annually.'
+    },
+    {
+      q: 'What is our refund client cycle timeframe?',
+      source: 'RefundPolicy.pdf (Page 6)',
+      chunk: 'Section 1.2: Client refunds are processed within 14 business days of initial approval.',
+      answer: 'According to RefundPolicy.pdf (Page 6), client refunds are processed within 14 business days.'
+    }
+  ];
+
+  const currentQObj = questionsPool.find(item => item.q === selectedQuestion) || questionsPool[0];
+
+  const triggerSimulation = () => {
+    setIsTyping(true);
+    setTypingOutput('');
+    let idx = 0;
+
+    let targetAnswer = '';
+    if (pipelineMode === 'no-rag') {
+      targetAnswer = 'I do not possess that private company knowledge in my training dataset. I do not know.';
+    } else {
+      targetAnswer = currentQObj.answer;
+    }
+
+    setLog(`Starting simulation in ${pipelineMode} mode. Generating answer...`);
+
+    const interval = setInterval(() => {
+      if (idx < targetAnswer.length) {
+        setTypingOutput(prev => prev + targetAnswer.charAt(idx));
+        idx++;
+      } else {
+        clearInterval(interval);
+        setIsTyping(false);
+        setLog(`Answer generation complete.`);
+      }
+    }, 20);
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Configuration Header */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-[#0B0F19] border border-border p-4 rounded-xl">
+        <div>
+          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">1. Pipeline Configuration</label>
+          <div className="flex gap-2">
+            <button
+              onClick={() => { setPipelineMode('with-rag'); setTypingOutput(''); }}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition ${
+                pipelineMode === 'with-rag' ? 'bg-primary text-slate-950 font-bold' : 'bg-slate-900 text-slate-400 border border-slate-800'
+              }`}
+            >
+              📚 RAG (Search + LLM)
+            </button>
+            <button
+              onClick={() => { setPipelineMode('no-rag'); setTypingOutput(''); }}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition ${
+                pipelineMode === 'no-rag' ? 'bg-red-900 text-white font-bold' : 'bg-slate-900 text-slate-400 border border-slate-800'
+              }`}
+            >
+              ❌ No RAG (LLM only)
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">2. Select Question</label>
+          <select
+            value={selectedQuestion}
+            onChange={(e) => { setSelectedQuestion(e.target.value); setTypingOutput(''); }}
+            className="w-full bg-slate-950 border border-slate-900 rounded-lg p-2 text-xs text-white"
+          >
+            {questionsPool.map((item, idx) => (
+              <option key={idx} value={item.q}>{item.q}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* Steps Visualizer */}
+      <div className="flex justify-between items-center bg-slate-950 border border-slate-900 p-2.5 rounded-xl text-xs font-mono">
+        <button 
+          onClick={() => setActiveStep('1-question')} 
+          className={`px-3 py-1 rounded cursor-pointer ${activeStep === '1-question' ? 'bg-slate-800 text-primary font-bold' : 'text-slate-500'}`}
+        >
+          Step 1: Input Question
+        </button>
+        <span className="text-slate-700">➔</span>
+        <button 
+          onClick={() => setActiveStep('2-retrieval')} 
+          className={`px-3 py-1 rounded cursor-pointer ${activeStep === '2-retrieval' ? 'bg-slate-800 text-primary font-bold' : 'text-slate-500'}`}
+          disabled={pipelineMode === 'no-rag'}
+        >
+          Step 2: Retrieval {pipelineMode === 'no-rag' && '(Disabled)'}
+        </button>
+        <span className="text-slate-700">➔</span>
+        <button 
+          onClick={() => setActiveStep('3-generation')} 
+          className={`px-3 py-1 rounded cursor-pointer ${activeStep === '3-generation' ? 'bg-slate-800 text-primary font-bold' : 'text-slate-500'}`}
+        >
+          Step 3: Augment & Generate
+        </button>
+      </div>
+
+      {/* Main Console Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Left Side: Step View */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-2 space-y-4 min-h-[220px]">
+          {activeStep === '1-question' && (
+            <div className="space-y-3">
+              <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">Step 1: Raw Question Input</h4>
+              <p className="text-xs text-slate-400">The employee types a question inside the chatbot interface:</p>
+              <div className="bg-slate-950 border border-slate-900 p-3 rounded-lg font-mono text-xs text-white">
+                "{selectedQuestion}"
+              </div>
+            </div>
+          )}
+
+          {activeStep === '2-retrieval' && (
+            <div className="space-y-3">
+              <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">Step 2: Librarian Semantic Retrieval</h4>
+              <p className="text-xs text-slate-400">The system calculates query embeddings, searches the vector database, and pulls out only the most relevant document chunk:</p>
+              
+              <div className="bg-slate-950 border border-slate-900 p-4 rounded-lg space-y-2">
+                <div className="flex justify-between items-center text-[10px] font-mono text-emerald-400 font-bold border-b border-slate-900 pb-1.5">
+                  <span>📄 {currentQObj.source}</span>
+                  <span>Match Similarity: 94%</span>
+                </div>
+                <p className="text-xs font-mono text-slate-300 leading-relaxed italic">
+                  "{currentQObj.chunk}"
+                </p>
+              </div>
+            </div>
+          )}
+
+          {activeStep === '3-generation' && (
+            <div className="space-y-3">
+              <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">Step 3: Augmented Prompt sent to LLM</h4>
+              <p className="text-xs text-slate-400">This is what is actually sent to the model's context window:</p>
+              <div className="bg-slate-950 border border-slate-900 p-3 rounded-lg font-mono text-[10px] leading-relaxed text-slate-400 space-y-2 max-h-[160px] overflow-y-auto">
+                <div><span className="text-emerald-500 font-bold">[SYSTEM INSTRUCTIONS]</span> Answer the user query strictly using the provided context. If context does not contain the answer, say "I don't know".</div>
+                {pipelineMode === 'with-rag' && (
+                  <div><span className="text-emerald-500 font-bold">[RETRIEVED CONTEXT]</span> "{currentQObj.chunk}"</div>
+                )}
+                <div><span className="text-primary font-bold">[USER QUERY]</span> "{selectedQuestion}"</div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Right Side: LLM Output Terminal */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 md:col-span-1 space-y-4 flex flex-col justify-between">
+          <div className="space-y-3">
+            <div className="flex justify-between items-center">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">LLM Generation Console</span>
+              <span className={`h-2 w-2 rounded-full ${isTyping ? 'bg-amber-500 animate-ping' : 'bg-emerald-500'}`} />
+            </div>
+
+            <div className="bg-slate-950 border border-slate-900 rounded-lg p-3 min-h-[140px] font-mono text-[11px] leading-relaxed">
+              {typingOutput || <span className="text-slate-600 italic">Click run simulation to calculate answer...</span>}
+            </div>
+          </div>
+
+          <button
+            onClick={triggerSimulation}
+            disabled={isTyping}
+            className="w-full py-2.5 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer disabled:opacity-50"
+          >
+            🚀 Run RAG Pipeline Simulation
+          </button>
+        </div>
+      </div>
+
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 112. AI Model Context Protocol Demo (Episode 112)
+function AiMcpDemo() {
+  const [selectedTask, setSelectedTask] = useState('calendar'); // 'calendar', 'github', 'database'
+  const [typingOutput, setTypingOutput] = useState('');
+  const [isSimulating, setIsSimulating] = useState(false);
+  const [log, setLog] = useState('Select a tool task and click Execute to see MCP JSON-RPC messages.');
+
+  const tasksPool = {
+    calendar: {
+      toolName: 'list_meetings',
+      args: { date: '2026-07-19' },
+      rpcResponse: {
+        meetings: [
+          { title: 'Project Status Update', time: '11:00 AM' },
+          { title: 'HR Sync', time: '3:00 PM' }
+        ]
+      },
+      finalAnswer: 'Here are your meetings today: Project Status Update at 11:00 AM and HR Sync at 3:00 PM.'
+    },
+    github: {
+      toolName: 'get_latest_pull_requests',
+      args: { repo: 'code-verse/app' },
+      rpcResponse: {
+        pull_requests: [
+          { id: 104, title: 'feat: Add MCP integration', author: 'junior-dev', status: 'Approved' }
+        ]
+      },
+      finalAnswer: 'I found 1 open Pull Request: "feat: Add MCP integration" (#104) by junior-dev, which is currently Approved.'
+    },
+    database: {
+      toolName: 'query_customer_count',
+      args: { status: 'active' },
+      rpcResponse: {
+        count: 14520,
+        queryTimeMs: 12
+      },
+      finalAnswer: 'We currently have 14,520 active customers registered in the database.'
+    }
+  };
+
+  const currentObj = tasksPool[selectedTask];
+
+  const handleSimulate = () => {
+    setIsSimulating(true);
+    setTypingOutput('');
+    let idx = 0;
+    const targetText = currentObj.finalAnswer;
+
+    setLog(`Sent JSON-RPC request to MCP Server tool "${currentObj.toolName}"...`);
+
+    setTimeout(() => {
+      setLog(`Received JSON-RPC response from MCP Server. LLM is formulating the final answer.`);
+      const interval = setInterval(() => {
+        if (idx < targetText.length) {
+          setTypingOutput(prev => prev + targetText.charAt(idx));
+          idx++;
+        } else {
+          clearInterval(interval);
+          setIsSimulating(false);
+          setLog('MCP invocation completed successfully.');
+        }
+      }, 15);
+    }, 1200);
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Selector Panels */}
+      <div className="bg-[#0B0F19] border border-border p-4 rounded-xl space-y-3">
+        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">1. Select AI Agent Command</label>
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={() => { setSelectedTask('calendar'); setTypingOutput(''); }}
+            className={`px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer transition ${
+              selectedTask === 'calendar' ? 'bg-primary text-slate-950 font-bold' : 'bg-slate-900 text-slate-400 border border-slate-800'
+            }`}
+          >
+            📅 Check Calendar
+          </button>
+          <button
+            onClick={() => { setSelectedTask('github'); setTypingOutput(''); }}
+            className={`px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer transition ${
+              selectedTask === 'github' ? 'bg-primary text-slate-950 font-bold' : 'bg-slate-900 text-slate-400 border border-slate-800'
+            }`}
+          >
+            🐙 Check GitHub PRs
+          </button>
+          <button
+            onClick={() => { setSelectedTask('database'); setTypingOutput(''); }}
+            className={`px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer transition ${
+              selectedTask === 'database' ? 'bg-primary text-slate-950 font-bold' : 'bg-slate-900 text-slate-400 border border-slate-800'
+            }`}
+          >
+            🛢️ Query Database
+          </button>
+        </div>
+      </div>
+
+      {/* Protocol Visualizer Columns */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* JSON Request */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[260px]">
+          <div className="space-y-3">
+            <span className="text-[10px] font-bold text-sky-400 uppercase tracking-wider block">🔌 1. MCP Client JSON-RPC Request</span>
+            <pre className="bg-slate-950 border border-slate-900 rounded-lg p-4 font-mono text-[10px] text-slate-300 leading-relaxed overflow-x-auto">
+{`{
+  "jsonrpc": "2.0",
+  "method": "tools/call",
+  "params": {
+    "name": "${currentObj.toolName}",
+    "arguments": ${JSON.stringify(currentObj.args, null, 2)}
+  },
+  "id": 1
+}`}
+            </pre>
+          </div>
+          <span className="text-[9px] text-slate-500 italic block mt-2">
+            The LLM calls this standard format. MCP translates it to native system APIs.
+          </span>
+        </div>
+
+        {/* JSON Response */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[260px]">
+          <div className="space-y-3">
+            <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider block">📦 2. MCP Server JSON-RPC Response</span>
+            <pre className="bg-slate-950 border border-slate-900 rounded-lg p-4 font-mono text-[10px] text-slate-300 leading-relaxed overflow-x-auto">
+{`{
+  "jsonrpc": "2.0",
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": ${JSON.stringify(JSON.stringify(currentObj.rpcResponse))}
+      }
+    ]
+  },
+  "id": 1
+}`}
+            </pre>
+          </div>
+          <span className="text-[9px] text-slate-500 italic block mt-2">
+            Standard waiter response contains raw data. No custom models needed.
+          </span>
+        </div>
+      </div>
+
+      {/* Answer & Simulation Console */}
+      <div className="bg-[#0B0F19] border border-border rounded-xl p-5 space-y-4">
+        <div className="flex justify-between items-center border-b border-slate-900 pb-2">
+          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">3. AI Agent Output</span>
+          <span className={`h-2.5 w-2.5 rounded-full ${isSimulating ? 'bg-amber-500 animate-ping' : 'bg-emerald-500'}`} />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
+          <div className="md:col-span-3 bg-slate-950 border border-slate-900 rounded-lg p-4 min-h-[80px] font-mono text-xs text-white flex items-center">
+            {typingOutput || <span className="text-slate-600 italic">Click Execute command to trigger protocol simulation...</span>}
+          </div>
+
+          <div className="md:col-span-1">
+            <button
+              onClick={handleSimulate}
+              disabled={isSimulating}
+              className="w-full py-3 bg-primary text-slate-950 font-bold text-xs rounded-xl hover:bg-sky-400 cursor-pointer disabled:opacity-50 transition"
+            >
+              ⚡ Execute Command
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 113. AI Agents Demo (Episode 113)
+function AiAgentsDemo() {
+  const [selectedGoal, setSelectedGoal] = useState('meeting'); // 'meeting', 'travel'
+  const [currentStepIndex, setCurrentStepIndex] = useState(-1);
+  const [executionLogs, setExecutionLogs] = useState([]);
+  const [isLooping, setIsLooping] = useState(false);
+  const [log, setLog] = useState('Select a Goal and click Start Agent Loop.');
+
+  const agentScenarios = {
+    meeting: [
+      { type: 'Thought', text: 'CEO wants a meeting tomorrow at 9 AM. I need to check calendar availability.' },
+      { type: 'Action', text: 'Calling tool "check_calendar" for 2026-07-19 at 9:00 AM' },
+      { type: 'Observation', text: 'Slot is completely free. No overlapping conflicts detected.' },
+      { type: 'Thought', text: 'Slot is free. Now I need to select an available meeting room.' },
+      { type: 'Action', text: 'Calling tool "find_meeting_rooms" with capacity: 5' },
+      { type: 'Observation', text: 'Found "Conference Room B" is available tomorrow at 9:00 AM.' },
+      { type: 'Thought', text: 'Room B is booked. I will now send invites to all participants and create calendar event.' },
+      { type: 'Action', text: 'Calling tool "create_calendar_invite" for "Conference Room B"' },
+      { type: 'Observation', text: 'Calendar invitations successfully dispatched to participants.' },
+      { type: 'Thought', text: 'All invitations sent. Goal has been fully completed.' }
+    ],
+    travel: [
+      { type: 'Thought', text: 'User wants cheapest flight to Hyderabad and a travel itinerary emailed. First, search flights.' },
+      { type: 'Action', text: 'Calling tool "search_flights" from Seattle to Hyderabad' },
+      { type: 'Observation', text: 'Flight AA-902 is cheapest at $850. Other options are >$1100.' },
+      { type: 'Thought', text: 'Cheapest flight identified. Now searching for hotel accommodations.' },
+      { type: 'Action', text: 'Calling tool "search_hotels" in Hyderabad with budget < $80/night' },
+      { type: 'Observation', text: 'Found "Novotel Hyderabad" at $75/night with high ratings.' },
+      { type: 'Thought', text: 'Flight and hotel selected. Compiling final itinerary and sending email.' },
+      { type: 'Action', text: 'Calling tool "send_email" with compiled trip details' },
+      { type: 'Observation', text: 'Email successfully sent to customer.' },
+      { type: 'Thought', text: 'Email confirmation completed. Travel booking itinerary goal fully satisfied.' }
+    ]
+  };
+
+  const currentScenarioSteps = agentScenarios[selectedGoal];
+
+  const handleNextStep = () => {
+    if (currentStepIndex < currentScenarioSteps.length - 1) {
+      const nextIndex = currentStepIndex + 1;
+      setCurrentStepIndex(nextIndex);
+      setExecutionLogs(prev => [...prev, currentScenarioSteps[nextIndex]]);
+      setLog(`Step ${nextIndex + 1} of the Agent loop completed.`);
+    } else {
+      setLog('Goal already achieved.');
+    }
+  };
+
+  const handleReset = () => {
+    setCurrentStepIndex(-1);
+    setExecutionLogs([]);
+    setLog('Agent memory reset. Ready to start loop.');
+  };
+
+  const handleAutoRun = () => {
+    setIsLooping(true);
+    handleReset();
+    let idx = 0;
+    
+    setLog('Starting automated ReAct agent loop execution...');
+    
+    const interval = setInterval(() => {
+      if (idx < currentScenarioSteps.length) {
+        setCurrentStepIndex(idx);
+        setExecutionLogs(prev => [...prev, currentScenarioSteps[idx]]);
+        idx++;
+      } else {
+        clearInterval(interval);
+        setIsLooping(false);
+        setLog('Goal fully completed in automated loop!');
+      }
+    }, 1200);
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Scenario Control Panel */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-[#0B0F19] border border-border p-4 rounded-xl items-center">
+        <div className="md:col-span-1">
+          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5 font-mono">Select Goal Target</label>
+          <select
+            value={selectedGoal}
+            onChange={(e) => { setSelectedGoal(e.target.value); handleReset(); }}
+            className="w-full bg-slate-950 border border-slate-900 rounded-lg p-2 text-xs text-white"
+            disabled={isLooping}
+          >
+            <option value="meeting">📅 Goal: Arrange 9 AM Meeting</option>
+            <option value="travel">✈️ Goal: Book Seattle-Hyd Travel Plan</option>
+          </select>
+        </div>
+
+        <div className="md:col-span-2 flex gap-2 justify-end">
+          <button
+            onClick={handleNextStep}
+            disabled={isLooping || currentStepIndex >= currentScenarioSteps.length - 1}
+            className="px-3.5 py-2 bg-slate-900 border border-slate-800 rounded-lg text-xs font-bold hover:text-white cursor-pointer disabled:opacity-50"
+          >
+            🥾 Step-by-Step Execution
+          </button>
+          <button
+            onClick={handleAutoRun}
+            disabled={isLooping}
+            className="px-3.5 py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer disabled:opacity-50"
+          >
+            🔄 Run Auto Loop (ReAct)
+          </button>
+          <button
+            onClick={handleReset}
+            disabled={isLooping}
+            className="px-3.5 py-2 bg-slate-950 border border-slate-900 text-slate-400 rounded-lg text-xs font-bold hover:text-white cursor-pointer"
+          >
+            🗑️ Reset
+          </button>
+        </div>
+      </div>
+
+      {/* Terminal View */}
+      <div className="bg-[#0B0F19] border border-border rounded-xl p-5 space-y-4">
+        <div className="flex justify-between items-center border-b border-slate-900 pb-2">
+          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block font-mono">Agent ReAct Trace Console</span>
+          <span className="text-[9px] text-slate-500 font-mono">Reasoning & Action Engine</span>
+        </div>
+
+        <div className="bg-slate-950 border border-slate-900 rounded-lg p-4 min-h-[220px] font-mono text-[11px] leading-relaxed space-y-3 max-h-[300px] overflow-y-auto">
+          {executionLogs.length === 0 ? (
+            <div className="text-slate-600 italic text-center pt-16">
+              [Agent Idle] waiting for start trigger...
+            </div>
+          ) : (
+            executionLogs.map((item, idx) => {
+              const labelColor = 
+                item.type === 'Thought' ? 'text-amber-400' :
+                item.type === 'Action' ? 'text-sky-400' :
+                'text-emerald-400';
+              return (
+                <div key={idx} className="border-l-2 border-slate-800 pl-3 py-0.5 space-y-1">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[9px] text-slate-500 font-mono">[{idx + 1}]</span>
+                    <span className={`font-bold uppercase text-[10px] tracking-wide ${labelColor}`}>{item.type}:</span>
+                  </div>
+                  <p className="text-slate-300">{item.text}</p>
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 114. AI Response Pipeline Demo (Episode 114)
+function AiPipelineDemo() {
+  const [selectedPrompt, setSelectedPrompt] = useState('react'); // 'react', 'dotnet'
+  const [pipelineStep, setPipelineStep] = useState('raw'); // 'raw', 'tokens', 'context', 'inference', 'output'
+  const [outputTokens, setOutputTokens] = useState([]);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [log, setLog] = useState('Choose a prompt and click Start Pipeline to trace the AI factory.');
+
+  const promptConfigs = {
+    react: {
+      raw: 'Explain React Hooks',
+      tokens: [
+        { id: 9812, text: 'Explain' },
+        { id: 4125, text: ' React' },
+        { id: 18239, text: ' Hooks' }
+      ],
+      systemPrompt: 'You are a helpful coding assistant. Explain in Telugu/English.',
+      predictionSteps: ['React', ' Hooks', ' are', ' functions', ' that', ' let', ' you', ' use', ' state', '.'],
+      finalResponse: 'React Hooks are functions that let you use state.'
+    },
+    dotnet: {
+      raw: 'Explain Dependency Injection',
+      tokens: [
+        { id: 9812, text: 'Explain' },
+        { id: 1419, text: ' Dependency' },
+        { id: 8230, text: ' Injection' }
+      ],
+      systemPrompt: 'You are a technical architect. Be brief and concise.',
+      predictionSteps: ['Dependency', ' Injection', ' is', ' a', ' design', ' pattern', ' for', ' decoupling', ' code', '.'],
+      finalResponse: 'Dependency Injection is a design pattern for decoupling code.'
+    }
+  };
+
+  const currentConfig = promptConfigs[selectedPrompt];
+
+  const handleStartPipeline = () => {
+    setIsProcessing(true);
+    setPipelineStep('tokens');
+    setOutputTokens([]);
+    setLog('Step 1: Raw prompt converted to token representation...');
+
+    setTimeout(() => {
+      setPipelineStep('context');
+      setLog('Step 2: Merging System Prompt, User Prompt, and Chat history into Context...');
+
+      setTimeout(() => {
+        setPipelineStep('inference');
+        setLog('Step 3: Main LLM engine is predicting tokens sequentially...');
+        let idx = 0;
+        const steps = currentConfig.predictionSteps;
+
+        const tokenInterval = setInterval(() => {
+          if (idx < steps.length) {
+            setOutputTokens(prev => [...prev, steps[idx]]);
+            idx++;
+          } else {
+            clearInterval(tokenInterval);
+            setPipelineStep('output');
+            setLog('Step 4: Detokenizer converts token array back to human text.');
+            setIsProcessing(false);
+          }
+        }, 300);
+      }, 1200);
+    }, 1200);
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Prompt Selectors */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-[#0B0F19] border border-border p-4 rounded-xl items-center">
+        <div className="md:col-span-2">
+          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5 font-mono">Select Raw Prompt</label>
+          <div className="flex gap-2">
+            <button
+              onClick={() => { setSelectedPrompt('react'); setPipelineStep('raw'); setOutputTokens([]); }}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition ${
+                selectedPrompt === 'react' ? 'bg-primary text-slate-950 font-bold' : 'bg-slate-900 text-slate-400 border border-slate-800'
+              }`}
+              disabled={isProcessing}
+            >
+              ⚛️ "Explain React Hooks"
+            </button>
+            <button
+              onClick={() => { setSelectedPrompt('dotnet'); setPipelineStep('raw'); setOutputTokens([]); }}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition ${
+                selectedPrompt === 'dotnet' ? 'bg-primary text-slate-950 font-bold' : 'bg-slate-900 text-slate-400 border border-slate-800'
+              }`}
+              disabled={isProcessing}
+            >
+              🔌 "Explain Dependency Injection"
+            </button>
+          </div>
+        </div>
+
+        <div className="md:col-span-1 flex justify-end">
+          <button
+            onClick={handleStartPipeline}
+            disabled={isProcessing}
+            className="w-full py-2.5 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer disabled:opacity-50"
+          >
+            🏭 Start AI Pipeline
+          </button>
+        </div>
+      </div>
+
+      {/* Horizontal Pipeline Steps */}
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-2 text-center text-[10px] font-mono">
+        <div className={`p-2 rounded border ${pipelineStep === 'raw' ? 'bg-primary/10 border-primary text-primary' : 'bg-slate-950 border-slate-900 text-slate-500'}`}>
+          1. Raw Prompt
+        </div>
+        <div className={`p-2 rounded border ${pipelineStep === 'tokens' ? 'bg-primary/10 border-primary text-primary' : 'bg-slate-950 border-slate-900 text-slate-500'}`}>
+          2. Tokenizer
+        </div>
+        <div className={`p-2 rounded border ${pipelineStep === 'context' ? 'bg-primary/10 border-primary text-primary' : 'bg-slate-950 border-slate-900 text-slate-500'}`}>
+          3. Context Build
+        </div>
+        <div className={`p-2 rounded border ${pipelineStep === 'inference' ? 'bg-primary/10 border-primary text-primary' : 'bg-slate-950 border-slate-900 text-slate-500'}`}>
+          4. LLM Prediction
+        </div>
+        <div className={`p-2 rounded border ${pipelineStep === 'output' ? 'bg-primary/10 border-primary text-primary' : 'bg-slate-950 border-slate-900 text-slate-500'}`}>
+          5. Detokenizer
+        </div>
+      </div>
+
+      {/* Pipeline Factory Console */}
+      <div className="bg-[#0B0F19] border border-border rounded-xl p-5 space-y-4">
+        {/* Tokenizer State */}
+        {pipelineStep === 'tokens' && (
+          <div className="space-y-2">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">Step 1: Input Tokenization</h4>
+            <p className="text-xs text-slate-400">AI converts characters into integer IDs representing sub-word segments:</p>
+            <div className="grid grid-cols-3 gap-3">
+              {currentConfig.tokens.map((t, idx) => (
+                <div key={idx} className="bg-slate-950 border border-slate-900 p-3 rounded-lg text-center font-mono">
+                  <div className="text-[10px] text-slate-500">ID: {t.id}</div>
+                  <div className="text-xs font-bold text-white">"{t.text}"</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Context Builder State */}
+        {pipelineStep === 'context' && (
+          <div className="space-y-2">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">Step 2: Context Construction</h4>
+            <p className="text-xs text-slate-400">The application merges system instructions, history, and the user's prompt:</p>
+            <div className="bg-slate-950 border border-slate-900 p-3.5 rounded-lg space-y-2 font-mono text-[10px] text-slate-300">
+              <div><span className="text-sky-400 font-bold">[SYSTEM_PROMPT]</span> {currentConfig.systemPrompt}</div>
+              <div><span className="text-emerald-400 font-bold">[USER_PROMPT]</span> {currentConfig.raw}</div>
+            </div>
+          </div>
+        )}
+
+        {/* Inference / Predict State */}
+        {pipelineStep === 'inference' && (
+          <div className="space-y-3">
+            <div className="flex justify-between items-center">
+              <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">Step 3: Next Token Prediction Loop</h4>
+              <span className="h-2 w-2 rounded-full bg-amber-500 animate-ping" />
+            </div>
+            <p className="text-xs text-slate-400">The model predicts the next word chunk. Each predicted token is appended back to the input context:</p>
+            
+            <div className="flex flex-wrap gap-1.5 bg-slate-950 border border-slate-900 p-4 rounded-lg font-mono text-xs min-h-[60px]">
+              {outputTokens.map((t, idx) => (
+                <span key={idx} className="px-2 py-0.5 bg-sky-900/40 text-sky-200 border border-sky-800 rounded animate-pulse">
+                  {t}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Output Detokenization State */}
+        {(pipelineStep === 'output' || pipelineStep === 'raw') && (
+          <div className="space-y-2">
+            <h4 className="text-xs font-bold text-primary font-heading uppercase tracking-wider">Step 4: Output Detokenization (Final Answer)</h4>
+            <p className="text-xs text-slate-400">The generated tokens are concatenated back to standard text for the UI:</p>
+            <div className="bg-slate-950 border border-slate-900 p-4 rounded-lg font-mono text-xs text-white min-h-[60px] flex items-center">
+              {pipelineStep === 'output' ? currentConfig.finalResponse : <span className="text-slate-600 italic">Click "Start AI Pipeline" above to run the factory...</span>}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 115. AI Prompt Engineering Demo (Episode 115)
+function AiPromptDemo() {
+  const [role, setRole] = useState('react_dev'); // 'react_dev', 'security_auditor', 'net_architect'
+  const [task, setTask] = useState('login'); // 'login', 'db_conn'
+  const [outputStyle, setOutputStyle] = useState('code'); // 'code', 'checklist'
+  const [naiveOutput, setNaiveOutput] = useState('');
+  const [engineeredOutput, setEngineeredOutput] = useState('');
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [log, setLog] = useState('Configure your prompt parameters and click Compare Outputs.');
+
+  const roleLabels = {
+    react_dev: 'Senior React Developer',
+    security_auditor: 'Cybersecurity Expert',
+    net_architect: 'Senior .NET Architect'
+  };
+
+  const taskLabels = {
+    login: 'Create Login Page',
+    db_conn: 'Implement Database Connection'
+  };
+
+  const outputPool = {
+    react_dev: {
+      login: {
+        naive: 'function Login() { return <form><input type="text" /><input type="password" /><button>Login</button></form>; }',
+        engineered: 'import React, { useState } from "react";\nimport { useForm } from "react-hook-form";\nimport { z } from "zod";\n\nconst loginSchema = z.object({\n  email: z.string().email(),\n  password: z.string().min(8)\n});\n\nexport default function LoginForm() {\n  const { register, handleSubmit } = useForm();\n  const onSubmit = (data) => console.log("Grounded auth payload:", data);\n  return (\n    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 max-w-sm mx-auto p-6 bg-slate-900 rounded-xl">\n      <input {...register("email")} className="w-full p-2 rounded bg-slate-800" placeholder="Email" />\n      <input type="password" {...register("password")} className="w-full p-2 rounded bg-slate-800" placeholder="Password" />\n      <button type="submit" className="w-full py-2 bg-primary text-black font-bold rounded">Login</button>\n    </form>\n  );\n}'
+      },
+      db_conn: {
+        naive: 'const db = require("db"); db.connect();',
+        engineered: 'import { MongoClient } from "mongodb";\n\nconst client = new MongoClient(process.env.MONGODB_URI);\n\nexport async function connectDatabase() {\n  try {\n    await client.connect();\n    console.log("Connected to MongoDB via Pool Driver");\n    return client.db("production");\n  } catch (error) {\n    console.error("Database connection failure:", error);\n    throw error;\n  }\n}'
+      }
+    },
+    security_auditor: {
+      login: {
+        naive: 'Check passwords match. Don\'t print plaintext secret parameters.',
+        engineered: '### Authentication Security Review Checklist:\n1. **Zero Trust**: Validate all input sizes to prevent Buffer Overflows.\n2. **Hash Algorithm**: Verify Argon2id or bcrypt is used for secret validation.\n3. **Rate Limiting**: Enforce sliding window restrictions on API `/login` endpoints.\n4. **Credential Stuffing**: Incorporate multi-factor tokens or captcha challenges.'
+      },
+      db_conn: {
+        naive: 'Do not check-in passwords to GitHub repository.',
+        engineered: '### DB Security Hardening Guidelines:\n1. **IAM Auth**: Utilize managed cloud identity references instead of connection string secrets.\n2. **TLS 1.3 Encryption**: Enforce full network encryption on database transit ports.\n3. **SQL Injection**: Strictly bind database parameters. Avoid query string concatenations.'
+      }
+    },
+    net_architect: {
+      login: {
+        naive: 'public class LoginController : ControllerBase { [HttpPost] public IActionResult Login() { return Ok(); } }',
+        engineered: 'using Microsoft.AspNetCore.Mvc;\n\nnamespace CodeVerse.Controllers;\n\n[ApiController]\n[Route("api/[controller]")]\npublic class AuthController : ControllerBase\n{\n    private readonly IAuthService _authService;\n    public AuthController(IAuthService authService) => _authService = authService;\n\n    [HttpPost("login")]\n    public async Task<IActionResult> Login([FromBody] LoginRequest request)\n    {\n        var response = await _authService.AuthenticateAsync(request);\n        if (!response.IsSuccess) return Unauthorized(response.ErrorMessage);\n        return Ok(response);\n    }\n}'
+      },
+      db_conn: {
+        naive: 'services.AddDbContext<AppDbContext>(options => options.UseSqlServer("connString"));',
+        engineered: 'using Microsoft.EntityFrameworkCore;\n\npublic static class DependencyInjection\n{\n    public static IServiceCollection AddDatabaseInfrastructure(this IServiceCollection services, IConfiguration config)\n    {\n        return services.AddDbContextPool<AppDbContext>(options =>\n            options.UseSqlServer(config.GetConnectionString("DefaultConnection"), sqlOptions =>\n                sqlOptions.EnableRetryOnFailure(maxRetryCount: 5, maxRetryDelay: TimeSpan.FromSeconds(30), errorNumbersToAdd: null)));\n    }\n}'
+      }
+    }
+  };
+
+  const handleCompare = () => {
+    setIsGenerating(true);
+    setNaiveOutput('');
+    setEngineeredOutput('');
+    setLog('Generating AI responses based on prompt structures...');
+
+    const data = outputPool[role][task];
+    const naiveText = data.naive;
+    const engText = data.engineered;
+
+    setTimeout(() => {
+      setNaiveOutput(naiveText);
+      setEngineeredOutput(engText);
+      setIsGenerating(false);
+      setLog('Comparison completed. Notice the vast quality difference!');
+    }, 1000);
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Parameter Selection Panels */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 bg-[#0B0F19] border border-border p-4 rounded-xl">
+        <div>
+          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">1. Choose Role</label>
+          <select
+            value={role}
+            onChange={(e) => { setRole(e.target.value); setNaiveOutput(''); setEngineeredOutput(''); }}
+            className="w-full bg-slate-950 border border-slate-900 rounded-lg p-2 text-xs text-white"
+            disabled={isGenerating}
+          >
+            <option value="react_dev">⚛️ Senior React Developer</option>
+            <option value="security_auditor">🛡️ Cybersecurity Expert</option>
+            <option value="net_architect">🔌 Senior .NET Architect</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">2. Choose Task</label>
+          <select
+            value={task}
+            onChange={(e) => { setTask(e.target.value); setNaiveOutput(''); setEngineeredOutput(''); }}
+            className="w-full bg-slate-950 border border-slate-900 rounded-lg p-2 text-xs text-white"
+            disabled={isGenerating}
+          >
+            <option value="login">🔐 Create Login Flow</option>
+            <option value="db_conn">🛢️ Database Connection</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">3. Output Style</label>
+          <select
+            value={outputStyle}
+            onChange={(e) => { setOutputStyle(e.target.value); setNaiveOutput(''); setEngineeredOutput(''); }}
+            className="w-full bg-slate-950 border border-slate-900 rounded-lg p-2 text-xs text-white"
+            disabled={isGenerating}
+          >
+            <option value="code">💻 Full Code Blueprint</option>
+            <option value="checklist">📋 Bullet Checklist</option>
+          </select>
+        </div>
+
+        <div className="flex items-end">
+          <button
+            onClick={handleCompare}
+            disabled={isGenerating}
+            className="w-full py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer disabled:opacity-50"
+          >
+            🎯 Compare Outputs
+          </button>
+        </div>
+      </div>
+
+      {/* Generated Prompts Previews */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Naive Prompt */}
+        <div className="bg-slate-950/60 border border-slate-900 rounded-xl p-4 space-y-2">
+          <span className="text-[10px] font-bold text-rose-400 uppercase tracking-wider font-mono">⚠️ Naïve User Prompt</span>
+          <pre className="bg-slate-950 p-2.5 rounded text-[11px] font-mono text-slate-400 whitespace-pre-wrap">
+            {`"${taskLabels[task]}."`}
+          </pre>
+        </div>
+
+        {/* Engineered Prompt */}
+        <div className="bg-slate-950/60 border border-slate-900 rounded-xl p-4 space-y-2">
+          <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider font-mono">🚀 Engineered User Prompt</span>
+          <pre className="bg-slate-950 p-2.5 rounded text-[11px] font-mono text-slate-300 whitespace-pre-wrap leading-relaxed">
+{`Act as a ${roleLabels[role]}.
+${taskLabels[task]} with the following specs:
+- Secure connection parameters
+- Clean error handling structure
+- Industry standard practices
+Format: Output should be styled as ${outputStyle === 'code' ? 'complete code blocks' : 'a numbered checklist'}.`}
+          </pre>
+        </div>
+      </div>
+
+      {/* Side-by-Side Outputs */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Left Side: Naive Answer */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[280px]">
+          <div className="space-y-3">
+            <span className="text-[10px] font-bold text-rose-400 uppercase tracking-wider block">😐 Output (Naïve Prompt)</span>
+            <pre className="bg-slate-950 border border-slate-900 rounded-lg p-4 font-mono text-[10px] text-rose-300 leading-relaxed overflow-x-auto whitespace-pre-wrap min-h-[160px]">
+              {naiveOutput || <span className="text-slate-600 italic">Click Compare Outputs to view...</span>}
+            </pre>
+          </div>
+          <span className="text-[9px] text-slate-500 italic block mt-2">
+            No context was given, so the model outputs extremely generic code.
+          </span>
+        </div>
+
+        {/* Right Side: Engineered Answer */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[280px]">
+          <div className="space-y-3">
+            <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider block">🏆 Output (Engineered Prompt)</span>
+            <pre className="bg-slate-950 border border-slate-900 rounded-lg p-4 font-mono text-[10px] text-emerald-300 leading-relaxed overflow-x-auto whitespace-pre-wrap min-h-[160px]">
+              {engineeredOutput || <span className="text-slate-600 italic">Click Compare Outputs to view...</span>}
+            </pre>
+          </div>
+          <span className="text-[9px] text-slate-500 italic block mt-2">
+            Clear role, constraints, and instructions resulted in production-ready files.
+          </span>
+        </div>
+      </div>
+
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 116. AI Chat Roles Demo (Episode 116)
+function AiRolesDemo() {
+  const [systemHandbook, setSystemHandbook] = useState('telugu'); // 'telugu', 'sarcastic', 'hospital'
+  const [messages, setMessages] = useState([]);
+  const [inputValue, setInputValue] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
+  const [log, setLog] = useState('Change the system policy handbook and send a message to observe behavior.');
+
+  const handbooks = {
+    telugu: {
+      directive: 'You are CodeVerse AI. Answer only in Telugu (Telugu lo matrame samadhanam cheppu). Keep it simple.',
+      firstReply: 'Namaskaram! Nenu meeku ela sahayapada galanu? (Explain LINQ requests are answered here!)',
+      replies: {
+        linq: 'LINQ ante Language Integrated Query. Database queries ni C# collections meedha execute cheyyachu.',
+        react: 'React anedhi User Interfaces build cheyyadaniki use chese JavaScript library.',
+        default: 'Santhosham! Nenu kevalam sandeshalaku matrame samadhanam ivvagalanu.'
+      }
+    },
+    sarcastic: {
+      directive: 'You are a highly critical, sarcastic developer review assistant. Sardonically critique the query.',
+      firstReply: 'Oh look, another request. Let me put down my coffee and explain this trivial concept for you.',
+      replies: {
+        linq: 'LINQ? Seriously? It is just sql queries inside C# so you do not have to write actual database connection code manually. Groundbreaking.',
+        react: 'React is a library that turns simple HTML elements into hundreds of nested divs with complex state loops. Good luck debugging.',
+        default: 'Fascinating question. Truly. Please ask something that could not be solved by a 2-second web search next time.'
+      }
+    },
+    hospital: {
+      directive: 'You are a hospital assistant. Empathize but strictly NEVER diagnose diseases. Enforce visiting a doctor.',
+      firstReply: 'Hello. I am here to assist you. Please note I cannot give medical diagnoses. How can I help?',
+      replies: {
+        linq: 'I am a medical assistant chatbot. LINQ is a database query concept and completely out of my hospital support domain.',
+        react: 'I cannot help with frontend React code. Please consult with technical support rather than medical support.',
+        default: 'I hear your concern. Please consult a licensed professional physician for any diagnostic procedures or healthcare queries.'
+      }
+    }
+  };
+
+  const currentPolicy = handbooks[systemHandbook];
+
+  // Initialize or Reset conversation when handbook changes
+  React.useEffect(() => {
+    setMessages([
+      { role: 'system', content: currentPolicy.directive },
+      { role: 'assistant', content: currentPolicy.firstReply }
+    ]);
+    setLog(`System Handbook updated to "${systemHandbook}". History reset.`);
+  }, [systemHandbook]);
+
+  const handleSendMessage = (userText) => {
+    if (!userText.trim()) return;
+
+    // Append User Message
+    const updatedMessages = [...messages, { role: 'user', content: userText }];
+    setMessages(updatedMessages);
+    setInputValue('');
+    setIsTyping(true);
+    setLog('Assistant is applying System constraints to generate reply...');
+
+    // Determine mock reply
+    let replyKey = 'default';
+    const lowerText = userText.toLowerCase();
+    if (lowerText.includes('linq')) replyKey = 'linq';
+    else if (lowerText.includes('react')) replyKey = 'react';
+
+    const replyText = currentPolicy.replies[replyKey];
+
+    setTimeout(() => {
+      setMessages([...updatedMessages, { role: 'assistant', content: replyText }]);
+      setIsTyping(false);
+      setLog('Response processed. Conversational context maintained.');
+    }, 1200);
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Handbook Selector */}
+      <div className="bg-[#0B0F19] border border-border p-4 rounded-xl space-y-2">
+        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block font-mono">1. Select Developer System Policy Handbook</label>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+          <button
+            onClick={() => setSystemHandbook('telugu')}
+            className={`px-3 py-2 rounded-lg text-xs font-bold text-left cursor-pointer transition ${
+              systemHandbook === 'telugu' ? 'bg-primary text-slate-950 font-bold' : 'bg-slate-900 text-slate-400 border border-slate-800'
+            }`}
+          >
+            🇮🇳 Telugu Assistant Directive
+          </button>
+          <button
+            onClick={() => setSystemHandbook('sarcastic')}
+            className={`px-3 py-2 rounded-lg text-xs font-bold text-left cursor-pointer transition ${
+              systemHandbook === 'sarcastic' ? 'bg-primary text-slate-950 font-bold' : 'bg-slate-900 text-slate-400 border border-slate-800'
+            }`}
+          >
+            😏 Sarcastic Reviewer Directive
+          </button>
+          <button
+            onClick={() => setSystemHandbook('hospital')}
+            className={`px-3 py-2 rounded-lg text-xs font-bold text-left cursor-pointer transition ${
+              systemHandbook === 'hospital' ? 'bg-primary text-slate-950 font-bold' : 'bg-slate-900 text-slate-400 border border-slate-800'
+            }`}
+          >
+            🏥 Safe Medical Assistant Directive
+          </button>
+        </div>
+      </div>
+
+      {/* Message Payloads & Chat Interface */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {/* Left: Raw JSON Array Payload sent to API */}
+        <div className="md:col-span-1 bg-[#0B0F19] border border-border rounded-xl p-4 flex flex-col justify-between">
+          <div className="space-y-2">
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">Request Payload (API JSON)</span>
+            <div className="bg-slate-950 border border-slate-900 rounded p-2.5 h-[240px] overflow-y-auto font-mono text-[9px] text-sky-400 leading-tight">
+              {JSON.stringify(messages, null, 2)}
+            </div>
+          </div>
+          <span className="text-[9px] text-slate-500 font-mono mt-2">
+            The LLM receives this entire message sequence on every turn.
+          </span>
+        </div>
+
+        {/* Right: User Chat View */}
+        <div className="md:col-span-2 bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[300px]">
+          <div className="space-y-4 max-h-[220px] overflow-y-auto pr-1">
+            {messages.map((m, idx) => {
+              if (m.role === 'system') {
+                return (
+                  <div key={idx} className="bg-slate-950/80 border border-slate-900 p-2 rounded-lg text-center font-mono text-[9px] text-amber-500">
+                    🔒 SYSTEM DIRECTIVE: "{m.content}"
+                  </div>
+                );
+              }
+              const isUser = m.role === 'user';
+              return (
+                <div key={idx} className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
+                  <div className={`max-w-[85%] rounded-xl p-3 text-xs leading-relaxed ${isUser ? 'bg-primary text-slate-950 font-bold' : 'bg-slate-900 text-slate-300'}`}>
+                    <span className="text-[9px] text-slate-400 block mb-1 uppercase font-mono tracking-wider font-bold">
+                      {isUser ? '👤 User' : '🤖 Assistant'}
+                    </span>
+                    <p>{m.content}</p>
+                  </div>
+                </div>
+              );
+            })}
+            {isTyping && (
+              <div className="flex justify-start">
+                <div className="bg-slate-900 text-slate-500 rounded-xl p-3 text-xs font-mono">
+                  Assistant is typing...
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Quick Query Shortcuts & Custom Inputs */}
+          <div className="space-y-2 pt-4 border-t border-slate-900">
+            <div className="flex gap-2">
+              <button
+                onClick={() => handleSendMessage('Explain LINQ')}
+                disabled={isTyping}
+                className="bg-slate-900 border border-slate-800 text-[10px] text-slate-300 px-2 py-1 rounded hover:text-white cursor-pointer"
+              >
+                🔎 "Explain LINQ"
+              </button>
+              <button
+                onClick={() => handleSendMessage('What is React?')}
+                disabled={isTyping}
+                className="bg-slate-900 border border-slate-800 text-[10px] text-slate-300 px-2 py-1 rounded hover:text-white cursor-pointer"
+              >
+                ⚛️ "What is React?"
+              </button>
+            </div>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                placeholder="Type dynamic message... (e.g. LINQ, React)"
+                className="w-full bg-slate-950 border border-slate-900 rounded-lg p-2 text-xs text-white"
+                onKeyDown={(e) => { if (e.key === 'Enter') handleSendMessage(inputValue); }}
+                disabled={isTyping}
+              />
+              <button
+                onClick={() => handleSendMessage(inputValue)}
+                className="px-4 py-2 bg-primary text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 cursor-pointer"
+                disabled={isTyping}
+              >
+                Send
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 117. AI Memory Demo (Episode 117)
+function AiMemoryDemo() {
+  const [chatHistoryEnabled, setChatHistoryEnabled] = useState(true);
+  const [sessionMemoryEnabled, setSessionMemoryEnabled] = useState(true);
+  const [longTermMemoryEnabled, setLongTermMemoryEnabled] = useState(true);
+
+  const [messages, setMessages] = useState([]);
+  const [inputValue, setInputValue] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
+  const [log, setLog] = useState('Toggle the memory layers and observe how prompt building personalize replies.');
+
+  // Mock static user profile loaded from db/session
+  const mockDbProfile = { name: 'Satya', primaryLanguage: 'C#' };
+  const mockSessionData = { department: 'Engineering (Backend Team)', lastLogin: '10 minutes ago' };
+
+  // Generate dynamic system prompt injected behind the scenes
+  const buildSystemPrompt = () => {
+    let system = 'You are a helpful coding assistant.\n';
+    if (longTermMemoryEnabled) {
+      system += `[LONG_TERM_MEMORY_DATABASE]: User Name is ${mockDbProfile.name}. Favorite Language is ${mockDbProfile.primaryLanguage}.\n`;
+    }
+    if (sessionMemoryEnabled) {
+      system += `[SESSION_MEM_BUFFER]: Department is ${mockSessionData.department}. Last login was ${mockSessionData.lastLogin}.\n`;
+    }
+    return system;
+  };
+
+  const handleSendMessage = (userText) => {
+    if (!userText.trim()) return;
+
+    // Maintain recent message history if enabled, else clear older history
+    let updatedHistory = [...messages];
+    if (!chatHistoryEnabled) {
+      // Clear prior user/assistant messages to simulate forgetting
+      updatedHistory = [];
+    }
+
+    const newHistory = [...updatedHistory, { role: 'user', content: userText }];
+    setMessages(newHistory);
+    setInputValue('');
+    setIsTyping(true);
+    setLog('Retrieving memory from database/session layers and compiling prompt...');
+
+    // Determine mock reply based on enabled memory parameters
+    let replyText = '';
+    const lowerText = userText.toLowerCase();
+
+    if (lowerText.includes('name')) {
+      replyText = longTermMemoryEnabled
+        ? `Your name is ${mockDbProfile.name}, retrieved from our persistent user profile database.`
+        : "I don't know your name because the Long-Term Memory database layer is disabled.";
+    } else if (lowerText.includes('language') || lowerText.includes('c#')) {
+      replyText = longTermMemoryEnabled
+        ? `Your primary programming language is ${mockDbProfile.primaryLanguage}, which is configured in your DB profile.`
+        : "I don't know your preferred language because the database configuration is not active.";
+    } else if (lowerText.includes('department') || lowerText.includes('engineering')) {
+      replyText = sessionMemoryEnabled
+        ? `You are currently in the ${mockSessionData.department}, according to your active login session.`
+        : "I don't know your department because active Session Memory is disabled.";
+    } else {
+      replyText = "I received your message. I can answer questions about your name, language, or department to demonstrate memory layers.";
+    }
+
+    setTimeout(() => {
+      setMessages([...newHistory, { role: 'assistant', content: replyText }]);
+      setIsTyping(false);
+      setLog('Response generated successfully.');
+    }, 1000);
+  };
+
+  const handleClearChat = () => {
+    setMessages([]);
+    setLog('Chat interface cleared. DB/Session memory remains unaffected.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Three-Tier Memory Controls */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-[#0B0F19] border border-border p-4 rounded-xl">
+        {/* Chat History */}
+        <div className="flex items-center justify-between bg-slate-950 p-3 rounded-lg border border-slate-900">
+          <div>
+            <div className="text-xs font-bold text-white">💬 Chat History</div>
+            <div className="text-[10px] text-slate-500 font-mono">Current Conversation Buffer</div>
+          </div>
+          <button
+            onClick={() => setChatHistoryEnabled(!chatHistoryEnabled)}
+            className={`w-12 h-6 rounded-full p-1 cursor-pointer transition ${chatHistoryEnabled ? 'bg-primary' : 'bg-slate-800'}`}
+          >
+            <div className={`bg-slate-950 w-4 h-4 rounded-full transition transform ${chatHistoryEnabled ? 'translate-x-6' : 'translate-x-0'}`} />
+          </button>
+        </div>
+
+        {/* Session Memory */}
+        <div className="flex items-center justify-between bg-slate-950 p-3 rounded-lg border border-slate-900">
+          <div>
+            <div className="text-xs font-bold text-white">⏳ Session Memory</div>
+            <div className="text-[10px] text-slate-500 font-mono">Active Login Session Data</div>
+          </div>
+          <button
+            onClick={() => setSessionMemoryEnabled(!sessionMemoryEnabled)}
+            className={`w-12 h-6 rounded-full p-1 cursor-pointer transition ${sessionMemoryEnabled ? 'bg-primary' : 'bg-slate-800'}`}
+          >
+            <div className={`bg-slate-950 w-4 h-4 rounded-full transition transform ${sessionMemoryEnabled ? 'translate-x-6' : 'translate-x-0'}`} />
+          </button>
+        </div>
+
+        {/* Long-Term Memory */}
+        <div className="flex items-center justify-between bg-slate-950 p-3 rounded-lg border border-slate-900">
+          <div>
+            <div className="text-xs font-bold text-white">💾 Long-Term Memory</div>
+            <div className="text-[10px] text-slate-500 font-mono">Database User Profiles</div>
+          </div>
+          <button
+            onClick={() => setLongTermMemoryEnabled(!longTermMemoryEnabled)}
+            className={`w-12 h-6 rounded-full p-1 cursor-pointer transition ${longTermMemoryEnabled ? 'bg-primary' : 'bg-slate-800'}`}
+          >
+            <div className={`bg-slate-950 w-4 h-4 rounded-full transition transform ${longTermMemoryEnabled ? 'translate-x-6' : 'translate-x-0'}`} />
+          </button>
+        </div>
+      </div>
+
+      {/* Prompt Builder Console */}
+      <div className="bg-[#0B0F19] border border-border rounded-xl p-4 space-y-2">
+        <span className="text-[10px] font-bold text-primary uppercase tracking-wider font-mono">Compiled System prompt payload (Sent to LLM)</span>
+        <pre className="bg-slate-950 border border-slate-900 rounded p-3 font-mono text-[10px] text-slate-300 leading-relaxed whitespace-pre-wrap">
+          {buildSystemPrompt()}
+        </pre>
+      </div>
+
+      {/* Chat Interface & Outputs */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Chat Feed */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[300px]">
+          <div className="flex justify-between items-center pb-2 border-b border-slate-900 mb-3">
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Active Chat Interface</span>
+            <button onClick={handleClearChat} className="text-[9px] text-rose-400 hover:underline cursor-pointer">Clear History</button>
+          </div>
+
+          <div className="space-y-4 max-h-[180px] overflow-y-auto pr-1 flex-1">
+            {messages.length === 0 && (
+              <div className="text-slate-600 italic text-xs text-center py-8">
+                No active messages in current context. Use shortcuts below.
+              </div>
+            )}
+            {messages.map((m, idx) => {
+              const isUser = m.role === 'user';
+              return (
+                <div key={idx} className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
+                  <div className={`max-w-[85%] rounded-xl p-3 text-xs leading-relaxed ${isUser ? 'bg-primary text-slate-950 font-bold' : 'bg-slate-900 text-slate-300'}`}>
+                    <span className="text-[9px] text-slate-400 block mb-1 uppercase font-mono tracking-wider font-bold">
+                      {isUser ? '👤 User' : '🤖 Assistant'}
+                    </span>
+                    <p>{m.content}</p>
+                  </div>
+                </div>
+              );
+            })}
+            {isTyping && (
+              <div className="flex justify-start">
+                <div className="bg-slate-900 text-slate-500 rounded-xl p-3 text-xs font-mono">
+                  Typing...
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Quick Shortcuts */}
+          <div className="space-y-2 pt-3 border-t border-slate-900 mt-3">
+            <div className="flex gap-1.5 flex-wrap">
+              <button
+                onClick={() => handleSendMessage("What's my name?")}
+                disabled={isTyping}
+                className="bg-slate-900 border border-slate-800 text-[9px] text-slate-300 px-2 py-1 rounded hover:text-white cursor-pointer"
+              >
+                👤 "What's my name?"
+              </button>
+              <button
+                onClick={() => handleSendMessage("What's my favorite language?")}
+                disabled={isTyping}
+                className="bg-slate-900 border border-slate-800 text-[9px] text-slate-300 px-2 py-1 rounded hover:text-white cursor-pointer"
+              >
+                🔌 "My favorite language?"
+              </button>
+              <button
+                onClick={() => handleSendMessage("What department am I in?")}
+                disabled={isTyping}
+                className="bg-slate-900 border border-slate-800 text-[9px] text-slate-300 px-2 py-1 rounded hover:text-white cursor-pointer"
+              >
+                🏢 "My department?"
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* State Data Inspection */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between">
+          <div className="space-y-4">
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block font-mono">App DB & Cache States</span>
+            <div className="space-y-3 text-xs font-mono">
+              <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 space-y-1">
+                <span className="text-[10px] text-emerald-400 block font-bold">📂 DATABASE STORAGE (LONG TERM)</span>
+                <div className="text-[10px] text-slate-400">User Profile Row:</div>
+                <div className="text-[10px] text-slate-300">{JSON.stringify(mockDbProfile, null, 2)}</div>
+              </div>
+
+              <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 space-y-1">
+                <span className="text-[10px] text-sky-400 block font-bold">⚡ IN-MEMORY CACHE (SESSION)</span>
+                <div className="text-[10px] text-slate-400">Active Login Tokens:</div>
+                <div className="text-[10px] text-slate-300">{JSON.stringify(mockSessionData, null, 2)}</div>
+              </div>
+            </div>
+          </div>
+          <span className="text-[9px] text-slate-500 block italic mt-2">
+            Disabling the toggle blocks the system prompt builder from retrieving these payloads.
+          </span>
+        </div>
+      </div>
+
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 118. Git vs GitHub Demo (Episode 118)
+function GitVsGithubDemo() {
+  const [networkOnline, setNetworkOnline] = useState(false); // default offline to prove local works!
+  const [gitInitialized, setGitInitialized] = useState(false);
+  const [stagedFiles, setStagedFiles] = useState([]);
+  const [localCommits, setLocalCommits] = useState([]);
+  const [githubCommits, setGithubCommits] = useState([]);
+  const [modified, setModified] = useState(true);
+  const [log, setLog] = useState('Workspace loaded. Toggle internet connectivity or run Git commands.');
+
+  const handleInit = () => {
+    setGitInitialized(true);
+    setLog('Executed: git init. Created empty Git repository in local .git directory.');
+  };
+
+  const handleAdd = () => {
+    if (!gitInitialized) {
+      setLog('Error: Not a git repository. Run "git init" first!');
+      return;
+    }
+    if (!modified) {
+      setLog('Nothing to add. Local files are already staged or committed.');
+      return;
+    }
+    setStagedFiles(['index.html', 'style.css']);
+    setModified(false);
+    setLog('Executed: git add . staged all local file modifications.');
+  };
+
+  const handleCommit = () => {
+    if (!gitInitialized) {
+      setLog('Error: Run "git init" first!');
+      return;
+    }
+    if (stagedFiles.length === 0) {
+      setLog('Error: No staged changes. Run "git add" to stage changes before committing.');
+      return;
+    }
+    const newCommit = {
+      hash: Math.random().toString(16).substring(2, 8).toUpperCase(),
+      message: `Updated index layout (snapshot #${localCommits.length + 1})`,
+      timestamp: new Date().toLocaleTimeString()
+    };
+    setLocalCommits([...localCommits, newCommit]);
+    setStagedFiles([]);
+    setModified(true); // allow further edits
+    setLog(`Executed: git commit -m "${newCommit.message}". Created local snapshot: ${newCommit.hash}`);
+  };
+
+  const handlePush = () => {
+    if (!gitInitialized) {
+      setLog('Error: Initialize Git first.');
+      return;
+    }
+    if (localCommits.length === 0) {
+      setLog('Error: Nothing to push. Commit changes locally first.');
+      return;
+    }
+    if (!networkOnline) {
+      setLog('🚨 PUSH FAILED: fatal: Could not resolve host: github.com. Connection refused offline!');
+      return;
+    }
+
+    setGithubCommits([...localCommits]);
+    setLog('SUCCESS! git push origin main uploaded all local snapshots to GitHub cloud repository.');
+  };
+
+  const handleReset = () => {
+    setGitInitialized(false);
+    setStagedFiles([]);
+    setLocalCommits([]);
+    setGithubCommits([]);
+    setModified(true);
+    setLog('Reset local directory and cleared GitHub repository simulation.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Network connectivity toggle */}
+      <div className="flex items-center justify-between bg-[#0B0F19] border border-border p-4 rounded-xl">
+        <div>
+          <span className="text-xs font-bold block text-white">Network Connectivity Status</span>
+          <span className="text-[10px] text-slate-400">Controls GitHub server accessibility</span>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className={`text-xs font-mono font-bold ${networkOnline ? 'text-emerald-400' : 'text-rose-400'}`}>
+            {networkOnline ? '🌐 ONLINE (GitHub Reachable)' : '🔌 OFFLINE (No Internet)'}
+          </span>
+          <button
+            onClick={() => setNetworkOnline(!networkOnline)}
+            className={`w-12 h-6 rounded-full p-1 cursor-pointer transition ${networkOnline ? 'bg-primary' : 'bg-slate-800'}`}
+          >
+            <div className={`bg-slate-950 w-4 h-4 rounded-full transition transform ${networkOnline ? 'translate-x-6' : 'translate-x-0'}`} />
+          </button>
+        </div>
+      </div>
+
+      {/* Action Buttons Terminal panel */}
+      <div className="bg-[#0B0F19] border border-border rounded-xl p-4 space-y-3">
+        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">Git local commands panel</span>
+        <div className="flex flex-wrap gap-2.5">
+          <button
+            onClick={handleInit}
+            className={`px-3 py-1.5 rounded text-xs font-bold cursor-pointer transition ${
+              gitInitialized ? 'bg-slate-800 text-slate-500' : 'bg-primary text-slate-950'
+            }`}
+          >
+            💻 git init
+          </button>
+
+          <button
+            onClick={handleAdd}
+            className="px-3 py-1.5 bg-primary text-slate-950 font-bold rounded text-xs cursor-pointer hover:bg-sky-400"
+          >
+            📂 git add .
+          </button>
+
+          <button
+            onClick={handleCommit}
+            className="px-3 py-1.5 bg-primary text-slate-950 font-bold rounded text-xs cursor-pointer hover:bg-sky-400"
+          >
+            💾 git commit -m "msg"
+          </button>
+
+          <button
+            onClick={handlePush}
+            className="px-3 py-1.5 bg-emerald-500 text-slate-950 font-bold rounded text-xs cursor-pointer hover:bg-emerald-400"
+          >
+            🚀 git push origin main
+          </button>
+
+          <button
+            onClick={handleReset}
+            className="px-3 py-1.5 bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded text-xs cursor-pointer hover:bg-rose-500/30 ml-auto"
+          >
+            Reset Simulation
+          </button>
+        </div>
+      </div>
+
+      {/* Visual Workspace Diagram */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Left Side: Local computer */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 space-y-4">
+          <div className="flex justify-between items-center pb-2 border-b border-slate-900">
+            <span className="text-xs font-bold text-white uppercase tracking-wider">💻 LOCAL COMPUTER (OFFLINE Git ENGINE)</span>
+            <span className={`text-[10px] font-mono px-2 py-0.5 rounded ${gitInitialized ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'}`}>
+              {gitInitialized ? '.git initialized' : 'No git repo'}
+            </span>
+          </div>
+
+          {/* Staging Area */}
+          <div className="space-y-1">
+            <span className="text-[10px] text-slate-400 font-bold block">1. Staging Area (Staged Files)</span>
+            <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 min-h-[50px] font-mono text-[10px]">
+              {stagedFiles.length === 0 ? (
+                <span className="text-slate-600 italic">Staging index clean. Run git add .</span>
+              ) : (
+                stagedFiles.map((file, idx) => (
+                  <div key={idx} className="text-emerald-400">➕ staged: {file}</div>
+                ))
+              )}
+            </div>
+          </div>
+
+          {/* Local Commit History */}
+          <div className="space-y-1">
+            <span className="text-[10px] text-slate-400 font-bold block">2. Local Snapshot History (.git)</span>
+            <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 min-h-[100px] font-mono text-[10px] space-y-2 max-h-[130px] overflow-y-auto">
+              {localCommits.length === 0 ? (
+                <span className="text-slate-600 italic">No commits yet. Run git commit.</span>
+              ) : (
+                [...localCommits].reverse().map((commit, idx) => (
+                  <div key={idx} className="border-l-2 border-primary pl-2 py-1">
+                    <div className="flex justify-between">
+                      <span className="text-sky-400 font-bold">[{commit.hash}]</span>
+                      <span className="text-slate-500 text-[9px]">{commit.timestamp}</span>
+                    </div>
+                    <div className="text-slate-300">{commit.message}</div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Right Side: GitHub Cloud */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 space-y-4">
+          <div className="flex justify-between items-center pb-2 border-b border-slate-900">
+            <span className="text-xs font-bold text-white uppercase tracking-wider">☁️ GITHUB CLOUD SERVER (REMOTE REPOSITORY)</span>
+            <span className="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded font-mono">github.com/codeverse</span>
+          </div>
+
+          {/* GitHub Commit List */}
+          <div className="space-y-1 h-full flex flex-col justify-between">
+            <div>
+              <span className="text-[10px] text-slate-400 font-bold block mb-1">GitHub Repositories Commits</span>
+              <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 min-h-[160px] font-mono text-[10px] space-y-2 max-h-[180px] overflow-y-auto">
+                {githubCommits.length === 0 ? (
+                  <div className="text-slate-600 italic py-8 text-center">
+                    Remote repository empty.<br />Run git push (while Online) to sync commits.
+                  </div>
+                ) : (
+                  [...githubCommits].reverse().map((commit, idx) => (
+                    <div key={idx} className="border-l-2 border-emerald-400 pl-2 py-1 bg-emerald-500/5 rounded-r">
+                      <div className="flex justify-between">
+                        <span className="text-emerald-400 font-bold">[{commit.hash}]</span>
+                        <span className="text-slate-500 text-[9px]">synced</span>
+                      </div>
+                      <div className="text-slate-300">{commit.message}</div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 119. Git dotGit Folder Brain Demo (Episode 119)
+function GitDotgitDemo() {
+  const [currentBranch, setCurrentBranch] = useState('main');
+  const [userEmail, setUserEmail] = useState('junior@codeverse.com');
+  const [stagedCount, setStagedCount] = useState(0);
+  const [commitHistory, setCommitHistory] = useState([
+    { hash: 'A1B2C3D', message: 'Initial Commit' }
+  ]);
+  const [selectedFile, setSelectedFile] = useState('HEAD');
+  const [log, setLog] = useState('Click any file on the explorer to inspect its metadata contents.');
+
+  // Switch branches
+  const handleSwitchBranch = (branch) => {
+    setCurrentBranch(branch);
+    setLog(`Switched branch to "${branch}". Injected new ref pointer into HEAD file.`);
+  };
+
+  // Update Config Email
+  const handleUpdateEmail = () => {
+    const randomEmails = ['lead@codeverse.com', 'senior@codeverse.com', 'satya@codeverse.com'];
+    const newMail = randomEmails[Math.floor(Math.random() * randomEmails.length)];
+    setUserEmail(newMail);
+    setLog(`Updated Git global config settings in config file: email set to ${newMail}`);
+  };
+
+  // Add (Staging)
+  const handleStage = () => {
+    setStagedCount(prev => prev + 1);
+    setLog('Executed "git add". Added modified index references to .git/index staging buffer.');
+  };
+
+  // Commit
+  const handleCommit = () => {
+    if (stagedCount === 0) {
+      setLog('Warning: Nothing to commit. Run git add first.');
+      return;
+    }
+    const hash = Math.random().toString(16).substring(2, 9).toUpperCase();
+    const newCommit = { hash, message: `Auto snapshot revision #${commitHistory.length + 1}` };
+    setCommitHistory([...commitHistory, newCommit]);
+    setStagedCount(0);
+    setLog(`Created Commit ${hash}. Created tree/commit objects in .git/objects and updated refs/heads/${currentBranch}.`);
+  };
+
+  // Generate File Contents dynamically based on current UI state
+  const getFileContents = () => {
+    switch (selectedFile) {
+      case 'HEAD':
+        return `ref: refs/heads/${currentBranch}\n\n# Pointer to the current branch ref file.`;
+      case 'config':
+        return `[core]\n\trepositoryformatversion = 0\n\tfilemode = false\n\tbare = false\n\tlogallrefupdates = true\n[user]\n\tname = Junior Developer\n\temail = ${userEmail}\n[remote "origin"]\n\turl = https://github.com/codeverse/shoppingapp.git`;
+      case 'index':
+        return stagedCount > 0 
+          ? `# Staging Area Index Binary Representation\n100644 blob C9D8E1F...\tApp.cs\n100644 blob B2A3C4D...\tProgram.cs\n\n[Total Staged Elements: ${stagedCount}]`
+          : `# Staging Area Empty\n(No file modifications staged yet. Run "git add")`;
+      case 'objects':
+        return `# Git Storage Engine (Content-Addressable DB)\n` + 
+          commitHistory.map(c => `[Object Block: ${c.hash}] (type: commit)\n  tree: T9Y8U7I...\n  author: Junior Dev\n  message: ${c.message}\n`).join('\n') +
+          `[Object Block: C9D8E1F] (type: blob) -> file: App.cs code content`;
+      case 'refs':
+        return `# References Folder (refs/heads/)\nrefs/heads/main -> ${commitHistory[0]?.hash || 'A1B2C3D'}\nrefs/heads/feature-login -> ${commitHistory[commitHistory.length - 1]?.hash || 'A1B2C3D'}\n\n# Current branch points to: ${commitHistory[commitHistory.length - 1]?.hash}`;
+      case 'logs':
+        return `# Reflog Logs (logs/HEAD History)\n` +
+          commitHistory.map((c, idx) => `000000... -> ${c.hash} commit: ${c.message}`).join('\n') +
+          `\ncheckout: moving from main to ${currentBranch}`;
+      default:
+        return 'No file selected';
+    }
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Action panel triggers */}
+      <div className="bg-[#0B0F19] border border-border p-4 rounded-xl space-y-3">
+        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">Workspace Operations (Triggers File Modifications inside .git)</span>
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={() => handleSwitchBranch(currentBranch === 'main' ? 'feature-login' : 'main')}
+            className="px-3 py-2 bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 rounded hover:text-white cursor-pointer"
+          >
+            🔄 Checkout to {currentBranch === 'main' ? 'feature-login' : 'main'}
+          </button>
+          <button
+            onClick={handleUpdateEmail}
+            className="px-3 py-2 bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 rounded hover:text-white cursor-pointer"
+          >
+            ⚙️ Update config Email
+          </button>
+          <button
+            onClick={handleStage}
+            className="px-3 py-2 bg-primary text-slate-950 font-bold text-xs rounded hover:bg-sky-400 cursor-pointer"
+          >
+            📂 git add . (Update index)
+          </button>
+          <button
+            onClick={handleCommit}
+            className="px-3 py-2 bg-emerald-500 text-slate-950 font-bold text-xs rounded hover:bg-emerald-400 cursor-pointer"
+          >
+            💾 git commit -m (Update objects)
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {/* Col 1: File Explorer Tree */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-4 space-y-3">
+          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">.git/ Directory Explorer</span>
+          <div className="space-y-1 text-xs font-mono text-slate-300">
+            <div className="text-slate-500">📁 .git/</div>
+            
+            {/* HEAD */}
+            <button
+              onClick={() => setSelectedFile('HEAD')}
+              className={`w-full text-left pl-4 py-1.5 rounded cursor-pointer ${
+                selectedFile === 'HEAD' ? 'bg-primary/20 text-primary font-bold' : 'hover:bg-slate-900'
+              }`}
+            >
+              📄 HEAD <span className="text-[9px] text-slate-500">(Active Branch Pointer)</span>
+            </button>
+
+            {/* config */}
+            <button
+              onClick={() => setSelectedFile('config')}
+              className={`w-full text-left pl-4 py-1.5 rounded cursor-pointer ${
+                selectedFile === 'config' ? 'bg-primary/20 text-primary font-bold' : 'hover:bg-slate-900'
+              }`}
+            >
+              📄 config <span className="text-[9px] text-slate-500">(Repository Settings)</span>
+            </button>
+
+            {/* index */}
+            <button
+              onClick={() => setSelectedFile('index')}
+              className={`w-full text-left pl-4 py-1.5 rounded cursor-pointer ${
+                selectedFile === 'index' ? 'bg-primary/20 text-primary font-bold' : 'hover:bg-slate-900'
+              }`}
+            >
+              📄 index <span className="text-[9px] text-slate-500">(Staging Area)</span>
+            </button>
+
+            {/* objects/ */}
+            <button
+              onClick={() => setSelectedFile('objects')}
+              className={`w-full text-left pl-4 py-1.5 rounded cursor-pointer ${
+                selectedFile === 'objects' ? 'bg-primary/20 text-primary font-bold' : 'hover:bg-slate-900'
+              }`}
+            >
+              📁 objects/ <span className="text-[9px] text-slate-500">(Commit Data DB)</span>
+            </button>
+
+            {/* refs/ */}
+            <button
+              onClick={() => setSelectedFile('refs')}
+              className={`w-full text-left pl-4 py-1.5 rounded cursor-pointer ${
+                selectedFile === 'refs' ? 'bg-primary/20 text-primary font-bold' : 'hover:bg-slate-900'
+              }`}
+            >
+              📁 refs/heads/ <span className="text-[9px] text-slate-500">(Branches refs)</span>
+            </button>
+
+            {/* logs/ */}
+            <button
+              onClick={() => setSelectedFile('logs')}
+              className={`w-full text-left pl-4 py-1.5 rounded cursor-pointer ${
+                selectedFile === 'logs' ? 'bg-primary/20 text-primary font-bold' : 'hover:bg-slate-900'
+              }`}
+            >
+              📁 logs/HEAD <span className="text-[9px] text-slate-500">(Reflog logs)</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Col 2 & 3: File Content Viewer */}
+        <div className="md:col-span-2 bg-[#0B0F19] border border-border rounded-xl p-5 flex flex-col justify-between min-h-[260px]">
+          <div className="space-y-2">
+            <div className="flex justify-between items-center pb-2 border-b border-slate-900">
+              <span className="text-xs font-bold text-white uppercase tracking-wider font-mono">
+                File: .git/{selectedFile === 'refs' ? 'refs/heads/' : selectedFile === 'logs' ? 'logs/HEAD' : selectedFile}
+              </span>
+              <span className="text-[9px] text-slate-500 uppercase font-mono">RAW ASCII PLAIN-TEXT</span>
+            </div>
+            <pre className="bg-slate-950 p-4 rounded border border-slate-900 font-mono text-xs text-sky-400 leading-relaxed overflow-x-auto whitespace-pre-wrap">
+              {getFileContents()}
+            </pre>
+          </div>
+          <span className="text-[9px] text-slate-500 font-mono mt-3">
+            Running local operations edits these files inside your hidden .git/ folder immediately.
+          </span>
+        </div>
+      </div>
+
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 120. Git Objects Database Demo (Episode 120)
+function GitObjectsDemo() {
+  const [fileContent, setFileContent] = useState('Console.WriteLine("Hello World");');
+  const [activeCommitMsg, setActiveCommitMsg] = useState('Initial Commit');
+  const [blobs, setBlobs] = useState({});
+  const [trees, setTrees] = useState({});
+  const [commits, setCommits] = useState({});
+  const [activeBlobHash, setActiveBlobHash] = useState(null);
+  const [log, setLog] = useState('Write code, save to generate a Blob, and commit to generate Tree and Commit objects.');
+
+  // Simplified custom hash function
+  const simpleHash = (str) => {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      hash = (hash << 5) - hash + str.charCodeAt(i);
+      hash |= 0;
+    }
+    return 'sha1_' + Math.abs(hash).toString(16).slice(0, 8).toUpperCase();
+  };
+
+  const handleSaveAndAdd = () => {
+    const hash = simpleHash(fileContent);
+    const isNew = !blobs[hash];
+    
+    setBlobs(prev => ({
+      ...prev,
+      [hash]: { type: 'blob', content: fileContent }
+    }));
+    setActiveBlobHash(hash);
+    
+    setLog(isNew 
+      ? `git add: Created a NEW Blob object with hash: ${hash}. Only text content is stored.` 
+      : `git add: REUSED existing Blob object ${hash}! No duplicate space was consumed.`);
+  };
+
+  const handleCommit = () => {
+    if (!activeBlobHash) {
+      setLog('Error: Stage your changes using "git add" first so a Blob exists.');
+      return;
+    }
+
+    // 1. Create Tree Object mapping Program.cs to current active blob
+    const treeMeta = {
+      'Program.cs': activeBlobHash
+    };
+    const treeString = JSON.stringify(treeMeta);
+    const treeHash = 'tree_' + simpleHash(treeString);
+
+    setTrees(prev => ({
+      ...prev,
+      [treeHash]: { type: 'tree', entries: treeMeta }
+    }));
+
+    // 2. Create Commit Object
+    const commitHash = 'commit_' + Math.random().toString(16).substring(2, 10).toUpperCase();
+    const parentHash = Object.keys(commits).length > 0 ? Object.keys(commits)[Object.keys(commits).length - 1] : 'none';
+    
+    setCommits(prev => ({
+      ...prev,
+      [commitHash]: {
+        type: 'commit',
+        tree: treeHash,
+        parent: parentHash,
+        message: activeCommitMsg,
+        author: 'Junior Dev <junior@codeverse.com>',
+        timestamp: new Date().toLocaleTimeString()
+      }
+    }));
+
+    setActiveBlobHash(null);
+    setLog(`git commit: Created Commit [${commitHash}] which points to Tree [${treeHash}]. Tree points to Blob [${activeBlobHash}].`);
+  };
+
+  const handleClear = () => {
+    setBlobs({});
+    setTrees({});
+    setCommits({});
+    setActiveBlobHash(null);
+    setLog('Reset Git object database.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* File Editor & Commands */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="bg-[#0B0F19] border border-border p-4 rounded-xl space-y-3">
+          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">Workspace File Editor (Program.cs)</span>
+          <textarea
+            value={fileContent}
+            onChange={(e) => setFileContent(e.target.value)}
+            className="w-full bg-slate-950 border border-slate-900 rounded p-2.5 font-mono text-xs text-sky-400 focus:outline-none min-h-[100px]"
+            placeholder="Write file content..."
+          />
+          <div className="space-y-2">
+            <input
+              type="text"
+              value={activeCommitMsg}
+              onChange={(e) => setActiveCommitMsg(e.target.value)}
+              placeholder="Commit message"
+              className="w-full bg-slate-950 border border-slate-900 rounded px-2.5 py-1.5 font-mono text-xs text-slate-300 focus:outline-none"
+            />
+            <div className="flex gap-2">
+              <button
+                onClick={handleSaveAndAdd}
+                className="px-3 py-1.5 bg-primary text-slate-950 font-bold rounded text-xs cursor-pointer hover:bg-sky-400"
+              >
+                📂 git add (Create Blob)
+              </button>
+              <button
+                onClick={handleCommit}
+                className="px-3 py-1.5 bg-emerald-500 text-slate-950 font-bold rounded text-xs cursor-pointer hover:bg-emerald-400"
+              >
+                💾 git commit -m (Build Tree & Commit)
+              </button>
+              <button
+                onClick={handleClear}
+                className="px-3 py-1.5 bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded text-xs cursor-pointer ml-auto"
+              >
+                Clear DB
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Dynamic pointers relationships */}
+        <div className="bg-[#0B0F19] border border-border p-5 rounded-xl flex flex-col justify-between">
+          <div className="space-y-3">
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">Latest Object Linkage Path</span>
+            <div className="space-y-3 font-mono text-xs text-slate-300">
+              {Object.keys(commits).length === 0 ? (
+                <div className="text-slate-600 italic py-6">No commit object generated. Stage and commit files to view pointers path.</div>
+              ) : (
+                (() => {
+                  const latestCommitHash = Object.keys(commits)[Object.keys(commits).length - 1];
+                  const latestCommit = commits[latestCommitHash];
+                  const commitTree = trees[latestCommit.tree];
+                  const treeBlobs = commitTree ? Object.entries(commitTree.entries) : [];
+
+                  return (
+                    <div className="space-y-2.5">
+                      <div className="bg-emerald-500/10 border border-emerald-500/20 rounded p-2.5">
+                        <span className="text-[9px] text-emerald-400 font-bold uppercase tracking-wider font-mono">📸 Commit Object ({latestCommitHash.slice(0, 15)})</span>
+                        <div className="text-[10px] text-slate-300">Msg: "{latestCommit.message}"</div>
+                        <div className="text-[10px] text-sky-400 font-bold mt-1">↳ points to root tree: {latestCommit.tree}</div>
+                      </div>
+
+                      <div className="bg-sky-500/10 border border-sky-500/20 rounded p-2.5">
+                        <span className="text-[9px] text-sky-400 font-bold uppercase tracking-wider font-mono">📁 Tree Object ({latestCommit.tree})</span>
+                        {treeBlobs.map(([filename, blobHash]) => (
+                          <div key={filename} className="text-[10px] text-slate-300 flex justify-between mt-1">
+                            <span>📄 file: {filename}</span>
+                            <span className="text-emerald-400 font-bold">↳ Blob: {blobHash}</span>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="bg-slate-950 border border-slate-900 rounded p-2.5">
+                        <span className="text-[9px] text-slate-500 font-bold uppercase tracking-wider font-mono">📄 Blob Contents</span>
+                        {treeBlobs.map(([_, blobHash]) => (
+                          <div key={blobHash} className="text-[10px] text-emerald-400 font-bold">
+                            {blobHash}: <span className="text-slate-400 font-normal">"{blobs[blobHash]?.content}"</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })()
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Internal object database visual table */}
+      <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-4">
+        <span className="text-xs font-bold text-white uppercase tracking-wider block font-mono">.git/objects Database Store (Content-Addressable Storage)</span>
+        
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {/* Commits list */}
+          <div className="bg-slate-950 rounded-lg p-3.5 border border-slate-900">
+            <span className="text-[10px] text-emerald-400 font-bold block mb-2 font-mono">1. COMMIT OBJECTS</span>
+            <div className="space-y-2 max-h-[150px] overflow-y-auto pr-1">
+              {Object.keys(commits).length === 0 && <span className="text-slate-700 italic text-[10px]">No commits.</span>}
+              {Object.entries(commits).map(([hash, c]) => (
+                <div key={hash} className="bg-slate-900 p-2 rounded text-[10px] font-mono border border-slate-800">
+                  <div className="font-bold text-sky-400">{hash}</div>
+                  <div className="text-slate-400">Msg: {c.message}</div>
+                  <div className="text-[9px] text-slate-500">Tree: {c.tree}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Trees list */}
+          <div className="bg-slate-950 rounded-lg p-3.5 border border-slate-900">
+            <span className="text-[10px] text-sky-400 font-bold block mb-2 font-mono">2. TREE OBJECTS</span>
+            <div className="space-y-2 max-h-[150px] overflow-y-auto pr-1">
+              {Object.keys(trees).length === 0 && <span className="text-slate-700 italic text-[10px]">No trees.</span>}
+              {Object.entries(trees).map(([hash, t]) => (
+                <div key={hash} className="bg-slate-900 p-2 rounded text-[10px] font-mono border border-slate-800">
+                  <div className="font-bold text-sky-400">{hash}</div>
+                  {Object.entries(t.entries).map(([filename, blobHash]) => (
+                    <div key={filename} className="text-slate-400 text-[9px]">
+                      {filename} ➔ {blobHash.slice(0, 12)}
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Blobs list */}
+          <div className="bg-slate-950 rounded-lg p-3.5 border border-slate-900">
+            <span className="text-[10px] text-slate-500 font-bold block mb-2 font-mono">3. BLOB OBJECTS</span>
+            <div className="space-y-2 max-h-[150px] overflow-y-auto pr-1">
+              {Object.keys(blobs).length === 0 && <span className="text-slate-700 italic text-[10px]">No blobs.</span>}
+              {Object.entries(blobs).map(([hash, b]) => (
+                <div key={hash} className="bg-slate-900 p-2 rounded text-[10px] font-mono border border-slate-800">
+                  <div className="font-bold text-emerald-400">{hash}</div>
+                  <div className="text-slate-300 italic truncate">"{b.content}"</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 121. Git Branches Pointers Demo (Episode 121)
+function GitBranchesDemo() {
+  const [commits, setCommits] = useState([
+    { id: 'C1', message: 'Initial commit', parent: null },
+    { id: 'C2', message: 'Add navbar styles', parent: 'C1' },
+    { id: 'C3', message: 'Add footer layout', parent: 'C2' }
+  ]);
+  const [branches, setBranches] = useState({
+    main: 'C3',
+    'feature-login': 'C3'
+  });
+  const [activeBranch, setActiveBranch] = useState('main');
+  const [log, setLog] = useState('Workspace loaded. main and feature-login point to Commit C3.');
+
+  const handleCheckout = (branchName) => {
+    setActiveBranch(branchName);
+    setLog(`git checkout ${branchName}: Moved HEAD pointer reference to point to "${branchName}".`);
+  };
+
+  const handleCreateBranch = () => {
+    const name = prompt('Enter new branch name (e.g., feature-auth):');
+    if (!name) return;
+    const cleanName = name.trim().toLowerCase().replace(/\s+/g, '-');
+    if (branches[cleanName]) {
+      setLog(`Error: Branch "${cleanName}" already exists!`);
+      return;
+    }
+    // Create pointer referencing the current commit that the active branch is pointing to
+    const currentCommit = branches[activeBranch];
+    setBranches(prev => ({
+      ...prev,
+      [cleanName]: currentCommit
+    }));
+    setActiveBranch(cleanName);
+    setLog(`git checkout -b ${cleanName}: Created pointer file .git/refs/heads/${cleanName} pointing to commit ${currentCommit}. Instant!`);
+  };
+
+  const handleCommit = () => {
+    const parentId = branches[activeBranch];
+    const newId = 'C' + (commits.length + 1);
+    const newCommit = {
+      id: newId,
+      message: `Revision work on ${activeBranch}`,
+      parent: parentId
+    };
+
+    setCommits([...commits, newCommit]);
+    setBranches(prev => ({
+      ...prev,
+      [activeBranch]: newId
+    }));
+    setLog(`git commit: Created immutable commit ${newId}. Slid branch pointer "${activeBranch}" forward to ${newId}.`);
+  };
+
+  const handleReset = () => {
+    setCommits([
+      { id: 'C1', message: 'Initial commit', parent: null },
+      { id: 'C2', message: 'Add navbar styles', parent: 'C1' },
+      { id: 'C3', message: 'Add footer layout', parent: 'C2' }
+    ]);
+    setBranches({
+      main: 'C3',
+      'feature-login': 'C3'
+    });
+    setActiveBranch('main');
+    setLog('Reset branch pointers to initial state.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Git Commands Controls */}
+      <div className="bg-[#0B0F19] border border-border p-4 rounded-xl space-y-3">
+        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">Git Branch Operations</span>
+        <div className="flex flex-wrap gap-2.5">
+          <button
+            onClick={handleCommit}
+            className="px-3 py-1.5 bg-primary text-slate-950 font-bold rounded text-xs hover:bg-sky-400 cursor-pointer"
+          >
+            💾 git commit -m "work"
+          </button>
+          <button
+            onClick={handleCreateBranch}
+            className="px-3 py-1.5 bg-sky-500 text-slate-950 font-bold rounded text-xs hover:bg-sky-400 cursor-pointer"
+          >
+            🌿 git checkout -b [new]
+          </button>
+          <div className="h-6 w-px bg-slate-800 self-center mx-1" />
+          {Object.keys(branches).map((br) => (
+            <button
+              key={br}
+              onClick={() => handleCheckout(br)}
+              className={`px-3 py-1.5 rounded text-xs font-bold transition cursor-pointer ${
+                activeBranch === br
+                  ? 'bg-emerald-500 text-slate-950'
+                  : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-white'
+              }`}
+            >
+              🎯 checkout {br}
+            </button>
+          ))}
+          <button
+            onClick={handleReset}
+            className="px-3 py-1.5 bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded text-xs cursor-pointer hover:bg-rose-500/30 ml-auto"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+
+      {/* Pointers mapping & Graph visualizer panels */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Left Side: Pointers Registry */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 space-y-4">
+          <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+            📂 Ref Pointers (.git/refs/heads/)
+          </span>
+
+          {/* HEAD pointer */}
+          <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 font-mono text-[11px] space-y-1">
+            <span className="text-amber-400 font-bold">📄 .git/HEAD</span>
+            <div className="text-slate-300">ref: refs/heads/{activeBranch}</div>
+            <div className="text-[9px] text-slate-500 italic">(HEAD points to active branch bookmark)</div>
+          </div>
+
+          {/* Branch pointer references files list */}
+          <div className="space-y-2">
+            <span className="text-[10px] text-slate-400 font-bold block">Branch Pointers File Contents</span>
+            <div className="space-y-1.5 font-mono text-[10px]">
+              {Object.entries(branches).map(([brName, commitId]) => (
+                <div key={brName} className="bg-slate-950 p-2.5 rounded border border-slate-900 flex justify-between items-center">
+                  <div>
+                    <span className="text-emerald-400 font-bold">🔖 {brName}</span>
+                    <div className="text-[9px] text-slate-500">.git/refs/heads/{brName}</div>
+                  </div>
+                  <span className="text-sky-400 bg-sky-400/5 border border-sky-400/10 px-2 py-0.5 rounded font-bold">
+                    {commitId}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Right Side: Graph Node Visualizer */}
+        <div className="md:col-span-2 bg-[#0B0F19] border border-border rounded-xl p-5 space-y-4">
+          <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+            🌿 Commit History Graph Node Lineage
+          </span>
+
+          <div className="bg-slate-950 p-5 rounded-lg border border-slate-900 min-h-[160px] flex flex-wrap gap-4 items-center justify-start overflow-x-auto">
+            {commits.map((c, idx) => {
+              const activeBranchesAtThisCommit = Object.entries(branches)
+                .filter(([_, commitId]) => commitId === c.id)
+                .map(([name]) => name);
+
+              const isHeadAtThisCommit = branches[activeBranch] === c.id;
+
+              return (
+                <div key={c.id} className="flex items-center gap-2 shrink-0">
+                  {idx > 0 && <span className="text-slate-700 text-lg">➔</span>}
+                  
+                  <div className="flex flex-col items-center">
+                    {/* Commit Node */}
+                    <div className={`w-14 h-14 rounded-full border-2 flex flex-col justify-center items-center font-mono transition-all ${
+                      isHeadAtThisCommit 
+                        ? 'bg-emerald-500/15 border-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.3)]' 
+                        : 'bg-slate-900 border-slate-800'
+                    }`}>
+                      <span className="text-[10px] text-slate-500">commit</span>
+                      <span className="text-xs font-bold text-white">{c.id}</span>
+                    </div>
+
+                    {/* Associated pointers label */}
+                    <div className="mt-2 space-y-1 text-center">
+                      {isHeadAtThisCommit && (
+                        <span className="bg-amber-400/10 text-amber-400 text-[8px] font-bold px-1.5 py-0.5 rounded font-mono block">
+                          👀 HEAD
+                        </span>
+                      )}
+                      {activeBranchesAtThisCommit.map(name => (
+                        <span key={name} className="bg-emerald-500/10 text-emerald-400 text-[8px] font-bold px-1.5 py-0.5 rounded font-mono block">
+                          🌿 {name}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          
+          <div className="text-[10px] text-slate-400 italic">
+            * Note: Creating a branch does not copy files. It just writes a 41-byte text file inside the .git/ folder storing the hash of the commit.
+          </div>
+        </div>
+      </div>
+
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 122. Git Merge Internals Demo (Episode 122)
+function GitMergeDemo() {
+  const [commits, setCommits] = useState([
+    { id: 'C1', label: 'C1 (Base Ancestor)', parents: [] }
+  ]);
+  const [mainCommit, setMainCommit] = useState('C1');
+  const [featureCommit, setFeatureCommit] = useState('C1');
+  const [log, setLog] = useState('Workspace loaded. Try making a commit on feature branch only, then merge to see a Fast-Forward.');
+
+  const handleCommitMain = () => {
+    if (mainCommit !== 'C1') {
+      setLog('Main branch already has an independent commit. Try merging now.');
+      return;
+    }
+    const newId = 'D (Main Work)';
+    setCommits(prev => [...prev, { id: newId, label: 'D (Main Commit)', parents: [mainCommit] }]);
+    setMainCommit(newId);
+    setLog('Created commit D on main branch. Ancestor C1 has now split.');
+  };
+
+  const handleCommitFeature = () => {
+    if (featureCommit !== 'C1') {
+      setLog('Feature branch already has an independent commit. Try merging now.');
+      return;
+    }
+    const newId = 'E (Feature Work)';
+    setCommits(prev => [...prev, { id: newId, label: 'E (Feature Commit)', parents: ['C1'] }]);
+    setFeatureCommit(newId);
+    setLog('Created commit E on feature-login branch.');
+  };
+
+  const handleMerge = () => {
+    // Case 1: Fast-Forward
+    if (mainCommit === 'C1' && featureCommit !== 'C1') {
+      setMainCommit(featureCommit);
+      setLog(`Fast-Forward Merge: main was still at C1. Git simply moved main reference pointer to ${featureCommit}. No merge commit created!`);
+      return;
+    }
+
+    // Case 2: Three-Way Merge
+    if (mainCommit !== 'C1' && featureCommit !== 'C1') {
+      // Check if merge commit already exists
+      if (commits.some(c => c.id === 'M (Merge Commit)')) {
+        setLog('Already merged! Reset workspace to try again.');
+        return;
+      }
+      const newId = 'M (Merge Commit)';
+      setCommits(prev => [...prev, {
+        id: newId,
+        label: 'M (Merge Commit: 2 Parents)',
+        parents: [mainCommit, featureCommit]
+      }]);
+      setMainCommit(newId);
+      setLog(`Three-Way Merge: Both branches had changes. Found ancestor C1, combined edits, and created a new Merge Commit M with 2 parents: ${mainCommit} and ${featureCommit}.`);
+      return;
+    }
+
+    setLog('Nothing to merge. Try creating commits on branches first.');
+  };
+
+  const handleReset = () => {
+    setCommits([{ id: 'C1', label: 'C1 (Base Ancestor)', parents: [] }]);
+    setMainCommit('C1');
+    setFeatureCommit('C1');
+    setLog('Reset branch states to C1.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Action Buttons */}
+      <div className="bg-[#0B0F19] border border-border p-4 rounded-xl space-y-3">
+        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">Simulate Git Merge Scenarios</span>
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={handleCommitFeature}
+            className="px-3 py-1.5 bg-sky-500 text-slate-950 font-bold rounded text-xs hover:bg-sky-400 cursor-pointer"
+          >
+            🌿 Commit on feature-login (adds commit E)
+          </button>
+          <button
+            onClick={handleCommitMain}
+            className="px-3 py-1.5 bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 rounded hover:text-white cursor-pointer"
+          >
+            💻 Commit on main (adds commit D)
+          </button>
+          <button
+            onClick={handleMerge}
+            className="px-3 py-1.5 bg-emerald-500 text-slate-950 font-bold rounded text-xs hover:bg-emerald-400 cursor-pointer"
+          >
+            🔀 git merge feature-login
+          </button>
+          <button
+            onClick={handleReset}
+            className="px-3 py-1.5 bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded text-xs cursor-pointer hover:bg-rose-500/30 ml-auto"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Branch pointers info */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 space-y-4">
+          <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+            🔖 Branch Pointer Pointers
+          </span>
+
+          <div className="space-y-2.5 font-mono text-[11px]">
+            <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 flex justify-between items-center">
+              <div>
+                <span className="text-emerald-400 font-bold">🌿 main branch</span>
+                <div className="text-[9px] text-slate-500">.git/refs/heads/main</div>
+              </div>
+              <span className="bg-emerald-400/10 text-emerald-400 border border-emerald-400/20 px-2 py-0.5 rounded font-bold">
+                {mainCommit}
+              </span>
+            </div>
+
+            <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 flex justify-between items-center">
+              <div>
+                <span className="text-sky-400 font-bold">🌿 feature-login</span>
+                <div className="text-[9px] text-slate-500">.git/refs/heads/feature-login</div>
+              </div>
+              <span className="bg-sky-400/10 text-sky-400 border border-sky-400/20 px-2 py-0.5 rounded font-bold">
+                {featureCommit}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Tree Graph visualizer list */}
+        <div className="md:col-span-2 bg-[#0B0F19] border border-border rounded-xl p-5 space-y-4">
+          <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+            🔀 Merge Commits & Parents Graph Representation
+          </span>
+
+          <div className="bg-slate-950 p-4 rounded-lg border border-slate-900 space-y-3 font-mono text-xs">
+            {commits.map((c) => (
+              <div key={c.id} className="bg-slate-900 border border-slate-800 rounded p-3 flex justify-between items-center">
+                <div>
+                  <span className="text-emerald-400 font-bold font-mono">[{c.id}]</span>
+                  <div className="text-[10px] text-slate-400 mt-0.5">{c.label}</div>
+                </div>
+                <div className="text-right">
+                  <span className="text-[9px] text-slate-500 block uppercase">Parent Reference Link</span>
+                  <span className="text-sky-400 font-bold">
+                    {c.parents.length > 0 ? c.parents.join(' & ') : 'None (Base Ancestor)'}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="text-[10px] text-slate-400 italic">
+            * Note: Fast-Forward is just pointer sliding. A 3-Way merge produces a commit node with two parent references.
+          </div>
+        </div>
+      </div>
+
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 123. Git Merge vs Rebase Demo (Episode 123)
+function GitRebaseDemo() {
+  const initialCommits = [
+    { id: 'A', label: 'Commit A (Ancestor)', parents: [] },
+    { id: 'B', label: 'Commit B', parents: ['A'] },
+    { id: 'C', label: 'Commit C (Fork point)', parents: ['B'] },
+    { id: 'D', label: 'Commit D (Main Work)', parents: ['C'] },
+    { id: 'E', label: 'Commit E (Feature Work)', parents: ['C'] },
+    { id: 'F', label: 'Commit F (Feature Work)', parents: ['E'] }
+  ];
+
+  const [commits, setCommits] = useState(initialCommits);
+  const [mainRef, setMainRef] = useState('D');
+  const [featureRef, setFeatureRef] = useState('F');
+  const [log, setLog] = useState('Workspace loaded in diverged state. Main has D. Feature has E and F.');
+
+  const handleMerge = () => {
+    // Check if already merged or rebased
+    if (commits.some(c => c.id === 'M')) {
+      setLog('Already merged!');
+      return;
+    }
+    if (commits.some(c => c.id === "E'")) {
+      setLog('Cannot merge a rebased history. Reset first.');
+      return;
+    }
+
+    const mergeCommit = {
+      id: 'M',
+      label: 'M (Merge Commit: D & F joined)',
+      parents: ['D', 'F']
+    };
+
+    setCommits([...commits, mergeCommit]);
+    setFeatureRef('M');
+    setLog('git merge main: Created a merge commit "M" pointing to both D and F. Original branch history is fully preserved.');
+  };
+
+  const handleRebase = () => {
+    if (commits.some(c => c.id === "E'")) {
+      setLog('Already rebased!');
+      return;
+    }
+    if (commits.some(c => c.id === 'M')) {
+      setLog('Cannot rebase a merged history. Reset first.');
+      return;
+    }
+
+    // Rewrite history: Replay E and F on top of D
+    const baseCommits = commits.filter(c => c.id === 'A' || c.id === 'B' || c.id === 'C' || c.id === 'D');
+    const replayedCommits = [
+      { id: "E'", label: "E' (Replayed Commit E)", parents: ['D'] },
+      { id: "F'", label: "F' (Replayed Commit F)", parents: ["E'"] }
+    ];
+
+    setCommits([...baseCommits, ...replayedCommits]);
+    setFeatureRef("F'");
+    setLog("git rebase main: Replayed feature commits on top of D. Created new commits E' and F' with rewritten parent references. History is now straight!");
+  };
+
+  const handleReset = () => {
+    setCommits(initialCommits);
+    setMainRef('D');
+    setFeatureRef('F');
+    setLog('Reset branch states to diverged commits.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Controls */}
+      <div className="bg-[#0B0F19] border border-border p-4 rounded-xl space-y-3">
+        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">Git History Rewriting Controls</span>
+        <div className="flex flex-wrap gap-2.5">
+          <button
+            onClick={handleMerge}
+            className="px-3 py-1.5 bg-emerald-500 text-slate-950 font-bold rounded text-xs hover:bg-emerald-400 cursor-pointer"
+          >
+            🔀 git merge main (Preserve History)
+          </button>
+          <button
+            onClick={handleRebase}
+            className="px-3 py-1.5 bg-sky-500 text-slate-950 font-bold rounded text-xs hover:bg-sky-400 cursor-pointer"
+          >
+            🕰️ git rebase main (Rewrite Base)
+          </button>
+          <button
+            onClick={handleReset}
+            className="px-3 py-1.5 bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded text-xs cursor-pointer hover:bg-rose-500/30 ml-auto"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Branch pointers Registry */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 space-y-4">
+          <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+            📂 Branch Pointers
+          </span>
+
+          <div className="space-y-2.5 font-mono text-[11px]">
+            <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 flex justify-between items-center">
+              <div>
+                <span className="text-emerald-400 font-bold">🌿 main branch</span>
+                <div className="text-[9px] text-slate-500">.git/refs/heads/main</div>
+              </div>
+              <span className="bg-emerald-400/10 text-emerald-400 border border-emerald-400/20 px-2 py-0.5 rounded font-bold">
+                {mainRef}
+              </span>
+            </div>
+
+            <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 flex justify-between items-center">
+              <div>
+                <span className="text-sky-400 font-bold">🌿 feature-login</span>
+                <div className="text-[9px] text-slate-500">.git/refs/heads/feature-login</div>
+              </div>
+              <span className="bg-sky-400/10 text-sky-400 border border-sky-400/20 px-2 py-0.5 rounded font-bold">
+                {featureRef}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Graph representation */}
+        <div className="md:col-span-2 bg-[#0B0F19] border border-border rounded-xl p-5 space-y-4">
+          <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+            🔀 Git DAG (Directed Acyclic Graph) Commit Nodes
+          </span>
+
+          <div className="bg-slate-950 p-4 rounded-lg border border-slate-900 space-y-2 font-mono text-xs">
+            {commits.map((c) => (
+              <div key={c.id} className="bg-slate-900 border border-slate-800 rounded p-2.5 flex justify-between items-center">
+                <div>
+                  <span className="text-emerald-400 font-bold font-mono">[{c.id}]</span>
+                  <div className="text-[9px] text-slate-400">{c.label}</div>
+                </div>
+                <div className="text-right">
+                  <span className="text-[9px] text-slate-500 block">Parent Commit(s)</span>
+                  <span className="text-sky-400 font-bold">
+                    {c.parents.length > 0 ? c.parents.join(' & ') : 'None'}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="text-[10px] text-slate-400 italic">
+            * Note: Rebase replays commits, writing new objects with rewritten parent properties. Merge joins them with a merge commit.
+          </div>
+        </div>
+      </div>
+
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 124. Git Cherry-Pick Demo (Episode 124)
+function GitCherryPickDemo() {
+  const [mainCommits, setMainCommits] = useState([
+    { id: 'A', label: 'Commit A', parents: [] },
+    { id: 'B', label: 'Commit B', parents: ['A'] },
+    { id: 'C', label: 'Commit C (main HEAD)', parents: ['B'] }
+  ]);
+
+  const [featureCommits, setFeatureCommits] = useState([
+    { id: 'D', label: 'Commit D (Payment UI)', parents: ['C'] },
+    { id: 'E', label: 'Commit E (Critical Production Bug Fix)', parents: ['D'] },
+    { id: 'F', label: 'Commit F (Analytics Integration)', parents: ['E'] }
+  ]);
+
+  const [selectedCommitId, setSelectedCommitId] = useState('E');
+  const [log, setLog] = useState('Workspace loaded. Select a commit from the feature-payment branch and click Cherry-Pick.');
+
+  const handleCherryPick = () => {
+    const sourceCommit = featureCommits.find(c => c.id === selectedCommitId);
+    if (!sourceCommit) return;
+
+    // Check if already cherry-picked
+    const targetId = `${selectedCommitId}'`;
+    if (mainCommits.some(c => c.id === targetId)) {
+      setLog(`Commit ${selectedCommitId} has already been cherry-picked as ${targetId}!`);
+      return;
+    }
+
+    const currentMainHead = mainCommits[mainCommits.length - 1].id;
+    const newCommit = {
+      id: targetId,
+      label: `${sourceCommit.label} (Cherry-Picked Copy)`,
+      parents: [currentMainHead]
+    };
+
+    setMainCommits([...mainCommits, newCommit]);
+    setLog(`git cherry-pick ${selectedCommitId}: Copied changes. Created new commit ${targetId} on main with parent ${currentMainHead}. Original commit ${selectedCommitId} remains untouched!`);
+  };
+
+  const handleReset = () => {
+    setMainCommits([
+      { id: 'A', label: 'Commit A', parents: [] },
+      { id: 'B', label: 'Commit B', parents: ['A'] },
+      { id: 'C', label: 'Commit C (main HEAD)', parents: ['B'] }
+    ]);
+    setFeatureCommits([
+      { id: 'D', label: 'Commit D (Payment UI)', parents: ['C'] },
+      { id: 'E', label: 'Commit E (Critical Production Bug Fix)', parents: ['D'] },
+      { id: 'F', label: 'Commit F (Analytics Integration)', parents: ['E'] }
+    ]);
+    setSelectedCommitId('E');
+    setLog('Reset branch states to original histories.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Action Controls */}
+      <div className="bg-[#0B0F19] border border-border p-4 rounded-xl space-y-3">
+        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">Cherry-Pick Integration Manager</span>
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-slate-300 font-medium">Select Cherry Commit:</span>
+            <div className="flex gap-1">
+              {featureCommits.map(c => (
+                <button
+                  key={c.id}
+                  onClick={() => setSelectedCommitId(c.id)}
+                  className={`px-2.5 py-1 text-xs font-mono font-bold rounded transition cursor-pointer ${
+                    selectedCommitId === c.id
+                      ? 'bg-sky-500 text-slate-950'
+                      : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-white'
+                  }`}
+                >
+                  🍒 Commit {c.id}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <button
+            onClick={handleCherryPick}
+            className="px-3 py-1.5 bg-emerald-500 text-slate-950 font-bold rounded text-xs hover:bg-emerald-400 cursor-pointer"
+          >
+            🎯 git cherry-pick {selectedCommitId}
+          </button>
+
+          <button
+            onClick={handleReset}
+            className="px-3 py-1.5 bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded text-xs cursor-pointer hover:bg-rose-500/30 ml-auto"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Left Side: Destination main Branch */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 space-y-4">
+          <div className="flex justify-between items-center border-b border-slate-900 pb-2">
+            <span className="text-xs font-bold text-white uppercase tracking-wider block">
+              💻 Target Branch (main)
+            </span>
+            <span className="text-[10px] bg-emerald-500/10 text-emerald-400 px-1.5 py-0.5 rounded font-mono font-bold">
+              HEAD: {mainCommits[mainCommits.length - 1].id}
+            </span>
+          </div>
+
+          <div className="bg-slate-950 p-4 rounded-lg border border-slate-900 space-y-2 font-mono text-xs">
+            {mainCommits.map(c => (
+              <div key={c.id} className="bg-slate-900 border border-slate-800 rounded p-2.5 flex justify-between items-center">
+                <div>
+                  <span className="text-emerald-400 font-bold font-mono">[{c.id}]</span>
+                  <div className="text-[9px] text-slate-400">{c.label}</div>
+                </div>
+                <div className="text-right">
+                  <span className="text-[9px] text-slate-500 block">Parent</span>
+                  <span className="text-sky-400 font-bold">{c.parents.join(' & ') || 'None'}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Right Side: Source feature-payment Branch */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 space-y-4">
+          <div className="flex justify-between items-center border-b border-slate-900 pb-2">
+            <span className="text-xs font-bold text-white uppercase tracking-wider block">
+              🌿 Source Branch (feature-payment)
+            </span>
+            <span className="text-[10px] bg-sky-500/10 text-sky-400 px-1.5 py-0.5 rounded font-mono font-bold">
+              HEAD: F
+            </span>
+          </div>
+
+          <div className="bg-slate-950 p-4 rounded-lg border border-slate-900 space-y-2 font-mono text-xs">
+            {featureCommits.map(c => (
+              <div
+                key={c.id}
+                onClick={() => setSelectedCommitId(c.id)}
+                className={`border rounded p-2.5 flex justify-between items-center cursor-pointer transition ${
+                  selectedCommitId === c.id
+                    ? 'bg-sky-500/5 border-sky-400'
+                    : 'bg-slate-900 border-slate-800 hover:border-slate-700'
+                }`}
+              >
+                <div>
+                  <span className="text-sky-400 font-bold font-mono">[{c.id}]</span>
+                  <div className="text-[9px] text-slate-400">{c.label}</div>
+                </div>
+                <div className="text-right">
+                  <span className="text-[9px] text-slate-500 block">Parent</span>
+                  <span className="text-sky-400 font-bold">{c.parents.join(' & ')}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 125. Git Stash Demo (Episode 125)
+function GitStashDemo() {
+  const [workspaceCode, setWorkspaceCode] = useState('// Unfinished login logic...');
+  const [isModified, setIsModified] = useState(true);
+  const [stashList, setStashList] = useState([]);
+  const [log, setLog] = useState('Workspace loaded. LoginController.cs has uncommitted edits. Click "git stash" to store them in your locker.');
+
+  const handleStash = () => {
+    if (!isModified) {
+      setLog('No changes to stash! Edit the file first.');
+      return;
+    }
+    const newStash = {
+      id: `stash@{${stashList.length}}`,
+      content: workspaceCode,
+      timestamp: new Date().toLocaleTimeString()
+    };
+    setStashList([newStash, ...stashList]);
+    setWorkspaceCode('// Clean state (Stashed)');
+    setIsModified(false);
+    setLog(`git stash: Saved "${newStash.id}" to locker. Workspace is now clean! You can safely switch branches.`);
+  };
+
+  const handleApply = () => {
+    if (stashList.length === 0) {
+      setLog('No stashes found in your locker!');
+      return;
+    }
+    const latest = stashList[0];
+    setWorkspaceCode(latest.content);
+    setIsModified(true);
+    setLog(`git stash apply: Restored changes from "${latest.id}". Notice that "${latest.id}" remains in your stash list.`);
+  };
+
+  const handlePop = () => {
+    if (stashList.length === 0) {
+      setLog('No stashes found to pop!');
+      return;
+    }
+    const [latest, ...rest] = stashList;
+    setWorkspaceCode(latest.content);
+    setIsModified(true);
+    setStashList(rest.map((s, idx) => ({ ...s, id: `stash@{${idx}}` })));
+    setLog(`git stash pop: Restored changes from "${latest.id}" and deleted it from your stash list.`);
+  };
+
+  const handleClear = () => {
+    setStashList([]);
+    setLog('git stash clear: Emptied stash locker.');
+  };
+
+  const handleReset = () => {
+    setWorkspaceCode('// Unfinished login logic...');
+    setIsModified(true);
+    setStashList([]);
+    setLog('Reset workspace to uncommitted state.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Controls */}
+      <div className="bg-[#0B0F19] border border-border p-4 rounded-xl space-y-3">
+        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">Git Stash Locker Actions</span>
+        <div className="flex flex-wrap gap-2.5">
+          <button
+            onClick={handleStash}
+            className="px-3 py-1.5 bg-emerald-500 text-slate-950 font-bold rounded text-xs hover:bg-emerald-400 cursor-pointer"
+          >
+            📦 git stash (Store Changes)
+          </button>
+          <button
+            onClick={handleApply}
+            className="px-3 py-1.5 bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 rounded hover:text-white cursor-pointer"
+          >
+            📋 git stash apply (Restore & Keep)
+          </button>
+          <button
+            onClick={handlePop}
+            className="px-3 py-1.5 bg-sky-500 text-slate-950 font-bold rounded text-xs hover:bg-sky-400 cursor-pointer"
+          >
+            🗂️ git stash pop (Restore & Remove)
+          </button>
+          <button
+            onClick={handleClear}
+            className="px-3 py-1.5 bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded text-xs cursor-pointer hover:bg-rose-500/30 ml-auto"
+          >
+            Clear Locker
+          </button>
+          <button
+            onClick={handleReset}
+            className="px-3 py-1.5 bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 rounded hover:text-white cursor-pointer"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Workspace Code Editor */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 space-y-4">
+          <div className="flex justify-between items-center border-b border-slate-900 pb-2">
+            <span className="text-xs font-bold text-white uppercase tracking-wider block">
+              💻 Workspace: LoginController.cs
+            </span>
+            <span className={`text-[10px] px-1.5 py-0.5 rounded font-mono font-bold ${
+              isModified ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+            }`}>
+              {isModified ? '✏️ Modified (Uncommitted)' : '✅ Clean'}
+            </span>
+          </div>
+
+          <textarea
+            value={workspaceCode}
+            onChange={(e) => {
+              setWorkspaceCode(e.target.value);
+              setIsModified(true);
+            }}
+            rows={5}
+            className="w-full bg-slate-950 text-slate-300 border border-slate-900 rounded-lg p-3 font-mono text-xs focus:outline-none focus:border-sky-500"
+          />
+          <div className="text-[10px] text-slate-400 italic">
+            * Note: Try editing the text above to simulate new working directory changes!
+          </div>
+        </div>
+
+        {/* Stash locker representation */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 space-y-4">
+          <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+            🔒 .git/refs/stash Locker Stack
+          </span>
+
+          <div className="bg-slate-950 p-4 rounded-lg border border-slate-900 space-y-2 font-mono text-xs min-h-[120px]">
+            {stashList.length === 0 ? (
+              <div className="text-slate-600 text-center py-8">Locker is empty (No stashes)</div>
+            ) : (
+              stashList.map((s) => (
+                <div key={s.id} className="bg-slate-900 border border-slate-800 rounded p-2.5 flex justify-between items-center">
+                  <div>
+                    <span className="text-emerald-400 font-bold font-mono">{s.id}</span>
+                    <div className="text-[9px] text-slate-400 mt-0.5">Content: "{s.content}"</div>
+                  </div>
+                  <span className="text-[9px] text-slate-500 font-mono">{s.timestamp}</span>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 126. Git Reset vs Revert Demo (Episode 126)
+function GitResetRevertDemo() {
+  const initialCommits = [
+    { id: 'A', label: 'Commit A (Initial setup)', parents: [] },
+    { id: 'B', label: 'Commit B (Add Navbar)', parents: ['A'] },
+    { id: 'C', label: 'Commit C (Stable release v1.0)', parents: ['B'] },
+    { id: 'D', label: 'Commit D (Buggy Payment Module)', parents: ['C'] }
+  ];
+
+  const [commits, setCommits] = useState(initialCommits);
+  const [headRef, setHeadRef] = useState('D');
+  const [isPushed, setIsPushed] = useState(false);
+  const [log, setLog] = useState('Workspace loaded. Bad commit "D" is at the HEAD of main branch.');
+
+  const handleReset = () => {
+    // Moves head back to C, removing D from the branch listing
+    const filtered = commits.filter(c => c.id !== 'D' && c.id !== 'E');
+    setCommits(filtered);
+    setHeadRef('C');
+
+    if (isPushed) {
+      setLog('⚠️ WARNING: You used git reset on a shared commit! You rewrote public history, which will cause sync conflicts for other developers.');
+    } else {
+      setLog('git reset --hard C: Reset branch pointer back to C. Bad commit D has been deleted from history. Clean local undo!');
+    }
+  };
+
+  const handleRevert = () => {
+    // Check if already reverted
+    if (commits.some(c => c.id === 'E')) {
+      setLog('Already reverted!');
+      return;
+    }
+    const newCommit = {
+      id: 'E',
+      label: 'Commit E (Revert "Commit D: Buggy Payment Module")',
+      parents: [headRef]
+    };
+    setCommits([...commits, newCommit]);
+    setHeadRef('E');
+    setLog('git revert D: Created new commit E that reverses the changes of D. History is preserved and it is perfectly safe for GitHub!');
+  };
+
+  const handleResetDemo = () => {
+    setCommits(initialCommits);
+    setHeadRef('D');
+    setLog('Reset branch to stable state with bad commit D.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Branch settings and action controllers */}
+      <div className="bg-[#0B0F19] border border-border p-4 rounded-xl space-y-4">
+        <div className="flex flex-wrap justify-between items-center gap-2">
+          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">
+            Undo Control Dashboard
+          </span>
+
+          <div className="flex items-center gap-4 text-xs">
+            <span className="text-slate-400 font-medium">Branch Commit Status:</span>
+            <label className="inline-flex items-center gap-1.5 cursor-pointer text-slate-300">
+              <input
+                type="radio"
+                name="pushed-status"
+                checked={!isPushed}
+                onChange={() => setIsPushed(false)}
+                className="accent-accent"
+              />
+              Local Only
+            </label>
+            <label className="inline-flex items-center gap-1.5 cursor-pointer text-slate-300">
+              <input
+                type="radio"
+                name="pushed-status"
+                checked={isPushed}
+                onChange={() => setIsPushed(true)}
+                className="accent-accent"
+              />
+              Pushed to GitHub
+            </label>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-2.5">
+          <button
+            onClick={handleReset}
+            className="px-3 py-1.5 bg-rose-500 text-slate-950 font-bold rounded text-xs hover:bg-rose-400 cursor-pointer"
+          >
+            🗑️ git reset --hard C (Erase History)
+          </button>
+          <button
+            onClick={handleRevert}
+            className="px-3 py-1.5 bg-emerald-500 text-slate-950 font-bold rounded text-xs hover:bg-emerald-400 cursor-pointer"
+          >
+            ↩️ git revert D (Append Undo Entry)
+          </button>
+          <button
+            onClick={handleResetDemo}
+            className="px-3 py-1.5 bg-slate-900 border border-slate-800 text-xs text-slate-400 hover:text-white rounded ml-auto cursor-pointer"
+          >
+            Reset Demo
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Left pane: HEAD Ref Pointer status */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 space-y-4">
+          <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+            🌿 HEAD Status
+          </span>
+
+          <div className="space-y-3 font-mono text-[11px]">
+            <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 flex justify-between items-center">
+              <div>
+                <span className="text-emerald-400 font-bold">🌿 main HEAD</span>
+                <div className="text-[9px] text-slate-500">.git/refs/heads/main</div>
+              </div>
+              <span className="bg-emerald-400/10 text-emerald-400 border border-emerald-400/20 px-2.5 py-0.5 rounded font-bold">
+                {headRef}
+              </span>
+            </div>
+
+            <div className="bg-slate-950 p-3 rounded-lg border border-slate-900">
+              <span className="text-slate-400 block mb-1.5 font-bold">📂 Codebase State:</span>
+              <span className={`px-2 py-1 rounded text-xs font-bold block text-center ${
+                headRef === 'D'
+                  ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
+                  : 'bg-emerald-500/10 text-emerald-400 border border-emerald-400/20'
+              }`}>
+                {headRef === 'D' ? '💥 Buggy Payment Code Active' : '✅ Stable & Safe'}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Right pane: Git Graph representation */}
+        <div className="md:col-span-2 bg-[#0B0F19] border border-border rounded-xl p-5 space-y-4">
+          <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+            🔀 Branch Commit History Graph
+          </span>
+
+          <div className="bg-slate-950 p-4 rounded-lg border border-slate-900 space-y-2 font-mono text-xs">
+            {commits.map(c => (
+              <div key={c.id} className="bg-slate-900 border border-slate-800 rounded p-2.5 flex justify-between items-center">
+                <div>
+                  <span className="text-emerald-400 font-bold font-mono">[{c.id}]</span>
+                  <div className="text-[9px] text-slate-400 mt-0.5">{c.label}</div>
+                </div>
+                <div className="text-right">
+                  <span className="text-[9px] text-slate-500 block font-mono">Parent</span>
+                  <span className="text-sky-400 font-bold font-mono">{c.parents.join(' & ') || 'None'}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="text-[10px] text-slate-400 italic font-sans">
+            * Note: Reset physically rewrites history (deleting D from graph), while Revert appends a new node E keeping previous commits intact.
+          </div>
+        </div>
+      </div>
+
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 127. Git Fetch, Pull, Clone Demo (Episode 127)
+function GitRemoteDemo() {
+  const [isCloned, setIsCloned] = useState(true);
+  const [remoteCommits] = useState(['A', 'B', 'C']);
+  
+  // Initial local state has only A and B
+  const [localCommits, setLocalCommits] = useState(['A', 'B']);
+  const [originMainRef, setOriginMainRef] = useState('B');
+  const [localMainRef, setLocalMainRef] = useState('B');
+  const [workingDirRef, setWorkingDirRef] = useState('B');
+  const [log, setLog] = useState('Workspace loaded. Remote GitHub has commit C, but your local repository only goes up to B.');
+
+  const handleClone = () => {
+    setIsCloned(true);
+    setLocalCommits(['A', 'B', 'C']);
+    setOriginMainRef('C');
+    setLocalMainRef('C');
+    setWorkingDirRef('C');
+    setLog('git clone: Cloned repository. Downloaded all branches, references, commits (A, B, C), and checked out main.');
+  };
+
+  const handleFetch = () => {
+    if (!isCloned) {
+      setLog('Please clone the repository first!');
+      return;
+    }
+    setOriginMainRef('C');
+    setLog('git fetch: Downloaded commit C from Remote. Remote tracking reference "origin/main" updated to C. Local main and files remain at B.');
+  };
+
+  const handlePull = () => {
+    if (!isCloned) {
+      setLog('Please clone the repository first!');
+      return;
+    }
+    setLocalCommits(['A', 'B', 'C']);
+    setOriginMainRef('C');
+    setLocalMainRef('C');
+    setWorkingDirRef('C');
+    setLog('git pull: Fetched commit C and integrated it. "origin/main", local "main", and working directory all updated to C.');
+  };
+
+  const handleReset = () => {
+    setIsCloned(true);
+    setLocalCommits(['A', 'B']);
+    setOriginMainRef('B');
+    setLocalMainRef('B');
+    setWorkingDirRef('B');
+    setLog('Reset local repository state. Remote GitHub contains commit C; Local is back at commit B.');
+  };
+
+  const handleDeletelocal = () => {
+    setIsCloned(false);
+    setLocalCommits([]);
+    setOriginMainRef('None');
+    setLocalMainRef('None');
+    setWorkingDirRef('None');
+    setLog('Deleted local repository folder. Ready to simulate git clone!');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Action Controls */}
+      <div className="bg-[#0B0F19] border border-border p-4 rounded-xl space-y-3">
+        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">Remote Repository Sync Manager</span>
+        <div className="flex flex-wrap gap-2.5">
+          {!isCloned ? (
+            <button
+              onClick={handleClone}
+              className="px-3 py-1.5 bg-emerald-500 text-slate-950 font-bold rounded text-xs hover:bg-emerald-400 cursor-pointer"
+            >
+              📥 git clone (Download Whole Repo)
+            </button>
+          ) : (
+            <>
+              <button
+                onClick={handleFetch}
+                className="px-3 py-1.5 bg-sky-500 text-slate-950 font-bold rounded text-xs hover:bg-sky-400 cursor-pointer"
+              >
+                📡 git fetch (Download Updates Safely)
+              </button>
+              <button
+                onClick={handlePull}
+                className="px-3 py-1.5 bg-emerald-500 text-slate-950 font-bold rounded text-xs hover:bg-emerald-400 cursor-pointer"
+              >
+                🔄 git pull (Fetch + Merge)
+              </button>
+            </>
+          )}
+
+          <button
+            onClick={handleDeletelocal}
+            className="px-3 py-1.5 bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded text-xs cursor-pointer hover:bg-rose-500/30 ml-auto"
+          >
+            Nuke Local Directory
+          </button>
+          <button
+            onClick={handleReset}
+            className="px-3 py-1.5 bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 rounded hover:text-white cursor-pointer"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Remote Pane */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 space-y-4">
+          <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+            🌐 Remote Repo (GitHub)
+          </span>
+          <div className="bg-slate-950 p-4 rounded-lg border border-slate-900 space-y-2 font-mono text-xs">
+            {remoteCommits.map(c => (
+              <div key={c} className="bg-slate-900 border border-slate-800 rounded p-2 flex justify-between items-center">
+                <span className="text-sky-400 font-bold">Commit {c}</span>
+                <span className="text-[10px] text-slate-500">{c === 'C' ? 'New Remote Commit' : 'Synced Commit'}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Local Refs Pane */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 space-y-4">
+          <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+            🌿 Local References
+          </span>
+          <div className="space-y-3 font-mono text-xs">
+            <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 flex justify-between items-center">
+              <div>
+                <span className="text-sky-400 font-bold block">origin/main</span>
+                <span className="text-[9px] text-slate-500">Remote Tracking</span>
+              </div>
+              <span className="bg-sky-400/10 text-sky-400 border border-sky-400/20 px-2 py-0.5 rounded font-bold">
+                {originMainRef}
+              </span>
+            </div>
+
+            <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 flex justify-between items-center">
+              <div>
+                <span className="text-emerald-400 font-bold block">main</span>
+                <span className="text-[9px] text-slate-500">Local Branch</span>
+              </div>
+              <span className="bg-emerald-400/10 text-emerald-400 border border-emerald-400/20 px-2 py-0.5 rounded font-bold">
+                {localMainRef}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Working Directory Pane */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 space-y-4">
+          <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+            💻 Working Directory
+          </span>
+          <div className="bg-slate-950 p-4 rounded-lg border border-slate-900 space-y-3 min-h-[110px] flex flex-col justify-center">
+            {isCloned ? (
+              <div className="space-y-2 text-xs font-mono">
+                <div className="bg-slate-900 border border-slate-800 rounded p-2.5 text-center">
+                  <span className="text-slate-400 block text-[10px]">Active Commit Files</span>
+                  <span className="text-emerald-400 font-bold font-mono">Commit {workingDirRef}</span>
+                </div>
+                <div className="text-[10px] text-slate-400 text-center italic">
+                  * Note: Fetching updates references, pulling writes changes directly to this workspace.
+                </div>
+              </div>
+            ) : (
+              <div className="text-slate-600 text-center py-6 font-mono text-xs">
+                Folder is empty. Run git clone to copy remote repository.
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-900 flex items-center gap-1.5 mt-2">
+        <Info className="h-3.5 w-3.5 text-accent shrink-0" />
+        <span>{log}</span>
+      </div>
+    </div>
+  );
+}
+
+// 128. Docker Environment Mismatch Simulator (Episode 128)
+function DockerMissingIngredientDemo() {
+  const [screen, setScreen] = useState(1); // 1: Mismatch view, 2: Container packing view
+  const [consoleLogs, setConsoleLogs] = useState('System ready. Press "Run Application in Production" to test raw deployment.');
+  const [isDeploying, setIsDeploying] = useState(false);
+  const [packedItems, setPackedItems] = useState([]);
+  const [success, setSuccess] = useState(false);
+
+  const availableItems = [
+    { id: 'code', label: 'Application Code', icon: '💻' },
+    { id: 'dotnet', label: '.NET 9.0 Runtime', icon: '⚙️' },
+    { id: 'node', label: 'Node.js 22', icon: '🟢' },
+    { id: 'sql', label: 'SQL configuration', icon: '🗄️' }
+  ];
+
+  const handleRunRaw = () => {
+    setIsDeploying(true);
+    setConsoleLogs('$ dotnet run --project ./MyApp.csproj\nChecking target environment runtime version...');
+    
+    setTimeout(() => {
+      setConsoleLogs((prev) => prev + `\n[FATAL ERROR] .NET Runtime was not found on this machine!\nFailed to initialize runtime stack.\nDeployment failed (Exit code: 1).`);
+      setIsDeploying(false);
+    }, 1800);
+  };
+
+  const togglePackItem = (id) => {
+    if (packedItems.includes(id)) {
+      setPackedItems(prev => prev.filter(x => x !== id));
+    } else {
+      setPackedItems(prev => [...prev, id]);
+    }
+  };
+
+  const handleRunContainer = () => {
+    if (packedItems.length < availableItems.length) {
+      setConsoleLogs(`$ docker run my-app
+Container execution started...
+[ERROR] Missing required internal dependencies inside container!
+Packed: [${packedItems.join(', ')}]. Please pack ALL dependencies to start properly.`);
+      return;
+    }
+
+    setIsDeploying(true);
+    setConsoleLogs(`$ docker run my-app
+Initializing container virtual workspace...
+Fetching internal runtimes...
+-> .NET 9.0 Runtime: OK
+-> Node.js 22: OK
+-> SQL configuration: OK
+Starting web server process...`);
+
+    setTimeout(() => {
+      setConsoleLogs((prev) => prev + `\n\n[SUCCESS] Web application listening on http://localhost:8080!\nContainer runs perfectly on Production Server.\nDeployment Status: Success ✅`);
+      setSuccess(true);
+      setIsDeploying(false);
+    }, 2000);
+  };
+
+  const handleReset = () => {
+    setScreen(1);
+    setConsoleLogs('System ready. Press "Run Application in Production" to test raw deployment.');
+    setPackedItems([]);
+    setSuccess(false);
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {screen === 1 ? (
+        <div className="space-y-6">
+          {/* Mismatch layout */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Developer Machine */}
+            <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-4">
+              <div className="flex justify-between items-center border-b border-slate-900 pb-2">
+                <span className="text-xs font-bold text-white uppercase tracking-wider block">
+                  💻 Developer Laptop
+                </span>
+                <span className="text-[9px] bg-emerald-500/10 text-emerald-400 px-1.5 py-0.5 rounded font-mono font-bold">
+                  WORKS
+                </span>
+              </div>
+              <ul className="space-y-2 text-xs font-mono">
+                <li className="flex justify-between text-slate-300">
+                  <span>.NET Runtime</span>
+                  <span className="text-emerald-400 font-bold">v9.0 (Installed)</span>
+                </li>
+                <li className="flex justify-between text-slate-300">
+                  <span>Node.js</span>
+                  <span className="text-emerald-400 font-bold">v22 (Installed)</span>
+                </li>
+                <li className="flex justify-between text-slate-300">
+                  <span>SQL Database</span>
+                  <span className="text-emerald-400 font-bold">Configured</span>
+                </li>
+              </ul>
+            </div>
+
+            {/* Production Server */}
+            <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-4">
+              <div className="flex justify-between items-center border-b border-slate-900 pb-2">
+                <span className="text-xs font-bold text-white uppercase tracking-wider block">
+                  🖥️ Production Server
+                </span>
+                <span className="text-[9px] bg-rose-500/10 text-rose-400 px-1.5 py-0.5 rounded font-mono font-bold animate-pulse">
+                  CRASHING
+                </span>
+              </div>
+              <ul className="space-y-2 text-xs font-mono">
+                <li className="flex justify-between text-slate-300">
+                  <span>.NET Runtime</span>
+                  <span className="text-rose-500 font-bold">Not Found ❌</span>
+                </li>
+                <li className="flex justify-between text-slate-300">
+                  <span>Node.js</span>
+                  <span className="text-amber-500 font-bold">v20 (Mismatch ⚠️)</span>
+                </li>
+                <li className="flex justify-between text-slate-300">
+                  <span>SQL Database</span>
+                  <span className="text-rose-500 font-bold">Missing ❌</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="flex gap-4">
+            <button
+              onClick={handleRunRaw}
+              disabled={isDeploying}
+              className="flex-1 py-3 bg-amber-600 hover:bg-amber-500 disabled:opacity-40 text-slate-950 font-bold rounded-lg text-xs font-mono tracking-wider cursor-pointer"
+            >
+              ⚡ Run Application in Production (Raw)
+            </button>
+            <button
+              onClick={() => {
+                setScreen(2);
+                setConsoleLogs('Docker sandbox initialized. Pack your container by selecting dependencies below.');
+              }}
+              className="flex-1 py-3 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold rounded-lg text-xs font-mono tracking-wider cursor-pointer"
+            >
+              📦 Package inside Docker Container ➔
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {/* Packing layout */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Left: Available dependencies list */}
+            <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-3">
+              <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+                📂 Host Dependencies Inventory
+              </span>
+              <p className="text-xs text-slate-400">Select which files/runtimes to pack into the container.</p>
+              <div className="space-y-2.5 mt-3">
+                {availableItems.map((item) => {
+                  const isPacked = packedItems.includes(item.id);
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => togglePackItem(item.id)}
+                      disabled={success}
+                      className={`w-full flex justify-between items-center p-3 rounded-lg border text-xs font-bold font-mono transition-all cursor-pointer ${isPacked ? 'bg-sky-500/10 border-sky-500 text-sky-400' : 'bg-slate-950 border-slate-900 text-slate-500 hover:border-slate-800'}`}
+                    >
+                      <span className="flex items-center gap-2">
+                        <span>{item.icon}</span>
+                        <span>{item.label}</span>
+                      </span>
+                      <span>{isPacked ? '📦 Packed' : '➕ Pack'}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Right: The Docker Container Box */}
+            <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-3 flex flex-col justify-between">
+              <div>
+                <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+                  📦 Docker Container Suitcase Box
+                </span>
+                
+                <div className="mt-4 p-5 rounded-xl border-2 border-dashed border-sky-500/60 bg-sky-500/5 min-h-[140px] flex flex-wrap gap-2.5 items-center justify-center">
+                  {packedItems.length === 0 ? (
+                    <span className="text-xs font-mono text-sky-400/50">Suitcase is Empty. Click items to pack!</span>
+                  ) : (
+                    packedItems.map((id) => {
+                      const item = availableItems.find(x => x.id === id);
+                      return (
+                        <div key={id} className="bg-sky-500 text-slate-950 px-3 py-1.5 rounded-lg text-xs font-mono font-bold flex items-center gap-1">
+                          <span>{item.icon}</span>
+                          <span>{item.label}</span>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+
+              <div className="flex gap-2">
+                <button
+                  onClick={handleRunContainer}
+                  disabled={isDeploying || success}
+                  className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg text-xs transition-all cursor-pointer"
+                >
+                  🚀 Run Container in Production
+                </button>
+                <button
+                  onClick={handleReset}
+                  className="px-4 py-2.5 bg-slate-900 hover:bg-slate-850 text-slate-400 border border-slate-800 font-bold rounded-lg text-xs transition-all cursor-pointer"
+                >
+                  Reset
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Terminal log console */}
+      <div className="bg-[#0B0F19] border border-border p-5 rounded-xl">
+        <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+          🖥️ Server Logs Console Output
+        </span>
+        <pre className="mt-3 bg-slate-950 p-4 rounded-lg border border-slate-900 text-xs font-mono text-slate-300 whitespace-pre-wrap leading-relaxed min-h-[110px]">
+          {consoleLogs}
+        </pre>
+      </div>
+
+      {/* Memory Analogy Box */}
+      <div className="bg-slate-950 border border-slate-900 p-4 rounded-xl flex items-start gap-3">
+        <div className="p-2 bg-sky-500/10 text-sky-400 rounded-lg shrink-0">
+          📦
+        </div>
+        <div>
+          <span className="text-xs font-bold text-white block">Docker Concept Analogy: Shifting Packers & Movers</span>
+          <span className="text-[11px] text-slate-400 mt-1 block">
+            If you shift houses carrying only your clothes (application code), you will be uncomfortable without a bed, fan, and table (runtimes, dependencies). Docker functions like a complete movers and packers service: it wraps both your clothes and your furniture in a single shipping container box so your home functions identically in the new location.
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 129. Docker Image vs Container – Build from Blueprint Simulator (Episode 129)
+function DockerBlueprintDemo() {
+  const [imageExists, setImageExists] = useState(false);
+  const [containers, setContainers] = useState([]);
+  const [terminalLog, setTerminalLog] = useState('System ready. Click "docker build" to generate the Blueprint (Docker Image).');
+
+  const handleBuild = () => {
+    setImageExists(true);
+    setTerminalLog(`$ docker build -t myapp:latest .
+[+] Building 1.2s (5/5) FINISHED
+ => [internal] load build definition from Dockerfile
+ => [internal] load .dockerignore
+ => [1/3] FROM mcr.microsoft.com/dotnet/aspnet:9.0
+ => [2/3] COPY ./app /app
+ => [3/3] WORKDIR /app
+ => exporting to image myapp:latest
+🚀 SUCCESS: Docker Image (Blueprint) built successfully!`);
+  };
+
+  const handleRun = () => {
+    if (!imageExists) {
+      setTerminalLog('❌ ERROR: Cannot run container. Docker Image (Blueprint) does not exist! Run "docker build" first.');
+      return;
+    }
+
+    const containerNames = [
+      'adoring_knuth',
+      'epic_hopper',
+      'jovial_lovelace',
+      'serene_curie',
+      'bold_torvalds',
+      'wizard_babbage'
+    ];
+
+    const randomName = containerNames[Math.floor(Math.random() * containerNames.length)] + '_' + Math.floor(Math.random() * 1000);
+    const newContainer = {
+      id: Math.random().toString(36).substring(2, 8),
+      name: randomName,
+      status: 'Running',
+      port: 8080 + containers.length
+    };
+
+    setContainers([...containers, newContainer]);
+    setTerminalLog(`$ docker run -d -p ${newContainer.port}:80 myapp:latest
+Container spawned with ID: ${newContainer.id}
+Container Name: ${newContainer.name}
+Status: Running on http://localhost:${newContainer.port}
+✔ Isolated process workspace initialized from Image blueprint.`);
+  };
+
+  const handleStop = (id) => {
+    setContainers(containers.map(c => c.id === id ? { ...c, status: 'Stopped' } : c));
+    const target = containers.find(c => c.id === id);
+    setTerminalLog(`$ docker stop ${id}
+Stopping container "${target.name}"...
+Container stopped successfully. Image blueprint remains untouched.`);
+  };
+
+  const handleStart = (id) => {
+    setContainers(containers.map(c => c.id === id ? { ...c, status: 'Running' } : c));
+    const target = containers.find(c => c.id === id);
+    setTerminalLog(`$ docker start ${id}
+Starting container "${target.name}"...
+Container is running.`);
+  };
+
+  const handleRemove = (id) => {
+    const target = containers.find(c => c.id === id);
+    setContainers(containers.filter(c => c.id !== id));
+    setTerminalLog(`$ docker rm -f ${id}
+Force removing container "${target.name}"...
+Container deleted from disk.
+📄 Notice: Docker Image blueprint remains completely safe! You can spawn new containers anytime.`);
+  };
+
+  const handleReset = () => {
+    setImageExists(false);
+    setContainers([]);
+    setTerminalLog('Environment reset. Image deleted. Ready to rebuild.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Blueprint Action Controls */}
+      <div className="bg-[#0B0F19] border border-border p-4 rounded-xl space-y-3">
+        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">Image & Container Orchestrator</span>
+        <div className="flex flex-wrap gap-2.5">
+          <button
+            onClick={handleBuild}
+            className="px-3 py-1.5 bg-sky-500 text-slate-950 font-bold rounded text-xs hover:bg-sky-400 cursor-pointer"
+          >
+            📄 docker build -t myapp . (Build Blueprint)
+          </button>
+          <button
+            onClick={handleRun}
+            className="px-3 py-1.5 bg-emerald-500 text-slate-950 font-bold rounded text-xs hover:bg-emerald-400 cursor-pointer"
+          >
+            🐳 docker run myapp (Spawn Container)
+          </button>
+          <button
+            onClick={handleReset}
+            className="px-3 py-1.5 bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 rounded hover:text-white cursor-pointer ml-auto"
+          >
+            Reset All
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Docker Image Blueprint Card */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 space-y-4">
+          <div className="border-b border-slate-900 pb-2 flex justify-between items-center">
+            <span className="text-xs font-bold text-white uppercase tracking-wider">
+              📄 Docker Image (Blueprint)
+            </span>
+            <span className={`text-[9px] px-1.5 py-0.5 rounded font-mono font-bold ${imageExists ? 'bg-sky-500/10 text-sky-400 border border-sky-500/20' : 'bg-slate-950 text-slate-600'}`}>
+              {imageExists ? 'myapp:latest' : 'No Image'}
+            </span>
+          </div>
+
+          {imageExists ? (
+            <div className="bg-slate-950 p-4 rounded-lg border border-slate-900 space-y-2 text-xs font-mono">
+              <div className="flex justify-between">
+                <span className="text-slate-500">Template Mode:</span>
+                <span className="text-sky-400 font-bold">READ ONLY</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">Base Runtime:</span>
+                <span className="text-slate-300">ASP.NET 9.0</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">Source Files:</span>
+                <span className="text-slate-300">/app binaries</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">Virtual Size:</span>
+                <span className="text-emerald-400 font-bold">208 MB</span>
+              </div>
+              <div className="text-[10px] text-slate-500 text-center italic mt-2">
+                * Immutable template. Cannot run directly. Spawn containers from this blueprint.
+              </div>
+            </div>
+          ) : (
+            <div className="text-slate-600 text-center py-10 font-mono text-xs border border-dashed border-slate-900 rounded-lg">
+              No Image Blueprint yet. Run docker build above.
+            </div>
+          )}
+        </div>
+
+        {/* Containers List Card */}
+        <div className="bg-[#0B0F19] border border-border rounded-xl p-5 col-span-2 space-y-4">
+          <div className="border-b border-slate-900 pb-2 flex justify-between items-center">
+            <span className="text-xs font-bold text-white uppercase tracking-wider">
+              🐳 Running Containers (Instances)
+            </span>
+            <span className="text-[9px] text-slate-500 font-mono">
+              {containers.length} container{containers.length !== 1 ? 's' : ''} spawned
+            </span>
+          </div>
+
+          <div className="space-y-2.5 min-h-[140px] flex flex-col justify-center">
+            {containers.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {containers.map(c => (
+                  <div key={c.id} className="bg-slate-950 p-3 rounded-lg border border-slate-900 flex flex-col justify-between space-y-3 font-mono text-xs">
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <span className="text-emerald-400 font-bold block">{c.name}</span>
+                        <span className="text-[9px] text-slate-500">ID: {c.id} | Port: {c.port}</span>
+                      </div>
+                      <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold ${c.status === 'Running' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-amber-500/10 text-amber-400'}`}>
+                        {c.status}
+                      </span>
+                    </div>
+
+                    <div className="flex gap-1.5">
+                      {c.status === 'Running' ? (
+                        <button
+                          onClick={() => handleStop(c.id)}
+                          className="px-2 py-1 bg-amber-500/20 text-amber-400 border border-amber-500/30 rounded text-[10px] cursor-pointer hover:bg-amber-500/30"
+                        >
+                          Stop
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => handleStart(c.id)}
+                          className="px-2 py-1 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded text-[10px] cursor-pointer hover:bg-emerald-500/30"
+                        >
+                          Start
+                        </button>
+                      )}
+                      <button
+                        onClick={() => handleRemove(c.id)}
+                        className="px-2 py-1 bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded text-[10px] cursor-pointer hover:bg-rose-500/30 ml-auto"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="text-slate-600 text-center py-10 font-mono text-xs">
+                No active containers running. Click "docker run" to launch a container instance from your image.
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Terminal logs */}
+      <div className="bg-[#0B0F19] border border-border p-5 rounded-xl">
+        <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+          🖥️ Docker Terminal Console
+        </span>
+        <pre className="mt-3 bg-slate-950 p-4 rounded-lg border border-slate-900 text-xs font-mono text-slate-300 whitespace-pre-wrap leading-relaxed min-h-[100px]">
+          {terminalLog}
+        </pre>
+      </div>
+
+      {/* Memory Trick Box */}
+      <div className="bg-slate-950 border border-slate-900 p-4 rounded-xl flex items-start gap-3">
+        <div className="p-2 bg-sky-500/10 text-sky-400 rounded-lg shrink-0">
+          🏠
+        </div>
+        <div>
+          <span className="text-xs font-bold text-white block">Docker Memory Trick: House Blueprint</span>
+          <span className="text-[11px] text-slate-400 mt-1 block">
+            A Docker Image is the Blueprint drawing (📄). A Docker Container is the Built House (🏠). You cannot live inside a blueprint — only inside a built house. If you demolish a house, the blueprint remains safely in the drawer, and you can build another identical house anytime. One blueprint → unlimited houses!
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 130. Dockerfile – Image Recipe Demo (Episode 130)
+function DockerRecipeDemo() {
+  const [activeTemplate, setActiveTemplate] = useState('nginx');
+  const [isBuilding, setIsBuilding] = useState(false);
+  const [buildPhase, setBuildPhase] = useState(0); // 0=idle, 1-5=steps, 6=done
+  const [imageBuilt, setImageBuilt] = useState(false);
+  const [containerRunning, setContainerRunning] = useState(false);
+  const [terminalLog, setTerminalLog] = useState('Ready. Write a Dockerfile recipe and click "Build Image" to compile.');
+
+  const templates = {
+    nginx: { label: 'Nginx', color: 'emerald', content: `FROM nginx\nWORKDIR /usr/share/nginx/html\nCOPY . .\nCMD ["nginx", "-g", "daemon off;"]` },
+    dotnet: { label: '.NET 9', color: 'sky', content: `FROM mcr.microsoft.com/dotnet/aspnet:9.0\nWORKDIR /app\nCOPY . .\nRUN dotnet publish -c Release -o out\nCMD ["dotnet", "out/MyApp.dll"]` },
+    node: { label: 'Node.js', color: 'amber', content: `FROM node:22-alpine\nWORKDIR /usr/src/app\nCOPY package*.json ./\nRUN npm install\nCOPY . .\nCMD ["node", "server.js"]` }
+  };
+
+  const handleTemplateChange = (key) => {
+    setActiveTemplate(key);
+    setImageBuilt(false);
+    setContainerRunning(false);
+    setBuildPhase(0);
+    setTerminalLog(`Switched Dockerfile recipe to: ${templates[key].label}. Click "Build Image" to compile.`);
+  };
+
+  const handleBuild = () => {
+    if (isBuilding) return;
+    setIsBuilding(true);
+    setContainerRunning(false);
+    setBuildPhase(0);
+
+    const steps = [
+      { phase: 1, log: `$ docker build -t myapp .\n\n[1/4] 📄 Reading Dockerfile instructions...\n ✔ Found base image: ${templates[activeTemplate].content.split('\n')[0]}` },
+      { phase: 2, log: `\n\n[2/4] ⬇️ Downloading Base Image...\n ✔ Base layer pulled successfully.` },
+      { phase: 3, log: `\n\n[3/4] 📁 Copying application files into image...\n ✔ Source files copied to working directory.` },
+      { phase: 4, log: `\n\n[4/4] 🔨 Building image layers...\n ✔ Layer compilation complete.` },
+      { phase: 5, log: `\n\n🚀 SUCCESS: Docker Image "myapp:latest" built successfully!\n📦 Image Size: 142 MB | Layers: 4` }
+    ];
+
+    setTerminalLog(steps[0].log);
+    setBuildPhase(1);
+
+    let i = 1;
+    const runStep = () => {
+      if (i < steps.length) {
+        setTerminalLog(prev => prev + steps[i].log);
+        setBuildPhase(steps[i].phase);
+        i++;
+        setTimeout(runStep, 700);
+      } else {
+        setIsBuilding(false);
+        setImageBuilt(true);
+        setBuildPhase(6);
+      }
+    };
+    setTimeout(runStep, 700);
+  };
+
+  const handleRun = () => {
+    if (!imageBuilt) {
+      setTerminalLog('❌ ERROR: Image not built yet!\n\nRecipe (Dockerfile) lekapothe Docker ki em cheyyalo theliyadu.\nFirst click "Build Image" to compile the Dockerfile into a Docker Image.');
+      return;
+    }
+    setContainerRunning(true);
+    setTerminalLog(prev => prev + `\n\n$ docker run -d -p 8080:80 myapp:latest
+🐳 Container started: 4b29c9b1f092
+✔ Server is running on http://localhost:8080
+✔ Dockerfile → Build → Image → Run → Container ✅`);
+  };
+
+  const handleReset = () => {
+    setImageBuilt(false);
+    setContainerRunning(false);
+    setIsBuilding(false);
+    setBuildPhase(0);
+    setTerminalLog('Reset complete. Modify Dockerfile recipe and build again.');
+  };
+
+  const buildSteps = [
+    { label: 'Reading Dockerfile', icon: '📄' },
+    { label: 'Downloading Base', icon: '⬇️' },
+    { label: 'Copying Files', icon: '📁' },
+    { label: 'Building Layers', icon: '🔨' },
+    { label: 'Image Created', icon: '✅' }
+  ];
+
+  const getStepStatus = (idx) => {
+    if (buildPhase === 0) return 'pending';
+    if (buildPhase === 6) return 'done';
+    if (idx + 1 < buildPhase) return 'done';
+    if (idx + 1 === buildPhase) return 'active';
+    return 'pending';
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Template Selector */}
+      <div className="bg-[#0B0F19] border border-border p-4 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono block">Choose Dockerfile Recipe</span>
+          <span className="text-xs text-slate-500">Select which stack to write the recipe for.</span>
+        </div>
+        <div className="flex gap-2.5">
+          {Object.entries(templates).map(([key, tpl]) => (
+            <button
+              key={key}
+              onClick={() => handleTemplateChange(key)}
+              className={`px-3 py-1.5 rounded text-xs font-bold transition-all cursor-pointer ${activeTemplate === key ? `bg-${tpl.color}-500 text-slate-950` : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-white'}`}
+              style={activeTemplate === key ? { backgroundColor: tpl.color === 'emerald' ? '#10b981' : tpl.color === 'sky' ? '#0ea5e9' : '#f59e0b' } : {}}
+            >
+              {tpl.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Dockerfile Editor */}
+        <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-4">
+          <div className="flex justify-between items-center border-b border-slate-900 pb-2">
+            <span className="text-xs font-bold text-white uppercase tracking-wider">
+              📄 Dockerfile (Recipe)
+            </span>
+            <span className="text-[9px] text-slate-500 font-mono font-bold">ReadOnly</span>
+          </div>
+
+          <pre className="bg-slate-950 p-4 rounded-lg border border-slate-900 text-xs font-mono text-emerald-400 overflow-x-auto min-h-[130px] whitespace-pre">
+            {templates[activeTemplate].content}
+          </pre>
+
+          {/* Build Pipeline Steps */}
+          <div className="flex items-center justify-between gap-1">
+            {buildSteps.map((step, idx) => {
+              const status = getStepStatus(idx);
+              return (
+                <div key={idx} className="flex items-center gap-1 flex-1">
+                  <div className={`flex flex-col items-center gap-0.5 flex-1 ${status === 'active' ? 'animate-pulse' : ''}`}>
+                    <span className="text-sm">{step.icon}</span>
+                    <span className={`text-[8px] font-mono font-bold text-center ${status === 'done' ? 'text-emerald-400' : status === 'active' ? 'text-sky-400' : 'text-slate-600'}`}>
+                      {step.label}
+                    </span>
+                  </div>
+                  {idx < buildSteps.length - 1 && (
+                    <span className={`text-[10px] font-bold ${status === 'done' ? 'text-emerald-500' : 'text-slate-800'}`}>→</span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="flex gap-3">
+            <button
+              onClick={handleBuild}
+              disabled={isBuilding}
+              className={`flex-1 py-2 font-bold rounded-lg text-xs transition-colors cursor-pointer ${isBuilding ? 'bg-slate-800 text-slate-600' : 'bg-sky-500 text-slate-950 hover:bg-sky-400'}`}
+            >
+              {isBuilding ? '⏳ Building...' : '⚙️ docker build -t myapp .'}
+            </button>
+            <button
+              onClick={handleRun}
+              disabled={isBuilding}
+              className={`flex-1 py-2 font-bold rounded-lg text-xs transition-colors cursor-pointer ${isBuilding ? 'bg-slate-800 text-slate-600' : 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'}`}
+            >
+              🐳 docker run myapp
+            </button>
+            <button
+              onClick={handleReset}
+              className="px-3 bg-slate-900 border border-slate-800 text-xs text-slate-400 rounded-lg hover:text-white cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+
+        {/* Engine Console + Status */}
+        <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-4 flex flex-col">
+          <div className="flex justify-between items-center border-b border-slate-900 pb-2">
+            <span className="text-xs font-bold text-white uppercase tracking-wider">
+              🖥️ Docker Engine Console
+            </span>
+            <div className="flex items-center gap-1.5">
+              <span className={`h-2 w-2 rounded-full ${containerRunning ? 'bg-emerald-500 animate-pulse' : imageBuilt ? 'bg-sky-500' : 'bg-slate-700'}`}></span>
+              <span className="text-[10px] text-slate-500 font-mono">
+                {containerRunning ? 'Container Running' : imageBuilt ? 'Image Ready' : 'Idle'}
+              </span>
+            </div>
+          </div>
+          <pre className="bg-slate-950 p-4 rounded-lg border border-slate-900 text-xs font-mono text-slate-300 flex-1 whitespace-pre-wrap leading-relaxed min-h-[200px]">
+            {terminalLog}
+          </pre>
+        </div>
+      </div>
+
+      {/* Complete Flow Visualization */}
+      {imageBuilt && (
+        <div className="bg-[#0B0F19] border border-border p-5 rounded-xl">
+          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono block mb-3">Complete Docker Flow</span>
+          <div className="flex items-center justify-center gap-2 flex-wrap">
+            <div className="bg-slate-950 border border-sky-500/30 px-3 py-2 rounded-lg text-center">
+              <span className="text-lg">📝</span>
+              <span className="text-[10px] font-mono font-bold text-sky-400 block">Dockerfile</span>
+            </div>
+            <span className="text-emerald-500 font-bold text-lg">→</span>
+            <div className="bg-slate-950 border border-amber-500/30 px-3 py-2 rounded-lg text-center">
+              <span className="text-lg">⚙️</span>
+              <span className="text-[10px] font-mono font-bold text-amber-400 block">docker build</span>
+            </div>
+            <span className="text-emerald-500 font-bold text-lg">→</span>
+            <div className="bg-slate-950 border border-emerald-500/30 px-3 py-2 rounded-lg text-center">
+              <span className="text-lg">📦</span>
+              <span className="text-[10px] font-mono font-bold text-emerald-400 block">Docker Image</span>
+            </div>
+            <span className="text-emerald-500 font-bold text-lg">→</span>
+            <div className="bg-slate-950 border border-violet-500/30 px-3 py-2 rounded-lg text-center">
+              <span className="text-lg">▶️</span>
+              <span className="text-[10px] font-mono font-bold text-violet-400 block">docker run</span>
+            </div>
+            <span className="text-emerald-500 font-bold text-lg">→</span>
+            <div className={`bg-slate-950 border px-3 py-2 rounded-lg text-center ${containerRunning ? 'border-emerald-500/50' : 'border-slate-800'}`}>
+              <span className="text-lg">🐳</span>
+              <span className={`text-[10px] font-mono font-bold block ${containerRunning ? 'text-emerald-400' : 'text-slate-600'}`}>Container</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Memory Trick Box */}
+      <div className="bg-slate-950 border border-slate-900 p-4 rounded-xl flex items-start gap-3">
+        <div className="p-2 bg-sky-500/10 text-sky-400 rounded-lg shrink-0">
+          👩‍🍳
+        </div>
+        <div>
+          <span className="text-xs font-bold text-white block">Docker Memory Trick: Cooking Analogy</span>
+          <span className="text-[11px] text-slate-400 mt-1 block">
+            📝 Recipe = Dockerfile, 🍛 Prepared Dish = Docker Image, 🍽️ Eating = Running Container. Recipe ni thinam... Dish ni thintam. Alage Dockerfile ni run cheyyam... Image ni run chestham. Recipe lekapothe Chef ki em cheyyalo theliyadu!
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 131. Docker Layers – Build Optimizer Simulator (Episode 131)
+function DockerLayerDemo() {
+  const [instructions, setInstructions] = useState([
+    { id: 'copy-all', code: 'COPY . .', desc: 'Copy all application files', type: 'source' },
+    { id: 'run-install', code: 'RUN npm install', desc: 'Install npm package dependencies', type: 'install' },
+    { id: 'from-node', code: 'FROM node:22', desc: 'Base node environment', type: 'base' },
+    { id: 'copy-pkg', code: 'COPY package.json .', desc: 'Copy packages manifest', type: 'package' },
+    { id: 'cmd-start', code: 'CMD ["npm", "start"]', desc: 'Startup command', type: 'cmd' }
+  ]);
+
+  const [buildLogs, setBuildLogs] = useState('Arrange the Dockerfile instructions in the correct order, then click "Build Image".');
+  const [isBuilding, setIsBuilding] = useState(false);
+  const [buildSuccess, setBuildSuccess] = useState(false);
+  const [currentStepIndex, setCurrentStepIndex] = useState(-1);
+  const [stepStates, setStepStates] = useState({}); // { id: 'idle' | 'building' | 'cached' | 'rebuilt' }
+  const [sourceCodeChanged, setSourceCodeChanged] = useState(false);
+  const [buildTimes, setBuildTimes] = useState({ first: null, second: null });
+  const [isOptimized, setIsOptimized] = useState(false);
+
+  const moveUp = (index) => {
+    if (index === 0) return;
+    const nextList = [...instructions];
+    const temp = nextList[index];
+    nextList[index] = nextList[index - 1];
+    nextList[index - 1] = temp;
+    setInstructions(nextList);
+    resetBuildState();
+  };
+
+  const moveDown = (index) => {
+    if (index === instructions.length - 1) return;
+    const nextList = [...instructions];
+    const temp = nextList[index];
+    nextList[index] = nextList[index + 1];
+    nextList[index + 1] = temp;
+    setInstructions(nextList);
+    resetBuildState();
+  };
+
+  const resetBuildState = () => {
+    setBuildSuccess(false);
+    setCurrentStepIndex(-1);
+    setBuildTimes({ first: null, second: null });
+    setStepStates({});
+    setBuildLogs('Dockerfile modified. Click "Build Image" to run docker build.');
+  };
+
+  const checkOptimization = () => {
+    // Optimized Order:
+    // 1. FROM node:22 (base)
+    // 2. COPY package.json . (package)
+    // 3. RUN npm install (install)
+    // 4. COPY . . (source)
+    // 5. CMD ["npm", "start"] (cmd)
+    const order = instructions.map(i => i.type);
+    const baseIdx = order.indexOf('base');
+    const pkgIdx = order.indexOf('package');
+    const instIdx = order.indexOf('install');
+    const srcIdx = order.indexOf('source');
+    const cmdIdx = order.indexOf('cmd');
+
+    // Rule checks:
+    // FROM must be first
+    // COPY package.json must be before RUN npm install
+    // RUN npm install must be before COPY . .
+    // CMD must be last
+    return baseIdx === 0 && pkgIdx < instIdx && instIdx < srcIdx && cmdIdx === 4;
+  };
+
+  const handleBuild = async () => {
+    if (isBuilding) return;
+    setIsBuilding(true);
+    setBuildSuccess(false);
+    setBuildLogs('Starting Docker Build engine...\nEvaluating Dockerfile context...');
+
+    const optimized = checkOptimization();
+    setIsOptimized(optimized);
+
+    // Initialize step states
+    const newStates = {};
+    instructions.forEach(inst => {
+      newStates[inst.id] = 'building';
+    });
+    setStepStates(newStates);
+
+    let logs = '$ docker build -t myapp .\n';
+    let totalTime = 0;
+
+    for (let index = 0; index < instructions.length; index++) {
+      const step = instructions[index];
+      setCurrentStepIndex(index);
+      
+      // Simulate build duration for each step
+      let stepTime = 1;
+      if (step.type === 'base') stepTime = 2; // pulling base image
+      if (step.type === 'install') stepTime = 6; // running npm install (heavy)
+      
+      logs += `\nStep ${index + 1}/${instructions.length} : ${step.code}\n`;
+      setBuildLogs(logs + ` ---> Running step...`);
+      
+      await new Promise(r => setTimeout(r, stepTime * 150)); // scaled duration
+
+      // Mark step completed
+      setStepStates(prev => ({ ...prev, [step.id]: 'rebuilt' }));
+      logs += ` ---> Finished layer created.\n`;
+      totalTime += stepTime;
+    }
+
+    setBuildLogs(logs + `\n🚀 SUCCESS: Docker Image built! (Total Time: ${totalTime}s)`);
+    setBuildTimes(prev => ({ ...prev, first: totalTime }));
+    setBuildSuccess(true);
+    setIsBuilding(false);
+  };
+
+  const handleRebuild = async () => {
+    if (isBuilding || !buildSuccess) return;
+    setIsBuilding(true);
+    setBuildLogs('Starting Docker rebuild with modified source files...\nScanning layers for cache validation...');
+
+    const optimized = checkOptimization();
+    let cacheInvalidated = false;
+    let logs = '$ docker build -t myapp .\n';
+    let totalTime = 0;
+
+    const newStates = { ...stepStates };
+    setStepStates(newStates);
+
+    for (let index = 0; index < instructions.length; index++) {
+      const step = instructions[index];
+      setCurrentStepIndex(index);
+
+      // Check if current step has changed or if prior cache was invalidated
+      let isRebuilt = false;
+
+      if (step.type === 'source') {
+        // App code modified: invalidates source layer and all downstream layers
+        isRebuilt = true;
+        cacheInvalidated = true;
+      } else if (cacheInvalidated) {
+        // Any step after a cache invalidation must be rebuilt
+        isRebuilt = true;
+      }
+
+      let stepTime = 0;
+      if (isRebuilt) {
+        stepTime = 1;
+        if (step.type === 'install') stepTime = 6; // heavy npm install
+        if (step.type === 'base') stepTime = 2;
+        totalTime += stepTime;
+        newStates[step.id] = 'rebuilt';
+      } else {
+        newStates[step.id] = 'cached';
+      }
+
+      setStepStates({ ...newStates });
+
+      logs += `\nStep ${index + 1}/${instructions.length} : ${step.code}\n`;
+      if (isRebuilt) {
+        logs += ` ---> [Cache Miss] Executing layer compilation...\n`;
+      } else {
+        logs += ` ---> Using cache\n`;
+      }
+      
+      setBuildLogs(logs);
+      await new Promise(r => setTimeout(r, isRebuilt ? stepTime * 150 : 100));
+    }
+
+    const finalLogs = logs + `\n✨ REBUILD SUCCESSFUL!\nTotal Rebuild Time: ${totalTime.toFixed(1)}s\n` + 
+      (optimized 
+        ? '💚 OPTIMIZED: Docker reused the heavy npm install layer cache, keeping build ultra-fast!' 
+        : '⚠️ UNOPTIMIZED: Cache was invalidated early because COPY . . was run before npm install. Slow build!');
+
+    setBuildLogs(finalLogs);
+    setBuildTimes(prev => ({ ...prev, second: totalTime }));
+    setIsBuilding(false);
+  };
+
+  const handleTriggerChange = () => {
+    setSourceCodeChanged(true);
+    setBuildLogs('App source code changed (App.jsx modified). Click "Rebuild Image" to watch caching in action!');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Introduction */}
+      <div className="bg-[#0B0F19] border border-border p-4 rounded-xl">
+        <span className="text-xs font-bold text-white block">🛠️ Dockerfile Build Optimizer</span>
+        <span className="text-xs text-slate-400 mt-1 block">
+          Dockerfile logic steps arrange cheyyandi to optimize build time cache hit sequences.
+        </span>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Drag / Arrange Panel */}
+        <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-4">
+          <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+            📄 Arrange Your Dockerfile Recipe
+          </span>
+
+          <div className="space-y-2">
+            {instructions.map((inst, index) => {
+              const state = stepStates[inst.id] || 'idle';
+              return (
+                <div
+                  key={inst.id}
+                  className={`p-3 rounded-lg border transition-all flex items-center justify-between ${
+                    state === 'cached'
+                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                      : state === 'rebuilt'
+                      ? 'bg-amber-500/10 border-amber-500/30 text-amber-300'
+                      : index === currentStepIndex
+                      ? 'bg-sky-500/10 border-sky-500/30 text-sky-400 animate-pulse'
+                      : 'bg-slate-950 border-slate-800 text-slate-300'
+                  }`}
+                >
+                  <div className="flex-1 min-w-0 pr-4">
+                    <span className="font-mono text-xs font-bold block">{inst.code}</span>
+                    <span className="text-[10px] text-slate-500 font-sans block mt-0.5">{inst.desc}</span>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    {/* Status Badge */}
+                    {state !== 'idle' && (
+                      <span className={`text-[8px] font-mono font-bold px-1.5 py-0.5 rounded ${
+                        state === 'cached' ? 'bg-emerald-500/20 text-emerald-400' :
+                        state === 'rebuilt' ? 'bg-amber-500/20 text-amber-400' : 'bg-sky-500/20 text-sky-400'
+                      }`}>
+                        {state === 'cached' ? 'CACHE' : state === 'rebuilt' ? 'BUILD' : 'RUNNING'}
+                      </span>
+                    )}
+
+                    {/* Move buttons */}
+                    <div className="flex flex-col gap-0.5">
+                      <button
+                        onClick={() => moveUp(index)}
+                        disabled={index === 0 || isBuilding}
+                        className="p-1 bg-slate-900 border border-slate-800 text-slate-400 hover:text-white rounded disabled:opacity-30 cursor-pointer"
+                      >
+                        ▲
+                      </button>
+                      <button
+                        onClick={() => moveDown(index)}
+                        disabled={index === instructions.length - 1 || isBuilding}
+                        className="p-1 bg-slate-900 border border-slate-800 text-slate-400 hover:text-white rounded disabled:opacity-30 cursor-pointer"
+                      >
+                        ▼
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="flex gap-3">
+            <button
+              onClick={handleBuild}
+              disabled={isBuilding}
+              className={`flex-1 py-2 font-bold rounded-lg text-xs transition-colors cursor-pointer text-slate-950 bg-sky-500 hover:bg-sky-400 disabled:bg-slate-800 disabled:text-slate-600`}
+            >
+              {isBuilding ? '⏳ Compiling...' : '⚙️ Build Image'}
+            </button>
+
+            {buildSuccess && !sourceCodeChanged && (
+              <button
+                onClick={handleTriggerChange}
+                className="flex-1 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-lg text-xs cursor-pointer transition-colors"
+              >
+                ✏️ Edit Source Code
+              </button>
+            )}
+
+            {buildSuccess && sourceCodeChanged && (
+              <button
+                onClick={handleRebuild}
+                disabled={isBuilding}
+                className="flex-1 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-lg text-xs cursor-pointer transition-colors"
+              >
+                🔄 Rebuild Image
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Engine Output Console */}
+        <div className="bg-[#0B0F19] border border-border p-5 rounded-xl flex flex-col space-y-4">
+          <div className="flex justify-between items-center border-b border-slate-900 pb-2">
+            <span className="text-xs font-bold text-white uppercase tracking-wider">
+              🖥️ Docker Build Output
+            </span>
+            {buildTimes.first !== null && (
+              <div className="flex gap-2">
+                <span className="text-[10px] bg-slate-900 border border-slate-800 text-slate-400 px-2 py-0.5 rounded font-mono">
+                  1st Build: {buildTimes.first}s
+                </span>
+                {buildTimes.second !== null && (
+                  <span className={`text-[10px] px-2 py-0.5 rounded font-mono font-bold ${
+                    isOptimized ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'
+                  }`}>
+                    Rebuild: {buildTimes.second}s ({isOptimized ? 'FAST ⚡' : 'SLOW 🐢'})
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+          <pre className="bg-slate-950 p-4 rounded-lg border border-slate-900 text-xs font-mono text-slate-300 flex-1 whitespace-pre-wrap leading-relaxed min-h-[200px]">
+            {buildLogs}
+          </pre>
+        </div>
+      </div>
+
+      {/* Memory Trick Box */}
+      <div className="bg-slate-950 border border-slate-900 p-4 rounded-xl flex items-start gap-3">
+        <div className="p-2 bg-sky-500/10 text-sky-400 rounded-lg shrink-0">
+          🧱
+        </div>
+        <div>
+          <span className="text-xs font-bold text-white block">Docker Memory Trick: LEGO Wall Analogy</span>
+          <span className="text-[11px] text-slate-400 mt-1 block">
+            House ni repair / repaint cheyyali ante foundation block structure reset cheyyalsina load ledu. Just paint layer alter chestham. Alage Docker unchanged layers directly memory cache memory logic reuse clean checks trigger parameters.
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 132. Docker Hub – Push & Pull Simulator (Episode 132)
+function DockerHubDemo() {
+  const [step, setStep] = useState(1); // 1 = Local image ready, 2 = Pushing, 3 = Pushed to Hub, 4 = Pulling on Dev 2, 5 = Running on Dev 2
+  const [consoleLogs, setConsoleLogs] = useState('Local image "myapp:latest" is built. Click "Push to Docker Hub" to share it with your team.');
+  const [hubImages, setHubImages] = useState([]);
+  const [dev2Images, setDev2Images] = useState([]);
+  const [dev2Running, setDev2Running] = useState(false);
+
+  const handlePush = async () => {
+    if (step > 1) return;
+    setStep(2);
+    setConsoleLogs('$ docker login\nAuthenticating with Docker Hub registry...\n✔ Login Succeeded!\n\n$ docker tag myapp:latest maya/myapp:v1\n✔ Tagged image to maya/myapp:v1');
+
+    await new Promise(r => setTimeout(r, 1200));
+
+    setConsoleLogs(prev => prev + '\n\n$ docker push maya/myapp:v1\nThe push refers to repository [docker.io/maya/myapp]\nLayer 1 (Base Node OS): Already exists in Registry ✅');
+
+    await new Promise(r => setTimeout(r, 1000));
+
+    setConsoleLogs(prev => prev + '\nLayer 2 (npm dependencies): Uploading [=====>] 12MB/12MB\nLayer 3 (Source Code): Uploading [==========>] 1.5MB/1.5MB');
+
+    await new Promise(r => setTimeout(r, 1200));
+
+    setConsoleLogs(prev => prev + '\nv1: digest: sha256:77395b1129b0f... size: 142MB\n🚀 SUCCESS: Image maya/myapp:v1 pushed to Docker Hub cloud registry!');
+    setHubImages(['maya/myapp:v1']);
+    setStep(3);
+  };
+
+  const handlePull = async () => {
+    if (step !== 3) return;
+    setStep(4);
+    setConsoleLogs('$ docker pull maya/myapp:v1\nUsing default tag: v1\nPulling from repository [docker.io/maya/myapp]\n\n⬇️ Downloading layers...\nLayer 1 (Base): Already exists on host\nLayer 2: Download complete\nLayer 3: Download complete\n\n✔ Digest: sha256:77395b1129b0f...\n✔ Status: Downloaded newer image for maya/myapp:v1');
+
+    await new Promise(r => setTimeout(r, 1500));
+
+    setDev2Images(['maya/myapp:v1']);
+    setStep(5);
+  };
+
+  const handleRun = () => {
+    if (step !== 5) return;
+    setDev2Running(true);
+    setConsoleLogs(prev => prev + '\n\n$ docker run -d -p 80:80 maya/myapp:v1\n🐳 Container 9ab8c7d6e5f4 spawned!\n✔ [Stdout] Web application is online!\n✔ Live preview running at http://localhost:80');
+  };
+
+  const handleReset = () => {
+    setStep(1);
+    setHubImages([]);
+    setDev2Images([]);
+    setDev2Running(false);
+    setConsoleLogs('Local image "myapp:latest" is built. Click "Push to Docker Hub" to share it.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Maya's Laptop (Dev 1) */}
+        <div className="bg-[#0B0F19] border border-border p-5 rounded-xl flex flex-col justify-between space-y-4">
+          <div>
+            <div className="flex justify-between items-center border-b border-slate-900 pb-2 mb-3">
+              <span className="text-xs font-bold text-white uppercase tracking-wider">
+                👩‍💻 Maya's Laptop (Local)
+              </span>
+              <span className="text-[9px] text-sky-400 font-mono">Developer 1</span>
+            </div>
+            
+            <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 space-y-2 text-xs font-mono">
+              <div className="flex justify-between text-slate-500">
+                <span>Local Image:</span>
+                <span className="text-white font-bold">myapp:latest</span>
+              </div>
+              <div className="flex justify-between text-slate-500">
+                <span>Image Size:</span>
+                <span className="text-slate-300">142 MB</span>
+              </div>
+            </div>
+          </div>
+
+          <button
+            onClick={handlePush}
+            disabled={step !== 1}
+            className={`w-full py-2 font-bold rounded-lg text-xs transition-colors cursor-pointer text-slate-950 ${
+              step === 1 ? 'bg-sky-500 hover:bg-sky-400' : 'bg-slate-800 text-slate-500'
+            }`}
+          >
+            {step === 1 ? '📤 Push to Docker Hub' : step === 2 ? '⏳ Pushing...' : '✅ Pushed'}
+          </button>
+        </div>
+
+        {/* Docker Hub Cloud Registry */}
+        <div className="bg-[#0B0F19] border border-border p-5 rounded-xl flex flex-col justify-between space-y-4 relative overflow-hidden">
+          <div className="absolute top-0 right-0 h-16 w-16 bg-blue-500/5 rounded-bl-full flex items-center justify-center">
+            <span className="text-xl">☁️</span>
+          </div>
+
+          <div>
+            <div className="flex justify-between items-center border-b border-slate-900 pb-2 mb-3">
+              <span className="text-xs font-bold text-white uppercase tracking-wider">
+                ☁️ Docker Hub Registry
+              </span>
+              <span className="text-[9px] text-blue-400 font-mono">Cloud Repo</span>
+            </div>
+
+            {hubImages.length > 0 ? (
+              <div className="bg-slate-950 p-3 rounded-lg border border-blue-500/20 text-xs font-mono space-y-1.5">
+                <div className="flex justify-between text-blue-400 font-bold">
+                  <span>maya/myapp:v1</span>
+                  <span>v1</span>
+                </div>
+                <div className="flex justify-between text-[10px] text-slate-500">
+                  <span>Repository:</span>
+                  <span>Public</span>
+                </div>
+              </div>
+            ) : (
+              <div className="text-slate-600 text-center py-8 font-mono text-xs border border-dashed border-slate-900 rounded-lg">
+                No images published yet. Push from Maya's Laptop.
+              </div>
+            )}
+          </div>
+
+          <div className="text-[10px] text-slate-500 text-center italic">
+            * Shared online storage vault. accessible worldwide.
+          </div>
+        </div>
+
+        {/* Developer 2's Laptop */}
+        <div className="bg-[#0B0F19] border border-border p-5 rounded-xl flex flex-col justify-between space-y-4">
+          <div>
+            <div className="flex justify-between items-center border-b border-slate-900 pb-2 mb-3">
+              <span className="text-xs font-bold text-white uppercase tracking-wider">
+                👨‍💻 Dev 2's Laptop (Remote)
+              </span>
+              <span className="text-[9px] text-emerald-400 font-mono">Developer 2</span>
+            </div>
+
+            {dev2Images.length > 0 ? (
+              <div className="space-y-2">
+                <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 text-xs font-mono space-y-1">
+                  <div className="flex justify-between text-emerald-400 font-bold">
+                    <span>maya/myapp:v1</span>
+                    <span>Ready</span>
+                  </div>
+                </div>
+                {dev2Running && (
+                  <div className="bg-emerald-950/20 border border-emerald-500/20 p-2.5 rounded-lg text-[10px] font-mono text-emerald-400 text-center animate-pulse">
+                    🟢 App running at http://localhost
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="text-slate-600 text-center py-6 font-mono text-xs border border-dashed border-slate-900 rounded-lg">
+                No local images. Pull from Docker Hub.
+              </div>
+            )}
+          </div>
+
+          <div className="flex gap-2">
+            <button
+              onClick={handlePull}
+              disabled={step !== 3}
+              className={`flex-1 py-2 font-bold rounded-lg text-xs transition-colors cursor-pointer text-slate-950 ${
+                step === 3 ? 'bg-sky-500 hover:bg-sky-400' : 'bg-slate-800 text-slate-500'
+              }`}
+            >
+              📥 Pull Image
+            </button>
+            <button
+              onClick={handleRun}
+              disabled={step !== 5 || dev2Running}
+              className={`flex-1 py-2 font-bold rounded-lg text-xs transition-colors cursor-pointer text-slate-950 ${
+                step === 5 && !dev2Running ? 'bg-emerald-500 hover:bg-emerald-400' : 'bg-slate-800 text-slate-500'
+              }`}
+            >
+              🐳 Run Container
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Terminal Console */}
+      <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-3">
+        <div className="flex justify-between items-center border-b border-slate-900 pb-2">
+          <span className="text-xs font-bold text-white uppercase tracking-wider block">
+            🖥️ Terminal Console
+          </span>
+          <button
+            onClick={handleReset}
+            className="px-2 py-0.5 bg-slate-900 border border-slate-800 text-[10px] text-slate-400 hover:text-white rounded font-mono"
+          >
+            Reset
+          </button>
+        </div>
+        <pre className="bg-slate-950 p-4 rounded-lg border border-slate-900 text-xs font-mono text-slate-300 whitespace-pre-wrap leading-relaxed min-h-[140px]">
+          {consoleLogs}
+        </pre>
+      </div>
+
+      {/* Memory Trick Box */}
+      <div className="bg-slate-950 border border-slate-900 p-4 rounded-xl flex items-start gap-3">
+        <div className="p-2 bg-sky-500/10 text-sky-400 rounded-lg shrink-0">
+          📚
+        </div>
+        <div>
+          <span className="text-xs font-bold text-white block">Docker Memory Trick: Library Analogy</span>
+          <span className="text-[11px] text-slate-400 mt-1 block">
+            GitHub = Book Manuscript (✍️ stores raw source code). Docker Hub = Printed Book on Library Shelf (📚 stores ready-to-run compiled Images). Code files ni GitHub lo update chestham, built images ni Docker Hub registry lo publish chestham!
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 133. Docker Volumes – Persistence Simulator (Episode 133)
+function DockerVolumeDemo() {
+  const [saveTarget, setSaveTarget] = useState('container'); // 'container' or 'volume'
+  const [inputText, setInputText] = useState('');
+  const [containerExists, setContainerExists] = useState(true);
+  const [containerNotes, setContainerNotes] = useState(['Learn Docker', 'Learn Kubernetes']);
+  const [volumeNotes, setVolumeNotes] = useState(['Learn Docker', 'Learn Kubernetes']); // Initial volume state synced
+  const [terminalLog, setTerminalLog] = useState('Welcome. Save notes to Container or Volume, then delete the container to test persistence.');
+  const [showSuccessMsg, setShowSuccessMsg] = useState(false);
+
+  const handleSave = () => {
+    if (!inputText.trim()) return;
+    const newNote = inputText.trim();
+
+    if (!containerExists) {
+      setTerminalLog('❌ ERROR: Container does not exist! Start a container first.');
+      return;
+    }
+
+    if (saveTarget === 'container') {
+      setContainerNotes(prev => [...prev, newNote]);
+      setTerminalLog(`$ docker exec notes-app save "${newNote}"\n✔ Saved to container memory (/app/data/notes.txt)\n⚠️ WARNING: Not mounted to a volume! Data is temporary.`);
+    } else {
+      setContainerNotes(prev => [...prev, newNote]);
+      setVolumeNotes(prev => [...prev, newNote]);
+      setTerminalLog(`$ docker exec notes-app save "${newNote}"\n✔ Saved to container filesystem\n✔ Synced to Docker Volume notes-data (/var/lib/docker/volumes/notes-data/_data)\n✅ Data is persisted!`);
+    }
+    setInputText('');
+  };
+
+  const handleDeleteContainer = () => {
+    if (!containerExists) return;
+    setContainerExists(false);
+    setContainerNotes([]); // Container destroyed -> all local data wiped!
+    setTerminalLog(`$ docker rm -f notes-app\nnotes-app removed successfully.\n❌ Writable layer of container destroyed. All files in /app/data/ are gone!`);
+  };
+
+  const handleRunContainer = () => {
+    if (containerExists) return;
+    setContainerExists(true);
+
+    if (saveTarget === 'volume') {
+      setContainerNotes([...volumeNotes]);
+      setTerminalLog(`$ docker run -d --name notes-app -v notes-data:/app/data notes-app\n🐳 New container notes-app started.\n✔ Docker Volume notes-data mounted to /app/data\n✅ Notes loaded from volume storage!`);
+      setShowSuccessMsg(true);
+    } else {
+      setContainerNotes([]);
+      setTerminalLog(`$ docker run -d --name notes-app notes-app\n🐳 New container notes-app started.\n⚠️ No volume mounted. Filesystem initialized empty.\n❌ All previous notes are lost forever!`);
+      setShowSuccessMsg(false);
+    }
+  };
+
+  const handleReset = () => {
+    setSaveTarget('container');
+    setInputText('');
+    setContainerExists(true);
+    setContainerNotes(['Learn Docker', 'Learn Kubernetes']);
+    setVolumeNotes(['Learn Docker', 'Learn Kubernetes']);
+    setTerminalLog('Welcome. Save notes to Container or Volume, then delete the container to test persistence.');
+    setShowSuccessMsg(false);
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Selector and Guides */}
+      <div className="bg-[#0B0F19] border border-border p-4 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono block">Step 1: Choose Storage Target</span>
+          <span className="text-xs text-slate-400">Where should notes-app write files?</span>
+        </div>
+        
+        <div className="flex gap-2.5">
+          <button
+            onClick={() => setSaveTarget('container')}
+            disabled={!containerExists}
+            className={`px-3 py-1.5 rounded text-xs font-bold transition-all cursor-pointer ${
+              saveTarget === 'container' 
+                ? 'bg-rose-500 text-slate-950' 
+                : 'bg-slate-900 border border-slate-800 text-slate-400 disabled:opacity-50'
+            }`}
+          >
+            🛏️ Container Only (Temporary)
+          </button>
+          <button
+            onClick={() => setSaveTarget('volume')}
+            disabled={!containerExists}
+            className={`px-3 py-1.5 rounded text-xs font-bold transition-all cursor-pointer ${
+              saveTarget === 'volume' 
+                ? 'bg-emerald-500 text-slate-950' 
+                : 'bg-slate-900 border border-slate-800 text-slate-400 disabled:opacity-50'
+            }`}
+          >
+            🔐 Docker Volume (Permanent)
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Notes App Interface */}
+        <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-4 flex flex-col justify-between">
+          <div>
+            <div className="flex justify-between items-center border-b border-slate-900 pb-2 mb-3">
+              <span className="text-xs font-bold text-white uppercase tracking-wider">
+                📝 Notes Web App
+              </span>
+              <span className={`text-[9px] font-mono font-bold ${containerExists ? 'text-emerald-400' : 'text-rose-500'}`}>
+                {containerExists ? '● Container Running' : '● Container Removed'}
+              </span>
+            </div>
+
+            {containerExists ? (
+              <div className="space-y-3">
+                {/* Notes List */}
+                <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 min-h-[120px] max-h-[160px] overflow-y-auto space-y-1.5">
+                  {containerNotes.length > 0 ? (
+                    containerNotes.map((note, idx) => (
+                      <div key={idx} className="text-xs font-mono text-slate-300 flex items-center gap-1.5">
+                        <span className="text-sky-500">•</span> {note}
+                      </div>
+                    ))
+                  ) : (
+                    <span className="text-xs text-slate-600 font-mono block text-center py-8">No Notes Found</span>
+                  )}
+                </div>
+
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    placeholder="Type a note..."
+                    value={inputText}
+                    onChange={(e) => setInputText(e.target.value)}
+                    className="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-sky-500 font-mono"
+                  />
+                  <button
+                    onClick={handleSave}
+                    className="px-3 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold rounded-lg text-xs cursor-pointer"
+                  >
+                    Save
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="bg-slate-950/50 border border-dashed border-slate-900 p-8 rounded-lg text-center text-xs text-slate-600 font-mono my-4">
+                Container notes-app is offline.<br />Run a new container instance.
+              </div>
+            )}
+          </div>
+
+          <div className="flex gap-2 pt-2 border-t border-slate-900">
+            <button
+              onClick={handleDeleteContainer}
+              disabled={!containerExists}
+              className="flex-1 py-1.5 bg-rose-600 hover:bg-rose-500 disabled:bg-slate-800 disabled:text-slate-600 text-white font-bold rounded text-xs transition-colors cursor-pointer"
+            >
+            🗑️ Delete Container
+            </button>
+            <button
+              onClick={handleRunContainer}
+              disabled={containerExists}
+              className="flex-1 py-1.5 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-600 text-white font-bold rounded text-xs transition-colors cursor-pointer"
+            >
+              🚀 Run New Container
+            </button>
+          </div>
+        </div>
+
+        {/* Storage State Visualizer */}
+        <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-4">
+          <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+            💽 Storage Layer Status
+          </span>
+
+          <div className="space-y-4">
+            {/* Writable layer */}
+            <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 space-y-2">
+              <span className="text-[10px] text-slate-500 font-mono uppercase block">Container Writable Layer</span>
+              <div className="text-xs font-mono font-bold text-slate-300">
+                {containerExists ? (
+                  containerNotes.length > 0 ? (
+                    <div className="text-sky-400 text-[10px]">{containerNotes.length} notes saved in /app/data</div>
+                  ) : (
+                    <span className="text-slate-500">Empty directory</span>
+                  )
+                ) : (
+                  <span className="text-rose-500 uppercase">☠️ Layer Destroyed</span>
+                )}
+              </div>
+            </div>
+
+            {/* Volume layer */}
+            <div className={`bg-slate-950 p-3 rounded-lg border space-y-2 transition-all ${
+              saveTarget === 'volume' ? 'border-emerald-500/20' : 'border-slate-900'
+            }`}>
+              <div className="flex justify-between items-center">
+                <span className="text-[10px] text-slate-500 font-mono uppercase">Docker Volume (notes-data)</span>
+                <span className={`text-[8px] font-mono px-1 rounded ${
+                  saveTarget === 'volume' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-slate-900 text-slate-600'
+                }`}>
+                  {saveTarget === 'volume' ? 'ATTACHED' : 'UNMOUNTED'}
+                </span>
+              </div>
+              <div className="text-xs font-mono font-bold">
+                {saveTarget === 'volume' ? (
+                  <div className="text-emerald-400 text-[10px]">{volumeNotes.length} notes stored persistently</div>
+                ) : (
+                  <span className="text-slate-600">No volume attached</span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {showSuccessMsg && (
+            <div className="bg-emerald-500/10 border border-emerald-500/20 p-2.5 rounded-lg text-[10px] text-emerald-400 font-mono leading-relaxed">
+              🎉 SUCCESS: Data persisted! Even though the old container was completely deleted, mounting the volume restored all your notes!
+            </div>
+          )}
+        </div>
+
+        {/* Engine Terminal Console */}
+        <div className="bg-[#0B0F19] border border-border p-5 rounded-xl flex flex-col justify-between space-y-4">
+          <div className="flex justify-between items-center border-b border-slate-900 pb-2">
+            <span className="text-xs font-bold text-white uppercase tracking-wider block">
+              🖥️ Terminal Console
+            </span>
+            <button
+              onClick={handleReset}
+              className="px-2 py-0.5 bg-slate-900 border border-slate-800 text-[10px] text-slate-400 hover:text-white rounded font-mono cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+          
+          <pre className="bg-slate-950 p-4 rounded-lg border border-slate-900 text-xs font-mono text-slate-300 flex-1 whitespace-pre-wrap leading-relaxed min-h-[140px]">
+            {terminalLog}
+          </pre>
+        </div>
+      </div>
+
+      {/* Hotel Locker Analogy */}
+      <div className="bg-slate-950 border border-slate-900 p-4 rounded-xl flex items-start gap-3">
+        <div className="p-2 bg-sky-500/10 text-sky-400 rounded-lg shrink-0">
+          🏨
+        </div>
+        <div>
+          <span className="text-xs font-bold text-white block">Docker Memory Trick: Hotel Analogy</span>
+          <span className="text-[11px] text-slate-400 mt-1 block">
+            🛏️ Container = Hotel Room, 🔐 Volume = Hotel Locker. Room change/checkout/demolish chesina locker key use chesi target luggage automatic restore context save components client runs safe. Room checkout chesthe room loni luggage pothundi, kani Locker lo luggage safe!
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 134. Docker Bind Mounts vs Volumes Simulator (Episode 134)
+function DockerMountsDemo() {
+  const [scenario, setScenario] = useState(1); // 1 = HTML Edit, 2 = Postgres DB
+  const [selectedOption, setSelectedOption] = useState(''); // 'volume' or 'bind'
+  const [hasTested, setHasTested] = useState(false);
+  const [isCorrect, setIsCorrect] = useState(false);
+  const [consoleLogs, setConsoleLogs] = useState('Select a scenario above, choose the correct storage mount type, and click "Test Setup".');
+
+  const handleTest = () => {
+    setHasTested(true);
+    if (scenario === 1) {
+      if (selectedOption === 'bind') {
+        setIsCorrect(true);
+        setConsoleLogs(`$ docker run -d -p 80:80 -v \$(pwd)/project:/usr/share/nginx/html nginx\n\n[VS Code]: User edits index.html -> Saved!\n[BIND MOUNT SYNC]: Host file changes reflected inside container instantly!\n✅ SUCCESS: Website updated to "Hello Code Kathalu" without rebuilding the image!`);
+      } else {
+        setIsCorrect(false);
+        setConsoleLogs(`$ docker run -d -p 80:80 -v html-data:/usr/share/nginx/html nginx\n\n[VS Code]: User edits index.html -> Saved!\n[VOLUME ISOLATION]: Volume is isolated from local host directory changes.\n❌ FAILURE: Browser still shows old content. You must run docker build again because photocopy doesn't auto-update!`);
+      }
+    } else {
+      if (selectedOption === 'volume') {
+        setIsCorrect(true);
+        setConsoleLogs(`$ docker volume create db-data\n$ docker run -d -v db-data:/var/lib/postgresql/data postgres\n\n[Action]: Container crashed & deleted (docker rm -f postgres-db)\n[VOLUME STORAGE]: Docker volume "db-data" remains safe in host storage.\n[Action]: Spawned new container mounting "db-data"\n✅ SUCCESS: PostgreSQL database tables and records successfully restored!`);
+      } else {
+        setIsCorrect(false);
+        setConsoleLogs(`$ docker run -d -v /var/lib/postgres/data:/var/lib/postgresql/data postgres\n\n❌ WARNING: Using Bind Mounts for databases is unoptimized. Databases require Docker-managed volumes for high performance I/O, platform-independent storage pathing, and secure volume backups.`);
+      }
+    }
+  };
+
+  const handleScenarioChange = (sNum) => {
+    setScenario(sNum);
+    setSelectedOption('');
+    setHasTested(false);
+    setIsCorrect(false);
+    setConsoleLogs(`Scenario ${sNum} loaded. Choose the best mount option and click "Test Setup".`);
+  };
+
+  const handleReset = () => {
+    setSelectedOption('');
+    setHasTested(false);
+    setIsCorrect(false);
+    setConsoleLogs('Select a scenario above, choose the correct storage mount type, and click "Test Setup".');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Scenario Selection Tabs */}
+      <div className="flex border-b border-slate-900 pb-px">
+        <button
+          onClick={() => handleScenarioChange(1)}
+          className={`flex-1 pb-3 text-xs font-bold text-center border-b-2 cursor-pointer transition-colors ${
+            scenario === 1 ? 'border-sky-500 text-sky-400' : 'border-transparent text-slate-500 hover:text-slate-300'
+          }`}
+        >
+          📄 Scenario 1: Live Coding index.html
+        </button>
+        <button
+          onClick={() => handleScenarioChange(2)}
+          className={`flex-1 pb-3 text-xs font-bold text-center border-b-2 cursor-pointer transition-colors ${
+            scenario === 2 ? 'border-emerald-500 text-emerald-400' : 'border-transparent text-slate-500 hover:text-slate-300'
+          }`}
+        >
+          🗄️ Scenario 2: PostgreSQL Database
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Challenge Panel */}
+        <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-4 flex flex-col justify-between">
+          <div>
+            <div className="flex justify-between items-center border-b border-slate-900 pb-2 mb-3">
+              <span className="text-xs font-bold text-white uppercase tracking-wider">
+                🎯 Choose The Right Storage Mount
+              </span>
+              <span className="text-[9px] text-slate-500 font-mono">Task Simulation</span>
+            </div>
+
+            {scenario === 1 ? (
+              <div className="space-y-3">
+                <span className="text-xs font-semibold text-slate-300 block">
+                  Maya is updating index.html inside VS Code. She wants to see updates on the Nginx container immediately after saving without rebuilding the Docker image.
+                </span>
+                <div className="space-y-2 pt-2">
+                  <label className="flex items-center gap-3 p-3 bg-slate-950 rounded-lg border border-slate-900 cursor-pointer text-xs text-slate-300">
+                    <input
+                      type="radio"
+                      name="mount-option"
+                      value="volume"
+                      checked={selectedOption === 'volume'}
+                      onChange={() => setSelectedOption('volume')}
+                      disabled={hasTested}
+                      className="accent-sky-500"
+                    />
+                    <div>
+                      <span className="font-bold text-white block">Docker Volume</span>
+                      <span className="text-[10px] text-slate-500">Mount an isolated Docker-managed directory.</span>
+                    </div>
+                  </label>
+                  <label className="flex items-center gap-3 p-3 bg-slate-950 rounded-lg border border-slate-900 cursor-pointer text-xs text-slate-300">
+                    <input
+                      type="radio"
+                      name="mount-option"
+                      value="bind"
+                      checked={selectedOption === 'bind'}
+                      onChange={() => setSelectedOption('bind')}
+                      disabled={hasTested}
+                      className="accent-sky-500"
+                    />
+                    <div>
+                      <span className="font-bold text-white block">Bind Mount</span>
+                      <span className="text-[10px] text-slate-500">Directly link the project folder on host machine.</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <span className="text-xs font-semibold text-slate-300 block">
+                  Aryan is configuring a PostgreSQL database container. If the container crashes or gets deleted, the database tables and files must remain completely safe.
+                </span>
+                <div className="space-y-2 pt-2">
+                  <label className="flex items-center gap-3 p-3 bg-slate-950 rounded-lg border border-slate-900 cursor-pointer text-xs text-slate-300">
+                    <input
+                      type="radio"
+                      name="mount-option"
+                      value="volume"
+                      checked={selectedOption === 'volume'}
+                      onChange={() => setSelectedOption('volume')}
+                      disabled={hasTested}
+                      className="accent-sky-500"
+                    />
+                    <div>
+                      <span className="font-bold text-white block">Docker Volume</span>
+                      <span className="text-[10px] text-slate-500">Mount an isolated Docker-managed directory.</span>
+                    </div>
+                  </label>
+                  <label className="flex items-center gap-3 p-3 bg-slate-950 rounded-lg border border-slate-900 cursor-pointer text-xs text-slate-300">
+                    <input
+                      type="radio"
+                      name="mount-option"
+                      value="bind"
+                      checked={selectedOption === 'bind'}
+                      onChange={() => setSelectedOption('bind')}
+                      disabled={hasTested}
+                      className="accent-sky-500"
+                    />
+                    <div>
+                      <span className="font-bold text-white block">Bind Mount</span>
+                      <span className="text-[10px] text-slate-500">Directly link a directory from host machine.</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="flex gap-3 pt-4 border-t border-slate-900">
+            <button
+              onClick={handleTest}
+              disabled={!selectedOption || hasTested}
+              className="flex-1 py-2 bg-sky-500 hover:bg-sky-400 disabled:bg-slate-800 disabled:text-slate-600 text-slate-950 font-bold rounded-lg text-xs cursor-pointer"
+            >
+              Test Setup
+            </button>
+            <button
+              onClick={handleReset}
+              className="px-4 py-2 bg-slate-900 border border-slate-800 text-xs text-slate-400 rounded-lg hover:text-white cursor-pointer"
+            >
+              Reset Choice
+            </button>
+          </div>
+        </div>
+
+        {/* Output Console & Diagram */}
+        <div className="bg-[#0B0F19] border border-border p-5 rounded-xl flex flex-col justify-between space-y-4">
+          <div>
+            <div className="flex justify-between items-center border-b border-slate-900 pb-2 mb-3">
+              <span className="text-xs font-bold text-white uppercase tracking-wider">
+                🖥️ Engine Terminal Logs
+              </span>
+              {hasTested && (
+                <span className={`text-[9px] font-mono font-bold px-2 py-0.5 rounded ${
+                  isCorrect ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'
+                }`}>
+                  {isCorrect ? 'SUCCESS ✅' : 'FAIL ❌'}
+                </span>
+              )}
+            </div>
+
+            <pre className="bg-slate-950 p-4 rounded-lg border border-slate-900 text-xs font-mono text-slate-300 whitespace-pre-wrap leading-relaxed min-h-[140px] max-h-[200px] overflow-y-auto">
+              {consoleLogs}
+            </pre>
+          </div>
+
+          {/* Visual Diagram */}
+          {hasTested && isCorrect && (
+            <div className="bg-emerald-500/10 border border-emerald-500/20 p-3 rounded-lg text-[11px] text-emerald-400 font-mono space-y-1">
+              {scenario === 1 ? (
+                <div>💻 host/index.html ⬌ [Bind Mount] ⬌ 📦 container/nginx. Instant updates active!</div>
+              ) : (
+                <div>📦 container/postgres ⬌ [Docker Volume] ⬌ 🗄️ persistent db-data locker. Data safe!</div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Memory Trick Box */}
+      <div className="bg-slate-950 border border-slate-900 p-4 rounded-xl flex items-start gap-3">
+        <div className="p-2 bg-sky-500/10 text-sky-400 rounded-lg shrink-0">
+          🪟
+        </div>
+        <div>
+          <span className="text-xs font-bold text-white block">Docker Concept: Bind Mount vs Volume</span>
+          <span className="text-[11px] text-slate-400 mt-1 block">
+            🪟 Bind Mount = Window (open window nunchi bayata environment updates immediate ga lopaliki kanipisthundhi, dynamic files modification live sync). 📦 Volume = Locker (isolated storage system managed by Docker vault, safe database uploads properties runtime).
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 135. Docker Network Bridge Simulator (Episode 135)
+function DockerNetworkDemo() {
+  const [networkCreated, setNetworkCreated] = useState(false);
+  const [containersConnected, setContainersConnected] = useState(false);
+  const [backendIp, setBackendIp] = useState('172.18.0.3');
+  const [backendRestarted, setBackendRestarted] = useState(false);
+  const [connectionUrl, setConnectionUrl] = useState(''); // E.g., 'backend:5000' or '172.18.0.3'
+  const [testStatus, setTestStatus] = useState(null); // 'success', 'failed', or null
+  const [consoleLogs, setConsoleLogs] = useState('Containers frontend, backend, and database are running. They are isolated by default. Create a network to begin.');
+
+  const handleCreateNetwork = () => {
+    setNetworkCreated(true);
+    setConsoleLogs(`$ docker network create app-network\n✔ Network "app-network" initialized.\nNext step: Connect containers to this network.`);
+  };
+
+  const handleConnectContainers = () => {
+    if (!networkCreated) return;
+    setContainersConnected(true);
+    setConsoleLogs(`$ docker network connect app-network frontend\n$ docker network connect app-network backend\n$ docker network connect app-network database\n\n✔ Joined Bridge app-network:\n• frontend -> IP 172.18.0.2\n• backend -> IP 172.18.0.3\n• database -> IP 172.18.0.4\n\nDocker embedded DNS is now active!`);
+  };
+
+  const handleRestartBackend = () => {
+    setBackendRestarted(true);
+    setBackendIp('172.18.0.7');
+    setConsoleLogs(prev => prev + `\n\n$ docker restart backend\n✔ backend container restarted.\n⚠️ IP address changed! New IP: 172.18.0.7 (Old IP 172.18.0.3 is now dead).`);
+  };
+
+  const handleTestConnection = () => {
+    if (!networkCreated || !containersConnected) {
+      setTestStatus('failed');
+      setConsoleLogs(`$ docker exec frontend curl ${connectionUrl || 'backend'}\n❌ CONNECTION ERROR: Containers are isolated. No network bridge found!`);
+      return;
+    }
+
+    if (!connectionUrl) {
+      setConsoleLogs('Please select or enter a URL target first.');
+      return;
+    }
+
+    if (connectionUrl.includes('backend:5000')) {
+      setTestStatus('success');
+      setConsoleLogs(`$ docker exec frontend curl http://backend:5000/api\n✔ Resolving hostname "backend" via Docker DNS...\n✔ Resolved "backend" -> ${backendIp}\n✅ CONNECTION SUCCESSFUL: Response received from backend container!`);
+    } else if (connectionUrl.includes('172.18.0.3')) {
+      if (backendRestarted) {
+        setTestStatus('failed');
+        setConsoleLogs(`$ docker exec frontend curl http://172.18.0.3:5000/api\n❌ CONNECTION FAILED: Timeout! Host 172.18.0.3 is unreachable. IP changed to 172.18.0.7 after restart!`);
+      } else {
+        setTestStatus('success');
+        setConsoleLogs(`$ docker exec frontend curl http://172.18.0.3:5000/api\n✔ Direct ping to 172.18.0.3...\n✅ CONNECTION SUCCESSFUL: Connection resolved via raw IP address.`);
+      }
+    } else {
+      setTestStatus('failed');
+      setConsoleLogs(`$ docker exec frontend curl http://${connectionUrl}\n❌ CONNECTION FAILED: Unknown host or IP address mapping.`);
+    }
+  };
+
+  const handleReset = () => {
+    setNetworkCreated(false);
+    setContainersConnected(false);
+    setBackendIp('172.18.0.3');
+    setBackendRestarted(false);
+    setConnectionUrl('');
+    setTestStatus(null);
+    setConsoleLogs('Containers frontend, backend, and database are running. They are isolated by default. Create a network to begin.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Network Setup Controls */}
+      <div className="bg-[#0B0F19] border border-border p-4 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono block">Network Subnet Manager</span>
+          <span className="text-xs text-slate-400">Initialize private Docker Network and join the containers.</span>
+        </div>
+        <div className="flex gap-2">
+          {!networkCreated ? (
+            <button
+              onClick={handleCreateNetwork}
+              className="px-3 py-1.5 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold rounded text-xs transition-colors cursor-pointer"
+            >
+              🌉 Create app-network
+            </button>
+          ) : !containersConnected ? (
+            <button
+              onClick={handleConnectContainers}
+              className="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded text-xs transition-colors cursor-pointer"
+            >
+              🔌 Connect Containers
+            </button>
+          ) : (
+            <span className="px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded text-xs font-mono font-bold">
+              📡 Connected to app-network
+            </span>
+          )}
+          <button
+            onClick={handleReset}
+            className="px-3 py-1.5 bg-slate-900 border border-slate-800 text-xs text-slate-400 rounded hover:text-white cursor-pointer"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Node topology visualization */}
+        <div className="lg:col-span-2 bg-[#0B0F19] border border-border p-5 rounded-xl space-y-4">
+          <div className="flex justify-between items-center border-b border-slate-900 pb-2">
+            <span className="text-xs font-bold text-white uppercase tracking-wider">
+              🗺️ Docker Subnet topology
+            </span>
+            {containersConnected && (
+              <button
+                onClick={handleRestartBackend}
+                className="px-2 py-0.5 bg-rose-500/10 border border-rose-500/30 text-[10px] text-rose-400 hover:bg-rose-500/20 rounded font-mono cursor-pointer"
+              >
+                🔄 Restart Backend Container
+              </button>
+            )}
+          </div>
+
+          <div className="relative min-h-[160px] border border-slate-900 bg-slate-950/60 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-around gap-6 overflow-hidden">
+            {containersConnected && (
+              <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-1 bg-sky-500/20 hidden sm:block" />
+            )}
+
+            {/* Frontend */}
+            <div className={`z-10 px-4 py-3 rounded-lg border text-center font-mono text-xs w-36 transition-all ${
+              containersConnected ? 'bg-sky-500/10 border-sky-500 text-sky-400' : 'bg-slate-950 border-slate-800 text-slate-600'
+            }`}>
+              <span className="block font-bold">frontend</span>
+              <span className="text-[9px] block mt-1">{containersConnected ? 'IP: 172.18.0.2' : 'Isolated'}</span>
+            </div>
+
+            {/* Backend */}
+            <div className={`z-10 px-4 py-3 rounded-lg border text-center font-mono text-xs w-36 transition-all ${
+              containersConnected ? 'bg-emerald-500/10 border-emerald-500 text-emerald-400' : 'bg-slate-950 border-slate-800 text-slate-600'
+            } ${backendRestarted ? 'ring-1 ring-amber-500/40 animate-pulse' : ''}`}>
+              <span className="block font-bold">backend</span>
+              <span className="text-[9px] block mt-1">
+                {containersConnected ? `IP: ${backendIp}` : 'Isolated'}
+              </span>
+            </div>
+
+            {/* Database */}
+            <div className={`z-10 px-4 py-3 rounded-lg border text-center font-mono text-xs w-36 transition-all ${
+              containersConnected ? 'bg-amber-500/10 border-amber-500 text-amber-400' : 'bg-slate-950 border-slate-800 text-slate-600'
+            }`}>
+              <span className="block font-bold">database</span>
+              <span className="text-[9px] block mt-1">{containersConnected ? 'IP: 172.18.0.4' : 'Isolated'}</span>
+            </div>
+          </div>
+
+          {/* Connection input panel */}
+          <div className="bg-slate-950 p-4 rounded-lg border border-slate-900 space-y-3">
+            <span className="text-xs font-bold text-white block">Step 2: Connect Frontend to Backend URL</span>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <div className="flex-1 flex gap-2">
+                <button
+                  onClick={() => setConnectionUrl('backend:5000')}
+                  className={`flex-1 py-1.5 rounded text-[11px] font-mono border transition-all cursor-pointer ${
+                    connectionUrl === 'backend:5000'
+                      ? 'bg-sky-500/10 border-sky-500 text-sky-400'
+                      : 'bg-slate-900 border-slate-800 text-slate-400'
+                  }`}
+                >
+                  http://backend:5000
+                </button>
+                <button
+                  onClick={() => setConnectionUrl('172.18.0.3')}
+                  className={`flex-1 py-1.5 rounded text-[11px] font-mono border transition-all cursor-pointer ${
+                    connectionUrl === '172.18.0.3'
+                      ? 'bg-amber-500/10 border-amber-500 text-amber-400'
+                      : 'bg-slate-900 border-slate-800 text-slate-400'
+                  }`}
+                >
+                  http://172.18.0.3:5000
+                </button>
+              </div>
+              
+              <button
+                onClick={handleTestConnection}
+                disabled={!connectionUrl}
+                className="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-850 disabled:text-slate-600 text-white font-bold rounded text-xs transition-colors cursor-pointer"
+              >
+                Test Connection
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Console Log output Panel */}
+        <div className="bg-[#0B0F19] border border-border p-5 rounded-xl flex flex-col justify-between space-y-4">
+          <div>
+            <div className="flex justify-between items-center border-b border-slate-900 pb-2 mb-3">
+              <span className="text-xs font-bold text-white uppercase tracking-wider block">
+                🖥️ Engine Terminal Logs
+              </span>
+              {testStatus && (
+                <span className={`text-[9px] font-mono font-bold px-2 py-0.5 rounded ${
+                  testStatus === 'success' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'
+                }`}>
+                  {testStatus === 'success' ? 'CONNECTED ✅' : 'DISCONNECTED ❌'}
+                </span>
+              )}
+            </div>
+            
+            <pre className="bg-slate-950 p-4 rounded-lg border border-slate-900 text-xs font-mono text-slate-300 whitespace-pre-wrap leading-relaxed min-h-[180px] max-h-[220px] overflow-y-auto">
+              {consoleLogs}
+            </pre>
+          </div>
+
+          <div className="text-[10px] text-slate-500 italic text-center">
+            * Container Names are reliable. IP addresses can change on container recreate/restart.
+          </div>
+        </div>
+      </div>
+
+      {/* Memory Trick Box */}
+      <div className="bg-slate-950 border border-slate-900 p-4 rounded-xl flex items-start gap-3">
+        <div className="p-2 bg-sky-500/10 text-sky-400 rounded-lg shrink-0">
+          🏢
+        </div>
+        <div>
+          <span className="text-xs font-bold text-white block">Docker Concept Analogy: Apartment Flats</span>
+          <span className="text-[11px] text-slate-400 mt-1 block">
+            🏢 Apartment = Docker Network, Flat Number = Container Name. Flat number use chesthe parcel correct ga reach avuthundhi. IPs random keys change chesina name static resolved system run authadhi! IPs are dynamic, Names are persistent!
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 136. Docker Port Mapping Simulator (Episode 136)
+function DockerPortsDemo() {
+  const [tab, setTab] = useState(1); // 1 = Single Port Map, 2 = Conflict Check
+  
+  // Tab 1 state
+  const [hostPort, setHostPort] = useState('');
+  const [browserUrl, setBrowserUrl] = useState('http://localhost:5000');
+  const [browserResponse, setBrowserResponse] = useState('❌ Address Refused: Expose the Port Gate first.');
+  const [isMapped, setIsMapped] = useState(false);
+  const [logs, setLogs] = useState('Type Host Port 5000 to link it to Container Port 8080 and click "Connect Port".');
+
+  // Tab 2 state
+  const [v1Host, setV1Host] = useState('5000');
+  const [v2Host, setV2Host] = useState('5000'); // Triggers conflict initially
+  const [conflictLogs, setConflictLogs] = useState('API-V1 and API-V2 both listen on internal port 8080. Try running them with current host ports.');
+  const [stackStatus, setStackStatus] = useState(null); // 'conflict', 'success', or null
+
+  const handleConnectPort = () => {
+    if (hostPort !== '5000') {
+      setIsMapped(false);
+      setBrowserResponse('❌ This site can’t be reached. Connection Refused.');
+      setLogs(`$ docker run -d -p ${hostPort || '?'}:8080 my-api\n❌ ERROR: Port forwarding mismatch or empty host port! Try using port 5000.`);
+      return;
+    }
+
+    setIsMapped(true);
+    setBrowserResponse('Loading...');
+    setTimeout(() => {
+      setBrowserResponse('🎉 Welcome to Docker API! (Status 200 OK)');
+      setLogs(`$ docker run -d -p 5000:8080 my-api\n✔ Exposing host port 5000 to container port 8080.\n\n[Browser]: localhost:5000 hit!\n[Docker]: Forwarding request to container:8080\n✅ SUCCESS: Application running!`);
+    }, 600);
+  };
+
+  const handleTestBrowser = () => {
+    if (isMapped && browserUrl.includes('localhost:5000')) {
+      setBrowserResponse('🎉 Welcome to Docker API! (Status 200 OK)');
+    } else {
+      setBrowserResponse('❌ This site can’t be reached. Connection Refused.');
+    }
+  };
+
+  const handleRunStack = () => {
+    if (v1Host === v2Host) {
+      setStackStatus('conflict');
+      setConflictLogs(`$ docker run -d -p ${v1Host}:8080 api-v1\n✔ api-v1 started successfully.\n\n$ docker run -d -p ${v2Host}:8080 api-v2\n❌ ERROR: docker: Error response from daemon: driver failed programming external connectivity on endpoint api-v2: Bind for 0.0.0.0:${v2Host} failed: port is already allocated!`);
+    } else {
+      setStackStatus('success');
+      setConflictLogs(`$ docker run -d -p ${v1Host}:8080 api-v1\n✔ api-v1 started successfully (localhost:${v1Host} -> :8080)\n\n$ docker run -d -p ${v2Host}:8080 api-v2\n✔ api-v2 started successfully (localhost:${v2Host} -> :8080)\n\n✅ SUCCESS: Both containers running in harmony. Container ports can match as long as Host Ports are unique!`);
+    }
+  };
+
+  const handleScenarioChange = (tabNum) => {
+    setTab(tabNum);
+    setIsMapped(false);
+    setHostPort('');
+    setBrowserResponse('❌ Address Refused: Expose the Port Gate first.');
+    setLogs('Type Host Port 5000 to link it to Container Port 8080 and click "Connect Port".');
+    setStackStatus(null);
+    setV1Host('5000');
+    setV2Host('5000');
+    setConflictLogs('API-V1 and API-V2 both listen on internal port 8080. Try running them with current host ports.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Tabs */}
+      <div className="flex border-b border-slate-900 pb-px">
+        <button
+          onClick={() => handleScenarioChange(1)}
+          className={`flex-1 pb-3 text-xs font-bold text-center border-b-2 cursor-pointer transition-colors ${
+            tab === 1 ? 'border-sky-500 text-sky-400' : 'border-transparent text-slate-500 hover:text-slate-300'
+          }`}
+        >
+          🚪 Scenario 1: Expose API Port
+        </button>
+        <button
+          onClick={() => handleScenarioChange(2)}
+          className={`flex-1 pb-3 text-xs font-bold text-center border-b-2 cursor-pointer transition-colors ${
+            tab === 2 ? 'border-emerald-500 text-emerald-400' : 'border-transparent text-slate-500 hover:text-slate-300'
+          }`}
+        >
+          ⚠️ Scenario 2: Host Port Conflict
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Interactive Workspace */}
+        <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-4 flex flex-col justify-between">
+          {tab === 1 ? (
+            <div className="space-y-4">
+              <div>
+                <span className="text-xs font-bold text-white uppercase block">🚪 Expose Host Port</span>
+                <span className="text-[11px] text-slate-400 mt-1 block">
+                  Link your laptop\'s Host Port to the container\'s private port 8080.
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4 items-center bg-slate-950 p-4 rounded-lg border border-slate-900">
+                <div>
+                  <label className="text-[10px] text-slate-500 font-bold block mb-1">Host Port (Laptop)</label>
+                  <input
+                    type="text"
+                    value={hostPort}
+                    onChange={(e) => setHostPort(e.target.value)}
+                    placeholder="Enter Host Port (e.g. 5000)"
+                    className="w-full bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-sky-500"
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] text-slate-500 font-bold block mb-1">Container Port (App)</label>
+                  <div className="w-full bg-slate-900/50 border border-dashed border-slate-800 rounded px-2.5 py-1.5 text-xs font-mono text-slate-400">
+                    8080
+                  </div>
+                </div>
+              </div>
+
+              <button
+                onClick={handleConnectPort}
+                className="w-full py-2 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold rounded-lg text-xs transition-colors cursor-pointer"
+              >
+                Connect Port
+              </button>
+
+              {/* Simulated Browser */}
+              <div className="border border-slate-800 rounded-lg overflow-hidden bg-slate-950">
+                <div className="bg-slate-900 p-2 flex items-center gap-2 border-b border-slate-800">
+                  <div className="flex gap-1.5 shrink-0">
+                    <div className="w-2.5 h-2.5 rounded-full bg-rose-500" />
+                    <div className="w-2.5 h-2.5 rounded-full bg-amber-500" />
+                    <div className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                  </div>
+                  <input
+                    type="text"
+                    value={browserUrl}
+                    onChange={(e) => setBrowserUrl(e.target.value)}
+                    className="flex-1 bg-slate-950 border border-slate-800 rounded px-2.5 py-1 text-[10px] font-mono text-slate-300 focus:outline-none"
+                  />
+                  <button
+                    onClick={handleTestBrowser}
+                    className="px-2.5 py-0.5 bg-sky-500 text-slate-950 font-bold rounded text-[10px] cursor-pointer"
+                  >
+                    Go
+                  </button>
+                </div>
+                <div className="p-4 min-h-[80px] flex items-center justify-center text-center">
+                  <span className="text-xs font-mono text-slate-300">{browserResponse}</span>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div>
+                <span className="text-xs font-bold text-white uppercase block">⚠️ Multiple Containers Port Setup</span>
+                <span className="text-[11px] text-slate-400 mt-1 block">
+                  Map Host ports to run two containers listening internally on port 8080.
+                </span>
+              </div>
+
+              <div className="space-y-3 bg-slate-950 p-4 rounded-lg border border-slate-900">
+                <div className="grid grid-cols-2 gap-4 items-center">
+                  <div>
+                    <span className="text-xs font-bold text-white block">API-V1 Container</span>
+                    <span className="text-[9px] text-slate-500 font-mono">Internal Port: 8080</span>
+                  </div>
+                  <div>
+                    <label className="text-[9px] text-slate-500 block">Host Port</label>
+                    <input
+                      type="text"
+                      value={v1Host}
+                      onChange={(e) => setV1Host(e.target.value)}
+                      className="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs font-mono text-white focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4 items-center border-t border-slate-900 pt-3">
+                  <div>
+                    <span className="text-xs font-bold text-white block">API-V2 Container</span>
+                    <span className="text-[9px] text-slate-500 font-mono">Internal Port: 8080</span>
+                  </div>
+                  <div>
+                    <label className="text-[9px] text-slate-500 block">Host Port</label>
+                    <input
+                      type="text"
+                      value={v2Host}
+                      onChange={(e) => setV2Host(e.target.value)}
+                      className="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs font-mono text-white focus:outline-none focus:border-sky-500"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {stackStatus === 'conflict' && (
+                <div className="bg-rose-500/10 border border-rose-500/20 p-2.5 rounded-lg text-[10px] text-rose-400 font-mono">
+                  🚨 Conflict Detected: One host port (e.g. 5000) can only be mapped to one container at a time. Map API-V2 to 5001 to fix this!
+                </div>
+              )}
+
+              <button
+                onClick={handleRunStack}
+                className="w-full py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-lg text-xs transition-colors cursor-pointer"
+              >
+                Launch Containers Stack
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Terminal Logs & Analogy */}
+        <div className="bg-[#0B0F19] border border-border p-5 rounded-xl flex flex-col justify-between space-y-4">
+          <div>
+            <div className="flex justify-between items-center border-b border-slate-900 pb-2 mb-3">
+              <span className="text-xs font-bold text-white uppercase tracking-wider block">
+                🖥️ Engine Terminal Logs
+              </span>
+              {tab === 2 && stackStatus && (
+                <span className={`text-[9px] font-mono font-bold px-2 py-0.5 rounded ${
+                  stackStatus === 'success' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'
+                }`}>
+                  {stackStatus === 'success' ? 'RUNNING ✅' : 'CONFLICT ❌'}
+                </span>
+              )}
+            </div>
+
+            <pre className="bg-slate-950 p-4 rounded-lg border border-slate-900 text-xs font-mono text-slate-300 whitespace-pre-wrap leading-relaxed min-h-[160px] max-h-[220px] overflow-y-auto">
+              {tab === 1 ? logs : conflictLogs}
+            </pre>
+          </div>
+
+          <div className="text-[10px] text-slate-500 italic text-center">
+            * Host ports must be unique on your local system interface.
+          </div>
+        </div>
+      </div>
+
+      {/* Memory Trick Box */}
+      <div className="bg-slate-950 border border-slate-900 p-4 rounded-xl flex items-start gap-3">
+        <div className="p-2 bg-sky-500/10 text-sky-400 rounded-lg shrink-0">
+          🚧
+        </div>
+        <div>
+          <span className="text-xs font-bold text-white block">Docker Concept Analogy: Main Gate & Room Door</span>
+          <span className="text-[11px] text-slate-400 mt-1 block">
+            🏢 Container = Apartment, 🚪 Container Port = Room Door, 🚧 Host Port = Main Gate. Main gate open unte ne visitors room room target address reach context save components client runs safe.
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 137. Docker Compose Stack Simulator (Episode 137)
+function DockerComposeDemo() {
+  const [frontend, setFrontend] = useState(true);
+  const [backend, setBackend] = useState(true);
+  const [postgres, setPostgres] = useState(true);
+  const [redis, setRedis] = useState(false);
+  const [isRunning, setIsRunning] = useState(false);
+  const [consoleLogs, setConsoleLogs] = useState('Compose configuration ready. Click "docker compose up" to launch the stack.');
+
+  const getComposeYaml = () => {
+    let yaml = 'version: "3.8"\n\nservices:\n';
+    if (frontend) {
+      yaml += '  frontend:\n    image: node-frontend\n    ports:\n      - "3000:3000"\n    depends_on:\n      - backend\n';
+    }
+    if (backend) {
+      yaml += '  backend:\n    image: dotnet-backend\n    ports:\n      - "8080:8080"\n    depends_on:\n      - postgres\n';
+    }
+    if (postgres) {
+      yaml += '  postgres:\n    image: postgres:15\n    volumes:\n      - db-data:/var/lib/postgresql/data\n';
+    }
+    if (redis) {
+      yaml += '  redis:\n    image: redis:alpine\n    ports:\n      - "6379:6379"\n';
+    }
+    if (postgres) {
+      yaml += '\nvolumes:\n  db-data:\n';
+    }
+    return yaml;
+  };
+
+  const handleComposeUp = () => {
+    setIsRunning(true);
+    let startLogs = `$ docker compose up -d\nCreating network "project_default" ... Done\nCreating volume "project_db-data" ... Done\n`;
+    
+    if (postgres) startLogs += `Starting postgres... ✅\n`;
+    if (redis) startLogs += `Starting redis... ✅\n`;
+    if (backend) startLogs += `Starting backend... ✅\n`;
+    if (frontend) startLogs += `Starting frontend... ✅\n`;
+    
+    startLogs += `\nApplication Ready 🚀`;
+    setConsoleLogs(startLogs);
+  };
+
+  const handleComposeDown = () => {
+    setIsRunning(false);
+    let stopLogs = `$ docker compose down\n`;
+    
+    if (frontend) stopLogs += `Stopping frontend...\n`;
+    if (backend) stopLogs += `Stopping backend...\n`;
+    if (redis) stopLogs += `Stopping redis...\n`;
+    if (postgres) stopLogs += `Stopping postgres...\n`;
+    
+    stopLogs += `Removing Containers...\nDone ✅`;
+    setConsoleLogs(stopLogs);
+  };
+
+  const handleToggle = (setter, currentVal) => {
+    setter(!currentVal);
+    setIsRunning(false);
+    setConsoleLogs('Configuration updated. Click "docker compose up" to apply changes.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Service Selector Panel */}
+      <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-4">
+        <div>
+          <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+            🎻 Service Orchestra Selector
+          </span>
+          <p className="text-xs text-slate-400 mt-1">Select the services you want to include in your compose stack.</p>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <button
+            onClick={() => handleToggle(setFrontend, frontend)}
+            className={`py-2 px-3 rounded-lg border text-xs font-bold font-mono transition-all cursor-pointer ${frontend ? 'bg-sky-500/10 border-sky-500 text-sky-400' : 'bg-slate-950 border-slate-900 text-slate-500'}`}
+          >
+            {frontend ? '🎻 Frontend [ON]' : '🎻 Frontend [OFF]'}
+          </button>
+          <button
+            onClick={() => handleToggle(setBackend, backend)}
+            className={`py-2 px-3 rounded-lg border text-xs font-bold font-mono transition-all cursor-pointer ${backend ? 'bg-emerald-500/10 border-emerald-500 text-emerald-400' : 'bg-slate-950 border-slate-900 text-slate-500'}`}
+          >
+            {backend ? '🥁 Backend [ON]' : '🥁 Backend [OFF]'}
+          </button>
+          <button
+            onClick={() => handleToggle(setPostgres, postgres)}
+            className={`py-2 px-3 rounded-lg border text-xs font-bold font-mono transition-all cursor-pointer ${postgres ? 'bg-amber-500/10 border-amber-500 text-amber-400' : 'bg-slate-950 border-slate-900 text-slate-500'}`}
+          >
+            {postgres ? '🎺 Postgres [ON]' : '🎺 Postgres [OFF]'}
+          </button>
+          <button
+            onClick={() => handleToggle(setRedis, redis)}
+            className={`py-2 px-3 rounded-lg border text-xs font-bold font-mono transition-all cursor-pointer ${redis ? 'bg-rose-500/10 border-rose-500 text-rose-400' : 'bg-slate-950 border-slate-900 text-slate-500'}`}
+          >
+            {redis ? '🎹 Redis [ON]' : '🎹 Redis [OFF]'}
+          </button>
+        </div>
+      </div>
+
+      {/* CLI Controls */}
+      <div className="flex gap-3">
+        <button
+          onClick={handleComposeUp}
+          disabled={isRunning}
+          className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white font-bold rounded-lg text-xs transition-all cursor-pointer"
+        >
+          🎼 docker compose up
+        </button>
+        <button
+          onClick={handleComposeDown}
+          disabled={!isRunning}
+          className="flex-1 py-2.5 bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-white font-bold rounded-lg text-xs transition-all cursor-pointer"
+        >
+          🛑 docker compose down
+        </button>
+      </div>
+
+      {/* Code YAML View & Visual Stack side-by-side */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Generated docker-compose.yml file */}
+        <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-3">
+          <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+            📄 docker-compose.yml
+          </span>
+          <pre className="bg-slate-950 p-4 rounded-lg border border-slate-900 text-[11px] font-mono text-slate-300 whitespace-pre overflow-x-auto leading-relaxed">
+            {getComposeYaml()}
+          </pre>
+        </div>
+
+        {/* Visual Orchestra Grid */}
+        <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-3 flex flex-col justify-between">
+          <div>
+            <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+              Orchestrated Stack State
+            </span>
+            <div className="grid grid-cols-2 gap-3 mt-4">
+              {frontend && (
+                <div className={`p-4 rounded-lg border text-center transition-all ${isRunning ? 'border-sky-500 bg-sky-500/10 text-sky-400 animate-pulse' : 'border-slate-800 bg-slate-950 text-slate-500'}`}>
+                  <span className="block text-xs font-bold font-mono">frontend</span>
+                  <span className="text-[9px] block mt-1">{isRunning ? 'Running' : 'Stopped'}</span>
+                </div>
+              )}
+              {backend && (
+                <div className={`p-4 rounded-lg border text-center transition-all ${isRunning ? 'border-emerald-500 bg-emerald-500/10 text-emerald-400 animate-pulse' : 'border-slate-800 bg-slate-950 text-slate-500'}`}>
+                  <span className="block text-xs font-bold font-mono">backend</span>
+                  <span className="text-[9px] block mt-1">{isRunning ? 'Running' : 'Stopped'}</span>
+                </div>
+              )}
+              {postgres && (
+                <div className={`p-4 rounded-lg border text-center transition-all ${isRunning ? 'border-amber-500 bg-amber-500/10 text-amber-400 animate-pulse' : 'border-slate-800 bg-slate-950 text-slate-500'}`}>
+                  <span className="block text-xs font-bold font-mono">postgres</span>
+                  <span className="text-[9px] block mt-1">{isRunning ? 'Running' : 'Stopped'}</span>
+                </div>
+              )}
+              {redis && (
+                <div className={`p-4 rounded-lg border text-center transition-all ${isRunning ? 'border-rose-500 bg-rose-500/10 text-rose-400 animate-pulse' : 'border-slate-800 bg-slate-950 text-slate-500'}`}>
+                  <span className="block text-xs font-bold font-mono">redis</span>
+                  <span className="text-[9px] block mt-1">{isRunning ? 'Running' : 'Stopped'}</span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 text-center text-xs text-slate-400 font-mono mt-4">
+            Stack Status: {isRunning ? '🟢 ONLINE' : '🔴 OFFLINE'}
+          </div>
+        </div>
+      </div>
+
+      {/* Terminal log console */}
+      <div className="bg-[#0B0F19] border border-border p-5 rounded-xl">
+        <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+          🖥️ CLI Logs
+        </span>
+        <pre className="mt-3 bg-slate-950 p-4 rounded-lg border border-slate-900 text-xs font-mono text-slate-300 whitespace-pre-wrap leading-relaxed">
+          {consoleLogs}
+        </pre>
+      </div>
+
+      {/* Memory Analogy Box */}
+      <div className="bg-slate-950 border border-slate-900 p-4 rounded-xl flex items-start gap-3">
+        <div className="p-2 bg-sky-500/10 text-sky-400 rounded-lg shrink-0">
+          🎼
+        </div>
+        <div>
+          <span className="text-xs font-bold text-white block">Docker Concept Analogy: Concert Orchestra Conductor</span>
+          <span className="text-[11px] text-slate-400 mt-1 block">
+            Musicians = Containers, Conductor = Docker Compose. Conductor signal isthe orchestra antha okesari start avuthundhi. Alage Compose command (docker compose up) isthe project blueprint configurations networks, volumes, environment containers automatic ga coordinate system start chesthudhi!
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 138. Kubernetes Intro Simulator (Episode 138)
+function K8sIntroDemo() {
+  const [k8sEnabled, setK8sEnabled] = useState(false);
+  const [backendStates, setBackendStates] = useState({
+    'backend-1': 'healthy',
+    'backend-2': 'healthy',
+    'backend-3': 'healthy'
+  });
+  const [healingStep, setHealingStep] = useState(null); // 'crash', 'recreate', 'shift', 'healthy'
+  const [consoleLogs, setConsoleLogs] = useState('All backend containers are running healthy under standard load.');
+
+  const handleCrash = () => {
+    // Crash backend-2
+    setBackendStates(prev => ({ ...prev, 'backend-2': 'crashed' }));
+    
+    if (!k8sEnabled) {
+      setConsoleLogs(`$ docker stop backend-2\n❌ backend-2 crashed!\n⚠️ Alert: Traffic is blacked out for users on backend-2. HTTP 503 error.\nAction Required: Manual operator must click "Restart Container".`);
+    } else {
+      setHealingStep('crash');
+      setConsoleLogs(`[K8S MASTER]: Pod backend-2 health checks failed.\n⚠️ CRASH DETECTED: Evicting terminated pod...`);
+      
+      // Step 2: Recreate container
+      setTimeout(() => {
+        setHealingStep('recreate');
+        setConsoleLogs(prev => prev + `\n🔄 NEW CONTAINER CREATED: Spinning up replacement pod...`);
+        
+        // Step 3: Shift traffic
+        setTimeout(() => {
+          setHealingStep('shift');
+          setConsoleLogs(prev => prev + `\n⚡ TRAFFIC SHIFTED: Routing user requests to new IP endpoint...`);
+          
+          // Step 4: Healthy
+          setTimeout(() => {
+            setBackendStates(prev => ({ ...prev, 'backend-2': 'healthy' }));
+            setHealingStep(null);
+            setConsoleLogs(prev => prev + `\n✅ APPLICATION HEALTHY: Desired state matches running state (Replicas: 3/3).`);
+          }, 800);
+        }, 850);
+      }, 900);
+    }
+  };
+
+  const handleManualRestart = () => {
+    setBackendStates(prev => ({ ...prev, 'backend-2': 'healthy' }));
+    setConsoleLogs(`$ docker restart backend-2\n✔ Container backend-2 restarted manually.\n✅ System recovered.`);
+  };
+
+  const handleToggleK8s = (checked) => {
+    setK8sEnabled(checked);
+    // Reset state on toggle
+    setBackendStates({
+      'backend-1': 'healthy',
+      'backend-2': 'healthy',
+      'backend-3': 'healthy'
+    });
+    setHealingStep(null);
+    setConsoleLogs(checked 
+      ? 'Kubernetes Enabled. Standing by to auto-heal system crashes.'
+      : 'Kubernetes Disabled. Running raw Docker alone. Operators must manually handle reboots.'
+    );
+  };
+
+  const handleReset = () => {
+    setK8sEnabled(false);
+    setBackendStates({
+      'backend-1': 'healthy',
+      'backend-2': 'healthy',
+      'backend-3': 'healthy'
+    });
+    setHealingStep(null);
+    setConsoleLogs('All backend containers are running healthy under standard load.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Configuration Header */}
+      <div className="bg-[#0B0F19] border border-border p-4 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <label className="relative inline-flex items-center cursor-pointer">
+            <input
+              type="checkbox"
+              checked={k8sEnabled}
+              onChange={(e) => handleToggleK8s(e.target.checked)}
+              className="sr-only peer"
+            />
+            <div className="w-9 h-5 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-400 after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-sky-600 peer-checked:after:bg-white"></div>
+            <span className="ml-3 text-xs font-bold text-white uppercase tracking-wider">
+              {k8sEnabled ? '☸️ Kubernetes Enabled' : '☑ Enable Kubernetes'}
+            </span>
+          </label>
+        </div>
+        <button
+          onClick={handleReset}
+          className="px-3 py-1.5 bg-slate-900 border border-slate-800 text-xs text-slate-400 rounded hover:text-white cursor-pointer"
+        >
+          Reset
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Workspace panel */}
+        <div className="lg:col-span-2 bg-[#0B0F19] border border-border p-5 rounded-xl space-y-4">
+          <div className="flex justify-between items-center border-b border-slate-900 pb-2">
+            <span className="text-xs font-bold text-white uppercase tracking-wider">
+              📦 Containers Subnet Workspace
+            </span>
+            {backendStates['backend-2'] === 'healthy' && (
+              <button
+                onClick={handleCrash}
+                className="px-2 py-0.5 bg-rose-500/10 border border-rose-500/30 text-[10px] text-rose-400 hover:bg-rose-500/20 rounded font-mono cursor-pointer"
+              >
+                💥 Crash backend-2
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {/* Backend 1 */}
+            <div className="p-4 bg-slate-950 border border-slate-800 rounded-xl text-center space-y-2">
+              <span className="text-xs font-mono font-bold block text-slate-300">backend-1</span>
+              <div className="text-[10px] text-emerald-400 font-mono font-bold bg-emerald-500/10 py-1 rounded">
+                ONLINE ✅
+              </div>
+            </div>
+
+            {/* Backend 2 */}
+            <div className={`p-4 rounded-xl border text-center space-y-2 transition-all ${
+              backendStates['backend-2'] === 'crashed'
+                ? 'bg-rose-500/10 border-rose-500 text-rose-400'
+                : 'bg-slate-950 border-slate-800 text-slate-300'
+            }`}>
+              <span className="text-xs font-mono font-bold block">backend-2</span>
+              <div className={`text-[10px] font-mono font-bold py-1 rounded ${
+                backendStates['backend-2'] === 'crashed'
+                  ? 'bg-rose-500/20 text-rose-400'
+                  : 'bg-emerald-500/10 text-emerald-400'
+              }`}>
+                {backendStates['backend-2'] === 'crashed' ? 'CRASHED ❌' : 'ONLINE ✅'}
+              </div>
+              
+              {!k8sEnabled && backendStates['backend-2'] === 'crashed' && (
+                <button
+                  onClick={handleManualRestart}
+                  className="w-full py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded text-[10px] cursor-pointer mt-2"
+                >
+                  Restart Container
+                </button>
+              )}
+            </div>
+
+            {/* Backend 3 */}
+            <div className="p-4 bg-slate-950 border border-slate-800 rounded-xl text-center space-y-2">
+              <span className="text-xs font-mono font-bold block text-slate-300">backend-3</span>
+              <div className="text-[10px] text-emerald-400 font-mono font-bold bg-emerald-500/10 py-1 rounded">
+                ONLINE ✅
+              </div>
+            </div>
+          </div>
+
+          {/* Auto Healing steps animation view */}
+          {k8sEnabled && healingStep && (
+            <div className="bg-slate-950 p-4 rounded-lg border border-slate-900 space-y-3">
+              <span className="text-xs font-bold text-white block">Kubernetes Auto-Healing Cycle:</span>
+              <div className="flex flex-col sm:flex-row justify-around gap-2 text-[10px] font-mono">
+                <span className={`px-2 py-1 rounded ${healingStep === 'crash' ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30' : 'text-slate-600'}`}>
+                  ⚠️ Crash Detected
+                </span>
+                <span className="text-slate-700 hidden sm:inline">➡️</span>
+                <span className={`px-2 py-1 rounded ${healingStep === 'recreate' ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'text-slate-600'}`}>
+                  🔄 Recreating Pod
+                </span>
+                <span className="text-slate-700 hidden sm:inline">➡️</span>
+                <span className={`px-2 py-1 rounded ${healingStep === 'shift' ? 'bg-sky-500/20 text-sky-400 border border-sky-500/30' : 'text-slate-600'}`}>
+                  ⚡ Traffic Shifted
+                </span>
+                <span className="text-slate-700 hidden sm:inline">➡️</span>
+                <span className="text-slate-600">
+                  ✅ Healthy
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Terminal panel */}
+        <div className="bg-[#0B0F19] border border-border p-5 rounded-xl flex flex-col justify-between space-y-4">
+          <div>
+            <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2 mb-3">
+              🖥️ Cluster Console Output
+            </span>
+            <pre className="bg-slate-950 p-4 rounded-lg border border-slate-900 text-xs font-mono text-slate-300 whitespace-pre-wrap leading-relaxed min-h-[160px] max-h-[220px] overflow-y-auto">
+              {consoleLogs}
+            </pre>
+          </div>
+          <div className="text-[10px] text-slate-500 italic text-center">
+            * Kubernetes automates scaling, healing, and traffic routing.
+          </div>
+        </div>
+      </div>
+
+      {/* Analogy box */}
+      <div className="bg-slate-950 border border-slate-900 p-4 rounded-xl flex items-start gap-3">
+        <div className="p-2 bg-sky-500/10 text-sky-400 rounded-lg shrink-0">
+          📋
+        </div>
+        <div>
+          <span className="text-xs font-bold text-white block">Docker Concept Analogy: Restaurant Chef vs Manager</span>
+          <span className="text-[11px] text-slate-400 mt-1 block">
+            Chef = Docker, Restaurant Manager = Kubernetes. Chef food prepare chesthadu. Manager staff ni manage chesthadu, customers ni handle chesthadu. Kubernetes, Docker create chesina container images ni orchestrate cheyyadaniki use avuthundhi. Kubernetes purpose container orchestration, not container creation!
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 139. Kubernetes Pod Sidecar Simulator (Episode 139)
+// 139. Kubernetes Architecture Simulator (Episode 139)
+function K8sArchitectureDemo() {
+  const [selectedNodes, setSelectedNodes] = useState([]);
+  const [isDeployed, setIsDeployed] = useState(false);
+  const [crashedNode, setCrashedNode] = useState(null);
+  const [rescheduled, setRescheduled] = useState(false);
+  const [consoleLogs, setConsoleLogs] = useState('Select cluster components from the left and place them to build the Kubernetes cluster.');
+
+  const availableComponents = [
+    { id: 'control-plane', name: 'Control Plane', icon: '👑', type: 'management' },
+    { id: 'worker-1', name: 'Worker-1 Node', icon: '🖥️', type: 'execution' },
+    { id: 'worker-2', name: 'Worker-2 Node', icon: '🖥️', type: 'execution' },
+    { id: 'worker-3', name: 'Worker-3 Node', icon: '🖥️', type: 'execution' }
+  ];
+
+  const handleAddComponent = (id) => {
+    if (selectedNodes.includes(id)) {
+      setSelectedNodes(prev => prev.filter(item => item !== id));
+      setConsoleLogs(`Removed component: ${id}. Please place it back to complete the cluster layout.`);
+    } else {
+      setSelectedNodes(prev => [...prev, id]);
+      const missingCount = 4 - (selectedNodes.length + 1);
+      if (missingCount > 0) {
+        setConsoleLogs(`Added component: ${id}. Need ${missingCount} more components to complete the cluster architecture.`);
+      } else {
+        setConsoleLogs(`All components placed! The cluster architecture is complete. Click "Deploy Application" to deploy your microservices.`);
+      }
+    }
+  };
+
+  const handleDeploy = () => {
+    setIsDeployed(true);
+    setCrashedNode(null);
+    setRescheduled(false);
+    setConsoleLogs(`$ kubectl apply -f production-stack.yaml\n` +
+      `deployment.apps/frontend scheduled to worker-1 ➔ Pod Running 🔵\n` +
+      `deployment.apps/backend scheduled to worker-2 ➔ Pod Running 🟢\n` +
+      `deployment.apps/database scheduled to worker-3 ➔ Pod Running 🟡\n` +
+      `-----------------------------------------------\n` +
+      `Desired state: 3 Pods running. Status: Application Healthy ✅`);
+  };
+
+  const handleCrash = () => {
+    setCrashedNode('worker-2');
+    setConsoleLogs(prev => prev + `\n\n[ALERT] worker-2 Node status: Offline ❌\n` +
+      `[K8S MASTER]: Node heartbeat missed. Evicting worker-2 workload...\n` +
+      `🔄 RESCHEDULING: Relocating backend pod to a healthy worker node...`);
+    
+    setTimeout(() => {
+      setRescheduled(true);
+      setConsoleLogs(prev => prev + `\n⚡ TRAFFIC SHIFTED: Backend rescheduled to worker-1.\n` +
+        `✅ APPLICATION HEALTHY: Desired state reconciles. Pods online: [frontend (worker-1), backend (worker-1), database (worker-3)].`);
+    }, 1500);
+  };
+
+  const handleReset = () => {
+    setSelectedNodes([]);
+    setIsDeployed(false);
+    setCrashedNode(null);
+    setRescheduled(false);
+    setConsoleLogs('Select cluster components from the left and place them to build the Kubernetes cluster.');
+  };
+
+  const isClusterReady = selectedNodes.length === 4;
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="bg-[#0B0F19] border border-border p-4 rounded-xl flex items-center justify-between">
+        <div>
+          <span className="text-xs font-bold text-white block uppercase tracking-wider">☸️ Cluster Deployment Setup</span>
+          <span className="text-[10px] text-slate-400 block mt-0.5">Click components on the left to add them to your cluster.</span>
+        </div>
+        <button
+          onClick={handleReset}
+          className="px-3 py-1.5 bg-slate-900 border border-slate-800 text-xs text-slate-400 rounded hover:text-white cursor-pointer"
+        >
+          Reset Builder
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left Panel: Available Components */}
+        <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-4">
+          <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+            Available Components
+          </span>
+          <div className="space-y-3">
+            {availableComponents.map((comp) => {
+              const isAdded = selectedNodes.includes(comp.id);
+              return (
+                <button
+                  key={comp.id}
+                  onClick={() => handleAddComponent(comp.id)}
+                  disabled={isDeployed}
+                  className={`w-full p-3 rounded-lg border text-left flex items-center justify-between transition-all cursor-pointer ${
+                    isAdded 
+                      ? 'bg-sky-500/10 border-sky-500 text-white' 
+                      : 'bg-slate-950 border-slate-900 text-slate-400 hover:border-slate-800'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="text-lg">{comp.icon}</span>
+                    <div>
+                      <span className="text-xs font-bold block">{comp.name}</span>
+                      <span className="text-[9px] text-slate-500 block uppercase font-mono">
+                        {comp.type === 'management' ? 'Control Plane' : 'Execution Node'}
+                      </span>
+                    </div>
+                  </div>
+                  <span className="text-xs font-mono">
+                    {isAdded ? 'Placed ✔' : '➕ Add'}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {isClusterReady && !isDeployed && (
+            <button
+              onClick={handleDeploy}
+              className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold font-mono rounded-lg text-xs tracking-wider transition-colors cursor-pointer"
+            >
+              🚀 Deploy Application
+            </button>
+          )}
+
+          {isDeployed && crashedNode === null && (
+            <button
+              onClick={handleCrash}
+              className="w-full py-2.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 border border-rose-500/40 font-bold font-mono rounded-lg text-xs tracking-wider transition-colors cursor-pointer"
+            >
+              💥 Crash worker-2 Node
+            </button>
+          )}
+        </div>
+
+        {/* Right Panel: Workspace and Live Visual Nodes */}
+        <div className="lg:col-span-2 space-y-6">
+          <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-4">
+            <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+              Kubernetes Cluster Workspace
+            </span>
+
+            <div className="space-y-4">
+              {/* Management Layer (Control Plane) Slot */}
+              <div className={`p-4 rounded-xl border transition-all ${
+                selectedNodes.includes('control-plane')
+                  ? 'bg-sky-950/20 border-sky-500/40 text-sky-400'
+                  : 'bg-slate-950 border-slate-900 border-dashed text-slate-600 min-h-[75px] flex items-center justify-center'
+              }`}>
+                {selectedNodes.includes('control-plane') ? (
+                  <div className="flex items-center justify-between w-full">
+                    <div className="flex items-center gap-3">
+                      <span className="text-2xl">👑</span>
+                      <div>
+                        <span className="text-xs font-bold block text-white">Control Plane (Master Node)</span>
+                        <span className="text-[10px] text-slate-400 block font-mono">Brain / Cluster State Manager</span>
+                      </div>
+                    </div>
+                    <span className="text-[9px] px-2 py-0.5 bg-sky-500/10 text-sky-400 rounded font-mono font-bold">
+                      ACTIVE & ONLINE
+                    </span>
+                  </div>
+                ) : (
+                  <span className="text-xs font-mono">[Place Control Plane Here]</span>
+                )}
+              </div>
+
+              {/* Workers Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {['worker-1', 'worker-2', 'worker-3'].map((id, index) => {
+                  const isAdded = selectedNodes.includes(id);
+                  const isCrashed = crashedNode === id;
+                  return (
+                    <div
+                      key={id}
+                      className={`p-4 rounded-xl border flex flex-col justify-between transition-all min-h-[140px] ${
+                        isCrashed
+                          ? 'bg-rose-500/10 border-rose-500 text-rose-500 animate-pulse'
+                          : isAdded
+                          ? 'bg-slate-950 border-slate-800 text-slate-300'
+                          : 'bg-slate-950 border-slate-900 border-dashed text-slate-600 flex items-center justify-center'
+                      }`}
+                    >
+                      {isAdded ? (
+                        <>
+                          <div className="flex justify-between items-start">
+                            <div>
+                              <span className="text-xs font-mono font-bold block text-white">worker-{index + 1}</span>
+                              <span className="text-[8px] text-slate-500 font-mono">Execution Node</span>
+                            </div>
+                            <span className={`text-[8px] px-1.5 py-0.5 rounded font-mono font-bold ${
+                              isCrashed ? 'bg-rose-500/20 text-rose-400' : 'bg-slate-900 text-emerald-400'
+                            }`}>
+                              {isCrashed ? 'OFFLINE' : 'READY'}
+                            </span>
+                          </div>
+
+                          {isDeployed && (
+                            <div className="mt-4 space-y-2">
+                              {id === 'worker-1' && (
+                                <div className="p-1.5 bg-sky-500/10 border border-sky-500/30 text-sky-400 rounded text-center text-[10px] font-mono font-bold">
+                                  Frontend Pod 🔵
+                                </div>
+                              )}
+                              {id === 'worker-1' && rescheduled && (
+                                <div className="p-1.5 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 rounded text-center text-[10px] font-mono font-bold animate-bounce">
+                                  Backend Pod 🟢 (Relocated)
+                                </div>
+                              )}
+                              {id === 'worker-2' && !isCrashed && (
+                                <div className="p-1.5 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 rounded text-center text-[10px] font-mono font-bold">
+                                  Backend Pod 🟢
+                                </div>
+                              )}
+                              {id === 'worker-3' && (
+                                <div className="p-1.5 bg-amber-500/10 border border-amber-500/30 text-amber-400 rounded text-center text-[10px] font-mono font-bold">
+                                  Database Pod 🟡
+                                </div>
+                              )}
+                              {isCrashed && (
+                                <div className="text-[9px] text-rose-400 font-mono text-center pt-2 italic">
+                                  No heartbeat detected
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        <span className="text-xs font-mono text-center">[worker-{index + 1}]</span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* CLI Logs and Analogy */}
+          <div className="bg-[#0B0F19] border border-border p-5 rounded-xl">
+            <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2 mb-3">
+              🖥️ Cluster Console logs
+            </span>
+            <pre className="bg-slate-950 p-4 rounded-lg border border-slate-900 text-xs font-mono text-slate-300 whitespace-pre-wrap leading-relaxed min-h-[120px] max-h-[220px] overflow-y-auto">
+              {consoleLogs}
+            </pre>
+          </div>
+        </div>
+      </div>
+
+      {/* Memory Analogy Box */}
+      <div className="bg-slate-950 border border-slate-900 p-4 rounded-xl flex items-start gap-3">
+        <div className="p-2 bg-sky-500/10 text-sky-400 rounded-lg shrink-0">
+          👑
+        </div>
+        <div>
+          <span className="text-xs font-bold text-white block">Kubernetes Architecture Analogy: King & Soldiers</span>
+          <span className="text-[11px] text-slate-400 mt-1 block">
+            King = Control Plane, Soldiers = Worker Nodes. King decisions theeskuntadu, Soldiers actual work/fighting chestharu. Production clusters lo multiple Worker Nodes failover capability update coordinate checks process run chesthundhi, endukante high availability and redundancy is critically important!
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 140. Kubernetes Pod Builder Simulator (Episode 140)
+function K8sPodBuilderDemo() {
+  const [hasWrapper, setHasWrapper] = useState(false);
+  const [hasContainer, setHasContainer] = useState(false);
+  const [hasSidecar, setHasSidecar] = useState(false);
+  const [hasNetwork, setHasNetwork] = useState(false);
+  const [hasStorage, setHasStorage] = useState(false);
+  
+  const [isRunning, setIsRunning] = useState(false);
+  const [backendHealthy, setBackendHealthy] = useState(true);
+  const [isRestarting, setIsRestarting] = useState(false);
+  const [podIp, setPodIp] = useState('none');
+  const [consoleLogs, setConsoleLogs] = useState('Step 1: Place a Pod Wrapper in the workspace to start packaging.');
+
+  const handleAddComponent = (id) => {
+    if (id === 'pod-wrapper') {
+      setHasWrapper(true);
+      setConsoleLogs('Pod Wrapper placed! Now you can pack containers, network interfaces, and storage volumes inside this Pod.');
+      return;
+    }
+
+    if (!hasWrapper) {
+      setConsoleLogs('❌ Kubernetes cannot deploy a standalone resource. You must place a Pod Wrapper first!');
+      return;
+    }
+
+    if (id === 'app-container') {
+      setHasContainer(prev => !prev);
+      setConsoleLogs(hasContainer ? 'Removed main application container.' : 'Placed Main Application Container inside the Pod.');
+    } else if (id === 'sidecar') {
+      setHasSidecar(prev => !prev);
+      setConsoleLogs(hasSidecar ? 'Removed helper sidecar container.' : 'Placed Auxiliary Logger Sidecar container. Notice how it shares the same Pod boundary.');
+    } else if (id === 'network') {
+      setHasNetwork(prev => !prev);
+      setConsoleLogs(hasNetwork ? 'Detached network interface.' : 'Attached Shared Network Interface. It will supply a single IP address for all containers inside.');
+    } else if (id === 'storage') {
+      setHasStorage(prev => !prev);
+      setConsoleLogs(hasStorage ? 'Detached storage volume.' : 'Attached Shared Storage Volume. Containers inside can read/write to the same shared directory.');
+    }
+  };
+
+  const handleApply = () => {
+    if (!hasContainer) {
+      setConsoleLogs('Error: A Pod must contain at least a main Application Container to deploy!');
+      return;
+    }
+
+    setIsRunning(true);
+    setBackendHealthy(true);
+    const assignedIp = hasNetwork ? '10.244.0.45' : '127.0.0.1';
+    setPodIp(assignedIp);
+
+    let logs = `$ kubectl apply -f pod.yaml\npod/app-pod created\n` +
+               `-----------------------------------------------\n` +
+               `[Pod Controller] Establishing network namespace... IP: ${assignedIp}\n`;
+    
+    if (hasStorage) {
+      logs += `[Pod Controller] Mounting shared storage volume /var/shared-data...\n`;
+    }
+    
+    logs += `[Pod Controller] Initializing container: backend-app...\n`;
+    
+    if (hasSidecar) {
+      logs += `[Pod Controller] Initializing sidecar: fluentd-logger...\n`;
+    }
+    
+    logs += `Desired state: Pod Running. Status: Pod Healthy ✅`;
+    setConsoleLogs(logs);
+  };
+
+  const handleCrash = () => {
+    setBackendHealthy(false);
+    setConsoleLogs(`[CRITICAL] backend-app container crashed (Exit code 1).\n` +
+      `[KUBELET]: Container health probe failed!\n` +
+      `[KUBELET]: Pod IP ${podIp} remains ACTIVE. Sharing network/storage namespace.\n` +
+      `🔄 SELF-HEALING: Restarting container instance inside the Pod...`);
+
+    setIsRestarting(true);
+    setTimeout(() => {
+      setBackendHealthy(true);
+      setIsRestarting(false);
+      setConsoleLogs(prev => prev + `\n\n[KUBELET]: Container backend-app restarted successfully.\n` +
+        `✅ APPLICATION RESTORED: Pod status healthy. IP: ${podIp} unchanged.`);
+    }, 2000);
+  };
+
+  const handleDelete = () => {
+    setIsRunning(false);
+    setPodIp('none');
+    setConsoleLogs(`$ kubectl delete pod app-pod\npod "app-pod" deleted. All resources released.`);
+  };
+
+  const handleReset = () => {
+    setHasWrapper(false);
+    setHasContainer(false);
+    setHasSidecar(false);
+    setHasNetwork(false);
+    setHasStorage(false);
+    setIsRunning(false);
+    setBackendHealthy(true);
+    setIsRestarting(false);
+    setPodIp('none');
+    setConsoleLogs('Step 1: Place a Pod Wrapper in the workspace to start packaging.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="bg-[#0B0F19] border border-border p-4 rounded-xl flex items-center justify-between">
+        <div>
+          <span className="text-xs font-bold text-white block uppercase tracking-wider">📦 Pod Packager Playground</span>
+          <span className="text-[10px] text-slate-400 block mt-0.5">Drag-and-drop simulation: click items to pack resources inside a Pod box.</span>
+        </div>
+        <button
+          onClick={handleReset}
+          className="px-3 py-1.5 bg-slate-900 border border-slate-800 text-xs text-slate-400 rounded hover:text-white cursor-pointer"
+        >
+          Reset Playground
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left shelf: components to select */}
+        <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-4">
+          <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+            Resource Shelf
+          </span>
+          
+          <div className="space-y-3">
+            {/* 1. Pod Wrapper */}
+            <button
+              onClick={() => handleAddComponent('pod-wrapper')}
+              disabled={hasWrapper || isRunning}
+              className={`w-full p-3 rounded-lg border text-left flex items-center justify-between transition-all cursor-pointer ${
+                hasWrapper 
+                  ? 'bg-sky-500/10 border-sky-500 text-white opacity-50' 
+                  : 'bg-slate-950 border-slate-900 text-slate-400 hover:border-slate-800'
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                <span className="text-lg">📦</span>
+                <div>
+                  <span className="text-xs font-bold block">Pod Wrapper</span>
+                  <span className="text-[9px] text-slate-500 block font-mono">Deployable Box Envelope</span>
+                </div>
+              </div>
+              <span className="text-xs font-mono">{hasWrapper ? 'Placed' : '➕ Place'}</span>
+            </button>
+
+            {/* 2. Main Container */}
+            <button
+              onClick={() => handleAddComponent('app-container')}
+              disabled={isRunning}
+              className={`w-full p-3 rounded-lg border text-left flex items-center justify-between transition-all cursor-pointer ${
+                hasContainer 
+                  ? 'bg-emerald-500/10 border-emerald-500 text-white' 
+                  : 'bg-slate-950 border-slate-900 text-slate-400 hover:border-slate-800'
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                <span className="text-lg">🎁</span>
+                <div>
+                  <span className="text-xs font-bold block">App Container (Backend)</span>
+                  <span className="text-[9px] text-slate-500 block font-mono">Core Application logic</span>
+                </div>
+              </div>
+              <span className="text-xs font-mono">{hasContainer ? 'Placed ✔' : '➕ Pack'}</span>
+            </button>
+
+            {/* 3. Logger Sidecar */}
+            <button
+              onClick={() => handleAddComponent('sidecar')}
+              disabled={isRunning}
+              className={`w-full p-3 rounded-lg border text-left flex items-center justify-between transition-all cursor-pointer ${
+                hasSidecar 
+                  ? 'bg-purple-500/10 border-purple-500 text-white' 
+                  : 'bg-slate-950 border-slate-900 text-slate-400 hover:border-slate-800'
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                <span className="text-lg">🪵</span>
+                <div>
+                  <span className="text-xs font-bold block">Logger Sidecar</span>
+                  <span className="text-[9px] text-slate-500 block font-mono">Helper logging container</span>
+                </div>
+              </div>
+              <span className="text-xs font-mono">{hasSidecar ? 'Placed ✔' : '➕ Pack'}</span>
+            </button>
+
+            {/* 4. Network */}
+            <button
+              onClick={() => handleAddComponent('network')}
+              disabled={isRunning}
+              className={`w-full p-3 rounded-lg border text-left flex items-center justify-between transition-all cursor-pointer ${
+                hasNetwork 
+                  ? 'bg-cyan-500/10 border-cyan-500 text-white' 
+                  : 'bg-slate-950 border-slate-900 text-slate-400 hover:border-slate-800'
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                <span className="text-lg">🌐</span>
+                <div>
+                  <span className="text-xs font-bold block">Shared Network IP</span>
+                  <span className="text-[9px] text-slate-500 block font-mono">Binds interface namespace</span>
+                </div>
+              </div>
+              <span className="text-xs font-mono">{hasNetwork ? 'Placed ✔' : '➕ Pack'}</span>
+            </button>
+
+            {/* 5. Storage */}
+            <button
+              onClick={() => handleAddComponent('storage')}
+              disabled={isRunning}
+              className={`w-full p-3 rounded-lg border text-left flex items-center justify-between transition-all cursor-pointer ${
+                hasStorage 
+                  ? 'bg-amber-500/10 border-amber-500 text-white' 
+                  : 'bg-slate-950 border-slate-900 text-slate-400 hover:border-slate-800'
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                <span className="text-lg">💾</span>
+                <div>
+                  <span className="text-xs font-bold block">Shared Storage Volume</span>
+                  <span className="text-[9px] text-slate-500 block font-mono">Mount directory volume</span>
+                </div>
+              </div>
+              <span className="text-xs font-mono">{hasStorage ? 'Placed ✔' : '➕ Pack'}</span>
+            </button>
+          </div>
+
+          {hasWrapper && hasContainer && !isRunning && (
+            <button
+              onClick={handleApply}
+              className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold font-mono rounded-lg text-xs tracking-wider transition-colors cursor-pointer"
+            >
+              🚀 Run Pod (kubectl apply)
+            </button>
+          )}
+
+          {isRunning && (
+            <div className="space-y-3">
+              <button
+                onClick={handleCrash}
+                disabled={!backendHealthy || isRestarting}
+                className="w-full py-2.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 border border-rose-500/40 font-bold font-mono rounded-lg text-xs tracking-wider transition-colors cursor-pointer"
+              >
+                💥 Crash Backend Container
+              </button>
+              <button
+                onClick={handleDelete}
+                className="w-full py-2.5 bg-slate-950 border border-slate-850 text-slate-400 hover:text-white font-bold font-mono rounded-lg text-xs tracking-wider transition-colors cursor-pointer"
+              >
+                🗑️ Delete Pod (kubectl delete)
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Right workspace: visually represent the Pod */}
+        <div className="lg:col-span-2 space-y-6">
+          <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-4">
+            <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+              Pod Deployment Envelope
+            </span>
+
+            {/* Visual Pod Box container */}
+            <div className={`p-6 rounded-2xl border-2 transition-all min-h-[220px] flex flex-col justify-between ${
+              isRunning
+                ? 'bg-sky-500/5 border-sky-500'
+                : hasWrapper
+                ? 'bg-slate-950/40 border-slate-800 border-dashed'
+                : 'bg-slate-950/20 border-slate-900 border-dashed text-slate-600 flex items-center justify-center'
+            }`}>
+              {hasWrapper ? (
+                <>
+                  {/* Pod Header status */}
+                  <div className="flex justify-between items-center text-[10px] font-mono text-slate-400 border-b border-slate-900 pb-2.5 mb-4">
+                    <span className="text-white font-bold">📦 POD NAME: app-pod</span>
+                    <span>IP: <span className={isRunning ? 'text-cyan-400 font-bold' : ''}>{podIp}</span></span>
+                  </div>
+
+                  {/* Containers and attributes grid */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {/* Left: Inside Containers */}
+                    <div className="space-y-3">
+                      <span className="text-[9px] uppercase tracking-wider font-mono text-slate-500 block">
+                        Containers inside Pod:
+                      </span>
+                      
+                      {!hasContainer && !hasSidecar && (
+                        <div className="p-4 border border-dashed border-slate-900 text-center text-xs text-slate-600 font-mono rounded-lg">
+                          No containers packed
+                        </div>
+                      )}
+
+                      {hasContainer && (
+                        <div className={`p-3 rounded-lg border text-center transition-all ${
+                          !backendHealthy
+                            ? 'bg-rose-500/10 border-rose-500 text-rose-400 animate-pulse'
+                            : isRestarting
+                            ? 'bg-amber-500/10 border-amber-500 text-amber-400 animate-pulse'
+                            : isRunning
+                            ? 'bg-emerald-500/10 border-emerald-500 text-emerald-400'
+                            : 'bg-slate-900 border-slate-850 text-slate-500'
+                        }`}>
+                          <span className="text-xs font-bold font-mono block">🎁 backend-app</span>
+                          <span className="text-[8px] font-mono mt-0.5 block uppercase">
+                            {!backendHealthy ? 'Crashed ❌' : isRestarting ? 'Restarting 🔄' : isRunning ? 'Running ✅' : 'Staged 💤'}
+                          </span>
+                        </div>
+                      )}
+
+                      {hasSidecar && (
+                        <div className={`p-3 rounded-lg border text-center transition-all ${
+                          isRunning
+                            ? 'bg-purple-500/10 border-purple-500 text-purple-400'
+                            : 'bg-slate-900 border-slate-850 text-slate-500'
+                        }`}>
+                          <span className="text-xs font-bold font-mono block">🪵 fluentd-logger</span>
+                          <span className="text-[8px] font-mono mt-0.5 block uppercase">
+                            {isRunning ? 'Running ✅' : 'Staged 💤'}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Right: Pod-level resources */}
+                    <div className="space-y-3">
+                      <span className="text-[9px] uppercase tracking-wider font-mono text-slate-500 block">
+                        Shared Pod Attributes:
+                      </span>
+
+                      {hasNetwork ? (
+                        <div className={`p-2.5 rounded-lg border flex items-center gap-3 transition-all ${
+                          isRunning ? 'bg-cyan-500/10 border-cyan-500/40 text-cyan-400' : 'bg-slate-900 border-slate-850 text-slate-500'
+                        }`}>
+                          <span className="text-base">🌐</span>
+                          <div>
+                            <span className="text-[10px] font-bold block">Network Namespace</span>
+                            <span className="text-[8px] font-mono block">{isRunning ? `IP: ${podIp} (Shared)` : 'Awaiting initialization'}</span>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="p-2 border border-dashed border-slate-900 text-center text-[9px] text-slate-650 font-mono rounded">
+                          No network interface attached
+                        </div>
+                      )}
+
+                      {hasStorage ? (
+                        <div className={`p-2.5 rounded-lg border flex items-center gap-3 transition-all ${
+                          isRunning ? 'bg-amber-500/10 border-amber-500/40 text-amber-400' : 'bg-slate-900 border-slate-850 text-slate-500'
+                        }`}>
+                          <span className="text-base">💾</span>
+                          <div>
+                            <span className="text-[10px] font-bold block">Shared Volume Mount</span>
+                            <span className="text-[8px] font-mono block">{isRunning ? 'Mount: /var/shared-data' : 'Awaiting mount'}</span>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="p-2 border border-dashed border-slate-900 text-center text-[9px] text-slate-650 font-mono rounded">
+                          No storage volume attached
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <div className="text-center space-y-2">
+                  <span className="text-lg block">📦</span>
+                  <span className="text-xs font-mono text-slate-500">Workspace is empty. Place a Pod Wrapper envelope first!</span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Terminal Console logs */}
+          <div className="bg-[#0B0F19] border border-border p-5 rounded-xl">
+            <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2 mb-3">
+              🖥️ Pod events & logs
+            </span>
+            <pre className="bg-slate-950 p-4 rounded-lg border border-slate-900 text-xs font-mono text-slate-300 whitespace-pre-wrap leading-relaxed min-h-[120px] max-h-[220px] overflow-y-auto">
+              {consoleLogs}
+            </pre>
+          </div>
+        </div>
+      </div>
+
+      {/* Memory Analogy Box */}
+      <div className="bg-slate-950 border border-slate-900 p-4 rounded-xl flex items-start gap-3">
+        <div className="p-2 bg-sky-500/10 text-sky-400 rounded-lg shrink-0">
+          🎁
+        </div>
+        <div>
+          <span className="text-xs font-bold text-white block">Kubernetes Pod Analogy: The Gift Box</span>
+          <span className="text-[11px] text-slate-400 mt-1 block">
+            Gift = Container, Gift Box = Pod. People handle the gift box (deliver it, label it, protect it) rather than sending the raw gift naked. Similarly, Kubernetes operates on Pod envelopes. Pods wrap containers to supply a shared IP address, local network namespace loopbacks, and common disk volumes!
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 141. Kubernetes Deployment Controller Simulator (Episode 141)
+function K8sDeploymentDemo() {
+  const [desiredReplicas, setDesiredReplicas] = useState(3);
+  const [pods, setPods] = useState([
+    { id: 'pod-1', name: 'backend-pod-a1b2', status: 'Running', health: 'Healthy' },
+    { id: 'pod-2', name: 'backend-pod-c3d4', status: 'Running', health: 'Healthy' },
+    { id: 'pod-3', name: 'backend-pod-e5f6', status: 'Running', health: 'Healthy' }
+  ]);
+  const [consoleLogs, setConsoleLogs] = useState('Desired State: 3 Replicas. ReplicaSet status: Healthy. Reconciled successfully.');
+  const [isUpdating, setIsUpdating] = useState(false);
+
+  // Auto recovery action: User deletes a specific pod
+  const handleDeletePod = (podId, name) => {
+    // 1. Delete target pod
+    setPods(prev => prev.filter(p => p.id !== podId));
+    setConsoleLogs(`$ kubectl delete pod ${name}\npod "${name}" deleted. Actual state matches: ${pods.length - 1} replicas.`);
+
+    // 2. Auto recovery detects the delta immediately and recreates
+    setTimeout(() => {
+      setConsoleLogs(prev => prev + `\n\n[DEPLOYMENT CONTROLLER]: Actual replicas (${desiredReplicas - 1}) < Desired replicas (${desiredReplicas}).\n` +
+        `🔄 RECONCILING: ReplicaSet triggering pod template scheduler...\n` +
+        `[KUBELET]: Launching replacements...`);
+    }, 800);
+
+    setTimeout(() => {
+      const newHash = Math.random().toString(36).substring(2, 6);
+      const replacementPod = {
+        id: `pod-${Date.now()}`,
+        name: `backend-pod-${newHash}`,
+        status: 'Running',
+        health: 'Healthy'
+      };
+      setPods(prev => {
+        // Double check we only append if we are still under-provisioned
+        if (prev.length < desiredReplicas) {
+          return [...prev, replacementPod];
+        }
+        return prev;
+      });
+      setConsoleLogs(prev => prev + `\n\n[RECONCILED]: New replacement pod "${replacementPod.name}" online.\n` +
+        `✅ SUCCESS: Desired state matches. Active replicas: ${desiredReplicas}.`);
+    }, 2000);
+  };
+
+  // Scaling action
+  const handleScaleChange = (newCount) => {
+    if (newCount < 1 || newCount > 8) return;
+    setIsUpdating(true);
+    setDesiredReplicas(newCount);
+    
+    setConsoleLogs(`$ kubectl scale deployment backend-deploy --replicas=${newCount}\n` +
+      `deployment.apps/backend-deploy scaled.\n` +
+      `-----------------------------------------------\n` +
+      `[ReplicaSet]: Updating desired state count target target: ${newCount}...\n` +
+      `[ReplicaSet]: Adjusting active workloads count...`);
+
+    setTimeout(() => {
+      setPods(prev => {
+        const delta = newCount - prev.length;
+        if (delta > 0) {
+          // Scale up
+          const newPods = [];
+          for (let i = 0; i < delta; i++) {
+            const newHash = Math.random().toString(36).substring(2, 6);
+            newPods.push({
+              id: `pod-${Date.now()}-${i}`,
+              name: `backend-pod-${newHash}`,
+              status: 'Running',
+              health: 'Healthy'
+            });
+          }
+          return [...prev, ...newPods];
+        } else if (delta < 0) {
+          // Scale down
+          return prev.slice(0, newCount);
+        }
+        return prev;
+      });
+      setIsUpdating(false);
+      setConsoleLogs(prev => prev + `\n\n[RECONCILED]: Scale update completed successfully.\n` +
+        `✅ SUCCESS: Desired replicas ${newCount} matches active pods counts.`);
+    }, 1200);
+  };
+
+  const handleReset = () => {
+    setDesiredReplicas(3);
+    setPods([
+      { id: 'pod-1', name: 'backend-pod-a1b2', status: 'Running', health: 'Healthy' },
+      { id: 'pod-2', name: 'backend-pod-c3d4', status: 'Running', health: 'Healthy' },
+      { id: 'pod-3', name: 'backend-pod-e5f6', status: 'Running', health: 'Healthy' }
+    ]);
+    setConsoleLogs('Desired State: 3 Replicas. ReplicaSet status: Healthy. Reconciled successfully.');
+    setIsUpdating(false);
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="bg-[#0B0F19] border border-border p-4 rounded-xl flex items-center justify-between">
+        <div>
+          <span className="text-xs font-bold text-white block uppercase tracking-wider">📋 Deployment Controller Board</span>
+          <span className="text-[10px] text-slate-400 block mt-0.5">Control desired replica targets and inspect the self-healing loops.</span>
+        </div>
+        <button
+          onClick={handleReset}
+          className="px-3 py-1.5 bg-slate-900 border border-slate-800 text-xs text-slate-400 rounded hover:text-white cursor-pointer"
+        >
+          Reset Simulation
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left Control Panel */}
+        <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-5">
+          <div>
+            <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2 mb-3">
+              Desired Replicas Config
+            </span>
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-slate-400">Scale target count:</span>
+              <span className="text-lg font-bold text-cyan-400 font-mono">{desiredReplicas}</span>
+            </div>
+            <div className="flex gap-2 mt-3">
+              {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+                <button
+                  key={n}
+                  onClick={() => handleScaleChange(n)}
+                  className={`flex-1 py-1 rounded font-mono text-xs font-bold border transition-all cursor-pointer ${
+                    desiredReplicas === n
+                      ? 'bg-cyan-500/10 border-cyan-500 text-cyan-400'
+                      : 'bg-slate-950 border-slate-900 text-slate-500 hover:text-slate-300'
+                  }`}
+                >
+                  {n}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="pt-2">
+            <span className="text-[10px] uppercase font-mono font-bold text-slate-500 block mb-2">
+              Architecture Hierarchy
+            </span>
+            <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 space-y-2 text-[10px] font-mono text-slate-400">
+              <div className="flex justify-between items-center border-b border-slate-900 pb-1.5">
+                <span>📂 Deployment (Manager)</span>
+                <span className="text-[8px] bg-sky-500/10 text-sky-400 px-1 rounded">DESIRED: {desiredReplicas}</span>
+              </div>
+              <div className="flex justify-between items-center border-b border-slate-900 pb-1.5 pl-2">
+                <span>📋 ReplicaSet (Supervisor)</span>
+                <span className="text-[8px] bg-indigo-500/10 text-indigo-400 px-1 rounded">MATCH: {pods.length}</span>
+              </div>
+              <div className="pl-4 space-y-1">
+                {pods.map(p => (
+                  <div key={p.id} className="text-[8px] text-emerald-400 flex items-center gap-1.5">
+                    <span>🟢</span>
+                    <span>{p.name}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right workspace displaying active pods */}
+        <div className="lg:col-span-2 space-y-6">
+          <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-4">
+            <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+              Live Pod Clusters
+            </span>
+
+            {isUpdating ? (
+              <div className="py-12 text-center text-xs text-slate-500 font-mono animate-pulse">
+                [ReplicaSet reconciles state change... scaling workloads]
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                {pods.map((p) => (
+                  <div
+                    key={p.id}
+                    className="p-3.5 bg-slate-950 border border-slate-800 rounded-xl flex flex-col justify-between min-h-[95px] relative group hover:border-slate-700 transition-colors"
+                  >
+                    <div>
+                      <span className="text-[10px] font-mono text-white font-bold block truncate">{p.name}</span>
+                      <span className="text-[8px] text-slate-500 block mt-0.5 uppercase font-mono">
+                        Namespace: Default
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between mt-4">
+                      <span className="text-[8px] bg-emerald-500/10 text-emerald-400 px-1.5 py-0.5 rounded font-mono font-bold">
+                        {p.status}
+                      </span>
+                      <button
+                        onClick={() => handleDeletePod(p.id, p.name)}
+                        className="text-[9px] text-rose-500 hover:text-rose-400 font-mono underline cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        Delete ❌
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Console logger */}
+          <div className="bg-[#0B0F19] border border-border p-5 rounded-xl">
+            <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2 mb-3">
+              🖥️ Deployment controller logs
+            </span>
+            <pre className="bg-slate-950 p-4 rounded-lg border border-slate-900 text-xs font-mono text-slate-300 whitespace-pre-wrap leading-relaxed min-h-[110px] max-h-[220px] overflow-y-auto">
+              {consoleLogs}
+            </pre>
+          </div>
+        </div>
+      </div>
+
+      {/* Memory Analogy Box */}
+      <div className="bg-slate-950 border border-slate-900 p-4 rounded-xl flex items-start gap-3">
+        <div className="p-2 bg-sky-500/10 text-sky-400 rounded-lg shrink-0">
+          👨🏫
+        </div>
+        <div>
+          <span className="text-xs font-bold text-white block">Kubernetes Deployment Analogy: Classroom Teacher</span>
+          <span className="text-[11px] text-slate-400 mt-1 block">
+            Teacher = Deployment Controller, Attendance register = Desired Replicas, Students = Pods. If a student leaves the class, the teacher calls them back or replaces them immediately to keep standard order. Deployment ensures your app desired states are continuously reconciled and run!
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 142. Kubernetes Service & Load Balancer Simulator (Episode 142)
+function K8sServiceDemo() {
+  const [mode, setMode] = useState('with-svc'); // 'with-svc' or 'without-svc'
+  const [pods, setPods] = useState([
+    { id: 'pod-1', name: 'backend-6d7f9', ip: '10.244.0.12', requests: 0, status: 'Healthy' },
+    { id: 'pod-2', name: 'backend-9b2a4', ip: '10.244.0.15', requests: 0, status: 'Healthy' },
+    { id: 'pod-3', name: 'backend-a8c1d', ip: '10.244.0.19', requests: 0, status: 'Healthy' }
+  ]);
+  const [consoleLogs, setConsoleLogs] = useState('Service initialized on ClusterIP: 10.96.0.1. Listening on port 80.');
+  const [nextPodIndex, setNextPodIndex] = useState(0);
+
+  // Send request action
+  const handleSendRequest = () => {
+    if (mode === 'without-svc') {
+      // Direct access to hardcoded pod-1 IP (10.244.0.12)
+      const targetPod = pods.find(p => p.ip === '10.244.0.12');
+      if (!targetPod || targetPod.status === 'Dead') {
+        setConsoleLogs(`$ curl http://10.244.0.12:8080/api/data\n` +
+          `❌ CONNECTION ERROR: Failed to connect to 10.244.0.12 port 8080. Connection refused.\n` +
+          `[Reason]: Target Pod has been deleted or crashed! IP is no longer bound.`);
+        return;
+      }
+
+      setPods(prev => prev.map(p => p.ip === '10.244.0.12' ? { ...p, requests: p.requests + 1 } : p));
+      setConsoleLogs(`$ curl http://10.244.0.12:8080/api/data\n` +
+        `HTTP/1.1 200 OK\n` +
+        `Response from backend-6d7f9 (Direct IP route)`);
+    } else {
+      // Access through Service (10.96.0.1)
+      const activePods = pods.filter(p => p.status === 'Healthy');
+      if (activePods.length === 0) {
+        setConsoleLogs(`$ curl http://backend-svc/api/data\n` +
+          `❌ SERVICE ERROR: 503 Service Unavailable (No healthy endpoints available).`);
+        return;
+      }
+
+      // Round robin load balancing selection
+      const index = nextPodIndex % activePods.length;
+      const selectedPod = activePods[index];
+      setNextPodIndex(prev => prev + 1);
+
+      setPods(prev => prev.map(p => p.id === selectedPod.id ? { ...p, requests: p.requests + 1 } : p));
+      setConsoleLogs(`$ curl http://backend-svc/api/data\n` +
+        `[Service Load Balancer]: Routing request to endpoint ${selectedPod.name} (${selectedPod.ip})\n` +
+        `HTTP/1.1 200 OK\n` +
+        `Response from ${selectedPod.name} ✅`);
+    }
+  };
+
+  // Crash pod action
+  const handleCrashPod = (id, name) => {
+    // 1. Set crashed state
+    setPods(prev => prev.map(p => p.id === id ? { ...p, status: 'Dead', ip: 'none' } : p));
+    setConsoleLogs(`[KUBELET]: Pod ${name} terminated due to replica lifecycle replacement.\n` +
+      `[ReplicaSet]: Endpoint list updated. Removing target.`);
+
+    // 2. Recreate with new IP and Name after delay
+    setTimeout(() => {
+      const newId = `pod-${Date.now()}`;
+      const newHash = Math.random().toString(36).substring(2, 7);
+      const newIp = `10.244.0.${Math.floor(Math.random() * 200) + 30}`;
+      const newPod = {
+        id: newId,
+        name: `backend-${newHash}`,
+        ip: newIp,
+        requests: 0,
+        status: 'Healthy'
+      };
+
+      setPods(prev => {
+        // Remove the dead pod and add the new one
+        const filtered = prev.filter(p => p.id !== id);
+        return [...filtered, newPod];
+      });
+
+      setConsoleLogs(prev => prev + `\n\n[REPLICASET]: Provisioned replacement Pod ${newPod.name} running on IP: ${newPod.ip}.\n` +
+        `[Service Registry]: Dynamically updated backend endpoints mapping directory.`);
+    }, 2000);
+  };
+
+  const handleReset = () => {
+    setPods([
+      { id: 'pod-1', name: 'backend-6d7f9', ip: '10.244.0.12', requests: 0, status: 'Healthy' },
+      { id: 'pod-2', name: 'backend-9b2a4', ip: '10.244.0.15', requests: 0, status: 'Healthy' },
+      { id: 'pod-3', name: 'backend-a8c1d', ip: '10.244.0.19', requests: 0, status: 'Healthy' }
+    ]);
+    setConsoleLogs('Service initialized on ClusterIP: 10.96.0.1. Listening on port 80.');
+    setNextPodIndex(0);
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="bg-[#0B0F19] border border-border p-4 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <span className="text-xs font-bold text-white block uppercase tracking-wider">🛎️ Kubernetes Service Router</span>
+          <span className="text-[10px] text-slate-400 block mt-0.5">Toggle Service-based routing vs direct IP accessing to compare stability.</span>
+        </div>
+        
+        <div className="flex gap-2 font-mono">
+          <button
+            onClick={() => setMode('without-svc')}
+            className={`px-3 py-1.5 rounded text-[10px] font-bold border transition-all cursor-pointer ${
+              mode === 'without-svc'
+                ? 'bg-rose-500/10 border-rose-500 text-rose-400'
+                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+            }`}
+          >
+            Direct IP Route (No Svc)
+          </button>
+          <button
+            onClick={() => setMode('with-svc')}
+            className={`px-3 py-1.5 rounded text-[10px] font-bold border transition-all cursor-pointer ${
+              mode === 'with-svc'
+                ? 'bg-cyan-500/10 border-cyan-500 text-cyan-400'
+                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+            }`}
+          >
+            Service Loop (Stable Svc)
+          </button>
+          <button
+            onClick={handleReset}
+            className="px-3 py-1.5 bg-slate-900 border border-slate-800 text-[10px] text-slate-400 rounded hover:text-white cursor-pointer"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left Client Console requesting backend */}
+        <div className="bg-[#0B0F19] border border-border p-5 rounded-xl flex flex-col justify-between min-h-[280px]">
+          <div className="space-y-4">
+            <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+              Frontend Client Requestor
+            </span>
+
+            <div className="p-3 bg-slate-950 rounded-lg border border-slate-900 space-y-2 font-mono text-[10px]">
+              <div className="flex justify-between">
+                <span className="text-slate-500">Destination:</span>
+                <span className={mode === 'with-svc' ? 'text-cyan-400 font-bold' : 'text-rose-400 font-bold'}>
+                  {mode === 'with-svc' ? 'http://backend-svc (ClusterIP: 10.96.0.1)' : 'http://10.244.0.12:8080 (Pod IP)'}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">Route Type:</span>
+                <span>{mode === 'with-svc' ? 'Load Balanced ⚖️' : 'Hardcoded Raw IP 🛑'}</span>
+              </div>
+            </div>
+          </div>
+
+          <button
+            onClick={handleSendRequest}
+            className="w-full py-3 bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold font-mono rounded-lg text-xs tracking-wider transition-colors cursor-pointer mt-6"
+          >
+            ⚡ Send HTTP Request
+          </button>
+        </div>
+
+        {/* Middle and Right: Backend pods and service visualizer */}
+        <div className="lg:col-span-2 space-y-6">
+          <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-4">
+            <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+              Active Endpoints & Routing Visualizer
+            </span>
+
+            {/* Visual routing flow */}
+            <div className="flex flex-col md:flex-row justify-between items-center gap-6 py-4 px-2 relative min-h-[140px]">
+              {/* Client node */}
+              <div className="p-3.5 bg-slate-950 border border-slate-800 rounded-xl text-center min-w-[120px] z-10">
+                <span className="text-lg block">💻</span>
+                <span className="text-[10px] font-mono text-white font-bold block">Frontend UI</span>
+              </div>
+
+              {/* Connector lines / Service block */}
+              {mode === 'with-svc' ? (
+                <div className="p-4 bg-cyan-500/10 border border-cyan-500 rounded-2xl text-center min-w-[140px] z-10 relative">
+                  <span className="text-[9px] font-mono text-cyan-400 font-bold uppercase tracking-wider block">Service IP</span>
+                  <span className="text-xs font-mono text-white font-bold block mt-1">10.96.0.1</span>
+                  <span className="text-[8px] font-mono text-slate-500 block mt-0.5">Round Robin LB</span>
+                </div>
+              ) : (
+                <div className="border border-dashed border-slate-900 p-2 text-[9px] font-mono text-slate-600 rounded">
+                  [Direct IP bypassed Service]
+                </div>
+              )}
+
+              {/* Pod endpoints list */}
+              <div className="space-y-3 min-w-[190px]">
+                {pods.map((p) => (
+                  <div
+                    key={p.id}
+                    className={`p-2.5 rounded-lg border flex items-center justify-between transition-all relative ${
+                      p.status === 'Dead'
+                        ? 'bg-rose-500/5 border-rose-500/20 text-rose-500/40'
+                        : 'bg-slate-950 border-slate-900 hover:border-slate-800 text-slate-400'
+                    }`}
+                  >
+                    <div>
+                      <span className="text-[10px] font-mono text-white font-bold block">{p.name}</span>
+                      <span className="text-[8px] font-mono block text-slate-500">IP: {p.ip}</span>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      <span className="text-[9px] font-mono bg-slate-900 text-slate-300 px-1.5 py-0.5 rounded border border-slate-850">
+                        Reqs: {p.requests}
+                      </span>
+                      {p.status === 'Healthy' && (
+                        <button
+                          onClick={() => handleCrashPod(p.id, p.name)}
+                          className="text-[9px] text-rose-500 hover:text-rose-400 font-mono underline cursor-pointer"
+                        >
+                          Delete ❌
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Console outputs */}
+          <div className="bg-[#0B0F19] border border-border p-5 rounded-xl">
+            <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2 mb-3">
+              🖥️ Service discovery & logs
+            </span>
+            <pre className="bg-slate-950 p-4 rounded-lg border border-slate-900 text-xs font-mono text-slate-300 whitespace-pre-wrap leading-relaxed min-h-[110px] max-h-[220px] overflow-y-auto">
+              {consoleLogs}
+            </pre>
+          </div>
+        </div>
+      </div>
+
+      {/* Memory Analogy Box */}
+      <div className="bg-slate-950 border border-slate-900 p-4 rounded-xl flex items-start gap-3">
+        <div className="p-2 bg-sky-500/10 text-sky-400 rounded-lg shrink-0">
+          🛎️
+        </div>
+        <div>
+          <span className="text-xs font-bold text-white block">Kubernetes Service Analogy: Office Reception Desk</span>
+          <span className="text-[11px] text-slate-400 mt-1 block">
+            Employees = Pods, Receptionist = Service, Visitor = Client request. Employees might move from desk to desk (crashed & recreated pods get new IPs), but visitors don\'t get lost because the receptionist desk remains stationary and knows exactly who sits where. Service provides static networking interfaces!
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 143. Kubernetes Ingress Routing Simulator (Episode 143)
+function K8sIngressDemo() {
+  const [currentPath, setCurrentPath] = useState('/');
+  const [consoleLogs, setConsoleLogs] = useState('Ingress controller listening on external port 80/443. SSL/TLS active.');
+  const [activeRoute, setActiveRoute] = useState(null); // 'frontend', 'backend', 'admin'
+
+  const handleRouteClick = (path, routeName) => {
+    setCurrentPath(path);
+    setActiveRoute(routeName);
+    
+    // Simulate routing event logs
+    setConsoleLogs(`[INGRESS CONTROLLER]: Received request GET https://codekathalu.com${path}\n` +
+      `🔍 Matching path prefix rules...\n` +
+      `-----------------------------------------------\n` +
+      `[Ingress Rules]: Match found for prefix "${path.startsWith('/api') ? '/api' : path.startsWith('/admin') ? '/admin' : '/'}"\n` +
+      `➡️ Forwarding traffic to internal service: ${routeName}-svc (Port: ${path.startsWith('/api') ? '8080' : '80'})\n` +
+      `✅ Success: Target service responded with HTTP 200 OK.`);
+    
+    // Reset active path highlight after animation duration
+    setTimeout(() => {
+      setActiveRoute(null);
+    }, 1500);
+  };
+
+  const handleCustomPathSubmit = (e) => {
+    e.preventDefault();
+    const path = currentPath.trim();
+    if (!path.startsWith('/')) {
+      setConsoleLogs(`❌ ERROR: Ingress rule violation. Path must start with a slash (/).`);
+      return;
+    }
+
+    let routeName = 'frontend';
+    if (path.startsWith('/api')) {
+      routeName = 'backend';
+    } else if (path.startsWith('/admin')) {
+      routeName = 'admin';
+    }
+
+    handleRouteClick(path, routeName);
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      <div className="bg-[#0B0F19] border border-border p-4 rounded-xl flex items-center justify-between">
+        <div>
+          <span className="text-xs font-bold text-white block uppercase tracking-wider">🚪 Ingress Controller Board</span>
+          <span className="text-[10px] text-slate-400 block mt-0.5">Simulate path-based rules of a single public gate directing traffic.</span>
+        </div>
+        <button
+          onClick={() => {
+            setCurrentPath('/');
+            setConsoleLogs('Ingress controller listening on external port 80/443. SSL/TLS active.');
+            setActiveRoute(null);
+          }}
+          className="px-3 py-1.5 bg-slate-900 border border-slate-800 text-[10px] text-slate-400 rounded hover:text-white cursor-pointer font-mono"
+        >
+          Clear Logs
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left Side: Mock Web Browser Address Bar */}
+        <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-4">
+          <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+            Mock Web Browser
+          </span>
+
+          <form onSubmit={handleCustomPathSubmit} className="space-y-3">
+            <label className="text-[10px] font-bold text-slate-400 block font-mono">Address URL</label>
+            <div className="flex bg-slate-950 border border-slate-900 rounded-lg p-2 items-center gap-1">
+              <span className="text-slate-600 text-xs font-mono select-none">https://codekathalu.com</span>
+              <input
+                type="text"
+                value={currentPath}
+                onChange={(e) => setCurrentPath(e.target.value)}
+                className="bg-transparent border-none text-white text-xs font-mono outline-none flex-1 focus:ring-0 p-0"
+              />
+            </div>
+            <button
+              type="submit"
+              className="w-full py-2 bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold font-mono rounded text-xs transition-colors cursor-pointer"
+            >
+              Go / Send Request 🚀
+            </button>
+          </form>
+
+          {/* Quick presets */}
+          <div className="pt-2">
+            <span className="text-[9px] uppercase font-mono font-bold text-slate-500 block mb-2">
+              Quick Route Presets
+            </span>
+            <div className="space-y-2">
+              <button
+                onClick={() => handleRouteClick('/', 'frontend')}
+                className="w-full p-2.5 bg-slate-950 hover:bg-slate-900 border border-slate-900 hover:border-slate-800 rounded-lg text-left flex justify-between items-center transition-colors cursor-pointer"
+              >
+                <span className="text-xs font-mono text-white">/</span>
+                <span className="text-[9px] font-mono text-cyan-400 bg-cyan-500/10 px-1.5 py-0.5 rounded">Frontend UI</span>
+              </button>
+              <button
+                onClick={() => handleRouteClick('/api/products', 'backend')}
+                className="w-full p-2.5 bg-slate-950 hover:bg-slate-900 border border-slate-900 hover:border-slate-800 rounded-lg text-left flex justify-between items-center transition-colors cursor-pointer"
+              >
+                <span className="text-xs font-mono text-white">/api/products</span>
+                <span className="text-[9px] font-mono text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded">Backend API</span>
+              </button>
+              <button
+                onClick={() => handleRouteClick('/admin/settings', 'admin')}
+                className="w-full p-2.5 bg-slate-950 hover:bg-slate-900 border border-slate-900 hover:border-slate-800 rounded-lg text-left flex justify-between items-center transition-colors cursor-pointer"
+              >
+                <span className="text-xs font-mono text-white">/admin/settings</span>
+                <span className="text-[9px] font-mono text-purple-400 bg-purple-500/10 px-1.5 py-0.5 rounded">Admin Dashboard</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Area: Interactive Routing Map & Console Log */}
+        <div className="lg:col-span-2 space-y-6">
+          <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-4">
+            <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+              Ingress Traffic Routing Topology
+            </span>
+
+            <div className="flex flex-col md:flex-row justify-between items-center gap-6 py-6 px-4 relative min-h-[160px]">
+              {/* Internet client */}
+              <div className="p-3 bg-slate-950 border border-slate-800 rounded-xl text-center min-w-[100px] z-10">
+                <span className="text-base block">🌐</span>
+                <span className="text-[9px] font-mono text-white font-bold block">Public Visitor</span>
+              </div>
+
+              {/* Ingress Gateway Router */}
+              <div className="p-4 bg-cyan-500/10 border border-cyan-500 rounded-2xl text-center min-w-[130px] z-10 relative">
+                <span className="text-[9px] font-mono text-cyan-400 font-bold uppercase tracking-wider block">Ingress Controller</span>
+                <span className="text-[8px] font-mono text-slate-500 block mt-1">codekathalu.com/*</span>
+                <span className="text-[8px] font-mono text-emerald-400 block mt-0.5">TLS Cert: Active 🔒</span>
+              </div>
+
+              {/* Target service blocks */}
+              <div className="space-y-2.5 min-w-[180px]">
+                <div
+                  className={`p-2.5 rounded-lg border transition-all ${
+                    activeRoute === 'frontend'
+                      ? 'bg-cyan-500/20 border-cyan-400 scale-[1.02]'
+                      : 'bg-slate-950 border-slate-900'
+                  }`}
+                >
+                  <span className="text-[9px] font-mono text-white font-bold block">frontend-svc:80</span>
+                  <span className="text-[8px] font-mono text-slate-500 block">Prefix rule: /</span>
+                </div>
+                <div
+                  className={`p-2.5 rounded-lg border transition-all ${
+                    activeRoute === 'backend'
+                      ? 'bg-amber-500/20 border-amber-400 scale-[1.02]'
+                      : 'bg-slate-950 border-slate-900'
+                  }`}
+                >
+                  <span className="text-[9px] font-mono text-white font-bold block">backend-svc:8080</span>
+                  <span className="text-[8px] font-mono text-slate-500 block">Prefix rule: /api</span>
+                </div>
+                <div
+                  className={`p-2.5 rounded-lg border transition-all ${
+                    activeRoute === 'admin'
+                      ? 'bg-purple-500/20 border-purple-400 scale-[1.02]'
+                      : 'bg-slate-950 border-slate-900'
+                  }`}
+                >
+                  <span className="text-[9px] font-mono text-white font-bold block">admin-svc:80</span>
+                  <span className="text-[8px] font-mono text-slate-500 block">Prefix rule: /admin</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Console logger */}
+          <div className="bg-[#0B0F19] border border-border p-5 rounded-xl">
+            <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2 mb-3">
+              🖥️ Ingress Engine Console
+            </span>
+            <pre className="bg-slate-950 p-4 rounded-lg border border-slate-900 text-xs font-mono text-slate-300 whitespace-pre-wrap leading-relaxed min-h-[110px] max-h-[220px] overflow-y-auto">
+              {consoleLogs}
+            </pre>
+          </div>
+        </div>
+      </div>
+
+      {/* Memory Analogy Box */}
+      <div className="bg-slate-950 border border-slate-900 p-4 rounded-xl flex items-start gap-3">
+        <div className="p-2 bg-sky-500/10 text-sky-400 rounded-lg shrink-0">
+          🏬
+        </div>
+        <div>
+          <span className="text-xs font-bold text-white block">Kubernetes Ingress Analogy: Shopping Mall Entrance Gate</span>
+          <span className="text-[11px] text-slate-400 mt-1 block">
+            Mall = Kubernetes Cluster, Main Entrance Gate = Ingress gateway, Different Stores = Services. Visitors use one single grand entry door (Ingress public IP) instead of navigating separate alleyways, reading directories (subdomains or paths) to reach individual stores. Single entry simplifies security, cost, and layout mapping!
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 144. Kubernetes Horizontal Pod Autoscaler (HPA) Simulator (Episode 144)
+function K8sHpaDemo() {
+  const [trafficMode, setTrafficMode] = useState('idle'); // 'idle' or 'spike'
+  const [replicaCount, setReplicaCount] = useState(3);
+  const [cpuUsage, setCpuUsage] = useState(35); // in %
+  const [isScaling, setIsScaling] = useState(false);
+  const [consoleLogs, setConsoleLogs] = useState('HPA active. Target average CPU: 70%. Min replicas: 3, Max replicas: 10.');
+
+  const handleTrafficChange = (mode) => {
+    setTrafficMode(mode);
+    setIsScaling(true);
+    
+    if (mode === 'spike') {
+      // 1. First CPU spikes high
+      setCpuUsage(98);
+      setConsoleLogs(`$ kubectl get hpa\n` +
+        `NAME          REFERENCE             TARGETS    MINPODS   MAXPODS   REPLICAS\n` +
+        `backend-hpa   Deployment/backend    98%/70%    3         10        3\n\n` +
+        `⚠️ WARNING: CPU load exceeds threshold! HPA scale evaluation triggered.`);
+
+      // 2. Scale up pods after delay
+      setTimeout(() => {
+        setReplicaCount(10);
+        setCpuUsage(38);
+        setIsScaling(false);
+        setConsoleLogs(prev => prev + `\n\n[HPA CONTROLLER]: Replicas calculation formula matched.\n` +
+          `DesiredReplicas = ceil[3 * (98 / 70)] = 5 (scaled further to meet load demand, cap at 10)\n` +
+          `[Deployment/backend]: Scaling up replica count to 10.\n` +
+          `[Metrics Server]: Average CPU load stabilized at 38% across 10 Pods. Healthy state stabilized ✅`);
+      }, 2000);
+    } else {
+      // Midnight Traffic drops
+      setCpuUsage(8);
+      setConsoleLogs(`$ kubectl get hpa\n` +
+        `NAME          REFERENCE             TARGETS    MINPODS   MAXPODS   REPLICAS\n` +
+        `backend-hpa   Deployment/backend    8%/70%     3         10        10\n\n` +
+        `ℹ️ INFO: CPU utilization is below target. Initiating scale-down stabilization cooldown...`);
+
+      // Scale down after delay
+      setTimeout(() => {
+        setReplicaCount(3);
+        setCpuUsage(35);
+        setIsScaling(false);
+        setConsoleLogs(prev => prev + `\n\n[HPA CONTROLLER]: Scale-down cooldown elapsed.\n` +
+          `[Deployment/backend]: Dynamic consolidation in progress. Deleting 7 idle Pods.\n` +
+          `[Deployment/backend]: Replicas reduced to min limit: 3.\n` +
+          `[Metrics Server]: Average CPU usage: 35%. Healthy state stabilized ✅`);
+      }, 2000);
+    }
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Configuration Header */}
+      <div className="bg-[#0B0F19] border border-border p-4 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <span className="text-xs font-bold text-white block uppercase tracking-wider">📈 Horizontal Pod Autoscaler (HPA) Controller</span>
+          <span className="text-[10px] text-slate-400 block mt-0.5">Toggle traffic levels to observe automated scaling loops in action.</span>
+        </div>
+
+        <div className="flex gap-2 font-mono">
+          <button
+            onClick={() => handleTrafficChange('idle')}
+            className={`px-3 py-1.5 rounded text-[10px] font-bold border transition-all cursor-pointer ${
+              trafficMode === 'idle'
+                ? 'bg-emerald-500/10 border-emerald-500 text-emerald-400'
+                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+            }`}
+            disabled={isScaling}
+          >
+            Idle (2,000 Users)
+          </button>
+          <button
+            onClick={() => handleTrafficChange('spike')}
+            className={`px-3 py-1.5 rounded text-[10px] font-bold border transition-all cursor-pointer ${
+              trafficMode === 'spike'
+                ? 'bg-rose-500/10 border-rose-500 text-rose-400'
+                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+            }`}
+            disabled={isScaling}
+          >
+            Spike! (200,000 Users)
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left Card: Load stats */}
+        <div className="bg-[#0B0F19] border border-border p-5 rounded-xl flex flex-col justify-between min-h-[260px]">
+          <div className="space-y-4">
+            <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+              Autoscaler Target Metrics
+            </span>
+
+            <div className="space-y-3 font-mono text-xs">
+              <div className="p-3 bg-slate-950 rounded-lg border border-slate-900 space-y-2">
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Metric Type:</span>
+                  <span className="text-white font-bold">CPU Utilization</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">HPA Target limit:</span>
+                  <span className="text-cyan-400">70% Avg</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Pod replica boundaries:</span>
+                  <span>Min: 3 | Max: 10</span>
+                </div>
+              </div>
+
+              <div className="p-3 bg-slate-950 rounded-lg border border-slate-900 space-y-2">
+                <div className="flex justify-between items-center">
+                  <span className="text-slate-500">Current Average Load:</span>
+                  <span className={`font-bold ${cpuUsage > 70 ? 'text-rose-500 animate-pulse' : 'text-emerald-400'}`}>
+                    {cpuUsage}%
+                  </span>
+                </div>
+                {/* Visual load bar */}
+                <div className="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
+                  <div
+                    className={`h-full transition-all duration-500 ${cpuUsage > 70 ? 'bg-rose-500' : 'bg-emerald-500'}`}
+                    style={{ width: `${Math.min(cpuUsage, 100)}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="text-[10px] text-slate-500 font-mono text-center">
+            {isScaling ? '⚙️ Autoscaler recalculating replica counts...' : '🟢 Autoscaler Idle. Metrics stable.'}
+          </div>
+        </div>
+
+        {/* Right and Middle: Active Pods scale & log outputs */}
+        <div className="lg:col-span-2 space-y-6">
+          <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-4">
+            <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+              Automated Pod Scaling Visualizer
+            </span>
+
+            {/* Render dynamically scaled pod grids */}
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 py-2">
+              {Array.from({ length: replicaCount }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className={`p-3 rounded-lg border text-center transition-all duration-500 flex flex-col items-center justify-center min-h-[90px] ${
+                    cpuUsage > 70
+                      ? 'bg-rose-500/10 border-rose-500 text-rose-400 animate-pulse'
+                      : 'bg-slate-950 border-slate-900 hover:border-slate-800 text-slate-300'
+                  }`}
+                >
+                  <span className="text-xl">📦</span>
+                  <span className="text-[9px] font-mono font-bold mt-1 block">backend-{idx + 1}</span>
+                  <span className="text-[8px] font-mono text-slate-500 block">
+                    CPU: {cpuUsage > 70 ? '98%' : `${Math.floor(cpuUsage - 5 + Math.random() * 10)}%`}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Console details */}
+          <div className="bg-[#0B0F19] border border-border p-5 rounded-xl">
+            <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2 mb-3">
+              🖥️ Metrics Server & HPA Console Output
+            </span>
+            <pre className="bg-slate-950 p-4 rounded-lg border border-slate-900 text-xs font-mono text-slate-300 whitespace-pre-wrap leading-relaxed min-h-[110px] max-h-[220px] overflow-y-auto">
+              {consoleLogs}
+            </pre>
+          </div>
+        </div>
+      </div>
+
+      {/* Memory Analogy Box */}
+      <div className="bg-slate-950 border border-slate-900 p-4 rounded-xl flex items-start gap-3">
+        <div className="p-2 bg-sky-500/10 text-sky-400 rounded-lg shrink-0">
+          🛒
+        </div>
+        <div>
+          <span className="text-xs font-bold text-white block">Kubernetes HPA Analogy: Supermarket Cash Registers Manager</span>
+          <span className="text-[11px] text-slate-400 mt-1 block">
+            Customers = Users, Cash Counters = Pods, Manager = HPA Controller. When customers queue up high during sale hours, the manager signals cashiers to open up more registers (Scale Up). When the crowd thins out in late hours, extra cash counters shut down to optimize staff payroll (Scale Down).
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 145. Kubernetes Scheduler Simulator (Episode 145)
+function K8sSchedulerDemo() {
+  const [scenario, setScenario] = useState('balance'); // 'balance' or 'failover'
+  const [selectedNode, setSelectedNode] = useState(null);
+  const [feedback, setFeedback] = useState('Select the best node to schedule the incoming Pod.');
+  const [consoleLogs, setConsoleLogs] = useState('Scheduler daemon started. Watching for Unscheduled Pods...');
+  const [podsScheduled, setPodsScheduled] = useState({
+    node1: ['frontend'],
+    node2: ['backend-1', 'backend-2'],
+    node3: ['auth-db']
+  });
+
+  const nodesInfo = {
+    balance: [
+      { id: 'node1', name: 'worker-1', cpu: 90, mem: 80, status: 'Online', emoji: '🟢' },
+      { id: 'node2', name: 'worker-2', cpu: 20, mem: 30, status: 'Online', emoji: '🟢' },
+      { id: 'node3', name: 'worker-3', cpu: 45, mem: 50, status: 'Online', emoji: '🟢' }
+    ],
+    failover: [
+      { id: 'node1', name: 'worker-1', cpu: 90, mem: 80, status: 'Online', emoji: '🟢' },
+      { id: 'node2', name: 'worker-2', cpu: 0, mem: 0, status: 'Offline ❌', emoji: '🔴' },
+      { id: 'node3', name: 'worker-3', cpu: 45, mem: 50, status: 'Online', emoji: '🟢' }
+    ]
+  };
+
+  const handleScenarioChange = (scen) => {
+    setScenario(scen);
+    setSelectedNode(null);
+    setFeedback('Select the best node to schedule the incoming Pod.');
+    setConsoleLogs(`Scenario changed: ${scen === 'balance' ? 'Load Balancing' : 'Node Failover'}\n` +
+      `[Scheduler]: Fetching latest node capacities...\n` +
+      `Waiting for scheduling decision.`);
+    setPodsScheduled({
+      node1: ['frontend'],
+      node2: scen === 'balance' ? ['backend-1', 'backend-2'] : [],
+      node3: ['auth-db']
+    });
+  };
+
+  const handleNodeClick = (nodeId) => {
+    const node = nodesInfo[scenario].find(n => n.id === nodeId);
+    setSelectedNode(nodeId);
+
+    if (node.status === 'Offline ❌') {
+      setFeedback(`❌ Error: Cannot schedule on ${node.name}. Node is Offline!`);
+      setConsoleLogs(`$ kubectl describe node ${node.name}\n` +
+        `Status: NotReady\n` +
+        `[Filtering Phase]: Predicate 'NodeReady' failed. Node is excluded from selection.`);
+      return;
+    }
+
+    if (scenario === 'balance') {
+      if (nodeId === 'node2') {
+        setFeedback(`✅ Correct! worker-2 has the lowest resource usage (20% CPU).`);
+        setPodsScheduled(prev => ({
+          ...prev,
+          node2: [...prev.node2, 'new-api-pod']
+        }));
+        setConsoleLogs(`[Filtering Phase]: All nodes checked (worker-1, worker-2, worker-3 pass).\n` +
+          `[Scoring Phase]:\n` +
+          `  - worker-1 score: 10 (High resource load)\n` +
+          `  - worker-3 score: 55 (Medium resource load)\n` +
+          `  - worker-2 score: 95 (Highest priority, lowest resource load) 🏆\n` +
+          `[Scheduler]: Binds pod 'new-api-pod' to worker-2. Done!`);
+      } else {
+        setFeedback(`⚠️ Warning: ${node.name} is heavily loaded (CPU: ${node.cpu}%). Not optimal!`);
+        setConsoleLogs(`[Scoring Phase]: Selected ${node.name} which scored lower due to high CPU load (${node.cpu}%).\n` +
+          `[Warning]: Scheduling pod here will risk performance degradation.`);
+      }
+    } else {
+      // Failover Scenario
+      if (nodeId === 'node3') {
+        setFeedback(`✅ Correct! worker-3 is the only healthy node with available capacity.`);
+        setPodsScheduled(prev => ({
+          ...prev,
+          node3: [...prev.node3, 'new-api-pod']
+        }));
+        setConsoleLogs(`[Filtering Phase]:\n` +
+          `  - worker-2: Excluded (Offline NodeReady=False)\n` +
+          `  - worker-1: Excluded (CPU usage 90% is at max limits)\n` +
+          `  - worker-3: Passes checks\n` +
+          `[Scheduler]: Binds pod 'new-api-pod' to worker-3. Healthy state maintained!`);
+      } else if (nodeId === 'node1') {
+        setFeedback(`⚠️ Warning: worker-1 is under heavy load (CPU: 90%). Scheduling here might trigger eviction.`);
+        setConsoleLogs(`[Scoring Phase]: Selected worker-1 with extremely high load.\n` +
+          `[Warning]: Worker node might undergo out-of-resource eviction.`);
+      }
+    }
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Simulation Controller header */}
+      <div className="bg-[#0B0F19] border border-border p-4 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <span className="text-xs font-bold text-white block uppercase tracking-wider">🚌 Kubernetes Scheduler Desk</span>
+          <span className="text-[10px] text-slate-400 block mt-0.5">Understand the two-stage scheduling logic: Predicates (Filtering) & Priorities (Scoring).</span>
+        </div>
+
+        <div className="flex gap-2 font-mono">
+          <button
+            onClick={() => handleScenarioChange('balance')}
+            className={`px-3 py-1.5 rounded text-[10px] font-bold border transition-all cursor-pointer ${
+              scenario === 'balance'
+                ? 'bg-cyan-500/10 border-cyan-500 text-cyan-400'
+                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+            }`}
+          >
+            Scenario A: Load Balancing
+          </button>
+          <button
+            onClick={() => handleScenarioChange('failover')}
+            className={`px-3 py-1.5 rounded text-[10px] font-bold border transition-all cursor-pointer ${
+              scenario === 'failover'
+                ? 'bg-purple-500/10 border-purple-500 text-purple-400'
+                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+            }`}
+          >
+            Scenario B: Node Outage
+          </button>
+        </div>
+      </div>
+
+      {/* Main visual playground */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left Side: Unscheduled Pod */}
+        <div className="bg-[#0B0F19] border border-border p-5 rounded-xl flex flex-col justify-between items-center text-center min-h-[220px]">
+          <div className="w-full space-y-4">
+            <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+              Unscheduled Pool
+            </span>
+            <div className="p-4 bg-slate-950 border border-slate-900 rounded-lg inline-block mx-auto relative group">
+              <span className="text-3xl block">📦</span>
+              <span className="text-[10px] font-mono text-cyan-400 font-bold block mt-2">new-api-pod</span>
+              <span className="text-[9px] font-mono text-slate-500 block">Requested CPU: 100m</span>
+              <div className="absolute -top-1 -right-1 bg-yellow-500 text-slate-950 font-bold font-mono text-[8px] px-1 py-0.5 rounded animate-pulse">
+                Pending ⏳
+              </div>
+            </div>
+          </div>
+
+          <div className="w-full bg-slate-950 border border-slate-900 p-3 rounded-lg text-xs font-mono text-slate-400 mt-4 min-h-[60px] flex items-center justify-center">
+            {feedback}
+          </div>
+        </div>
+
+        {/* Center: Target Worker Nodes */}
+        <div className="lg:col-span-2 space-y-6">
+          <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-4">
+            <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+              Cluster Worker Nodes (Click a Node to assign Pod)
+            </span>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {nodesInfo[scenario].map((node) => {
+                const isSelected = selectedNode === node.id;
+                return (
+                  <button
+                    key={node.id}
+                    onClick={() => handleNodeClick(node.id)}
+                    className={`p-4 rounded-xl border text-left space-y-3 transition-all duration-300 hover:scale-[1.02] cursor-pointer ${
+                      isSelected
+                        ? node.status.includes('Offline')
+                          ? 'bg-rose-500/10 border-rose-500'
+                          : 'bg-emerald-500/10 border-emerald-500'
+                        : 'bg-slate-950 border-slate-900 hover:border-slate-800'
+                    }`}
+                  >
+                    <div className="flex justify-between items-center">
+                      <span className="text-xs font-mono font-bold text-white">{node.name}</span>
+                      <span className="text-[10px] font-mono">{node.emoji} {node.status}</span>
+                    </div>
+
+                    {node.status !== 'Offline ❌' ? (
+                      <div className="space-y-2 text-[10px] font-mono text-slate-400">
+                        <div className="space-y-1">
+                          <div className="flex justify-between">
+                            <span>CPU utilization:</span>
+                            <span className="text-white">{node.cpu}%</span>
+                          </div>
+                          <div className="w-full bg-slate-900 h-1.5 rounded-full overflow-hidden">
+                            <div
+                              className={`h-full ${node.cpu > 80 ? 'bg-rose-500' : 'bg-cyan-500'}`}
+                              style={{ width: `${node.cpu}%` }}
+                            />
+                          </div>
+                        </div>
+
+                        {/* Currently scheduled pods */}
+                        <div className="pt-2 border-t border-slate-900">
+                          <span className="text-[8px] text-slate-500 uppercase block mb-1">Pods on Node</span>
+                          <div className="flex flex-wrap gap-1">
+                            {podsScheduled[node.id]?.map((pod, idx) => (
+                              <span
+                                key={idx}
+                                className="bg-slate-900 text-[8px] px-1 py-0.5 rounded text-slate-400 border border-slate-800"
+                              >
+                                {pod}
+                              </span>
+                            ))}
+                            {podsScheduled[node.id]?.length === 0 && (
+                              <span className="text-[8px] text-slate-600 italic">No pods running</span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="text-[10px] font-mono text-rose-500 italic py-4 text-center">
+                        Out of Service. No metrics.
+                      </div>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Console logs */}
+          <div className="bg-[#0B0F19] border border-border p-5 rounded-xl">
+            <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2 mb-3">
+              🖥️ Scheduler Engine Diagnostics
+            </span>
+            <pre className="bg-slate-950 p-4 rounded-lg border border-slate-900 text-xs font-mono text-slate-300 whitespace-pre-wrap leading-relaxed min-h-[110px] max-h-[160px] overflow-y-auto">
+              {consoleLogs}
+            </pre>
+          </div>
+        </div>
+      </div>
+
+      {/* Memory Analogy Box */}
+      <div className="bg-slate-950 border border-slate-900 p-4 rounded-xl flex items-start gap-3">
+        <div className="p-2 bg-sky-500/10 text-sky-400 rounded-lg shrink-0">
+          🚌
+        </div>
+        <div>
+          <span className="text-xs font-bold text-white block">Kubernetes Scheduler Analogy: Bus Conductor at RTC Station</span>
+          <span className="text-[11px] text-slate-400 mt-1 block">
+            Passengers = Pods, Buses = Worker Nodes, Conductor = Scheduler Daemon. The conductor prevents passenger piling by guiding passengers to empty buses (Resource balancing). If a bus breaks down (Node Outage), the conductor reroutes waiting passengers onto working buses (Self-healing scheduling).
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 146. Kubernetes Node Selector & Node Affinity Simulator (Episode 146)
+function K8sNodeAffinityDemo() {
+  const [ruleMode, setRuleMode] = useState('selector'); // 'selector', 'required', 'preferred'
+  const [gpuNodeOnline, setGpuNodeOnline] = useState(true);
+  const [scheduledNode, setScheduledNode] = useState(null);
+  const [podStatus, setPodStatus] = useState('Pending ⏳');
+  const [consoleLogs, setConsoleLogs] = useState('Scheduler initialized. Label nodes before running scheduling placement.');
+
+  const handleToggleGpuNode = () => {
+    setGpuNodeOnline(prev => !prev);
+    setScheduledNode(null);
+    setPodStatus('Pending ⏳');
+    setConsoleLogs(`[Cluster Event]: worker-1 (gpu=true) status changed to ${!gpuNodeOnline ? 'Online 🟢' : 'Offline 🔴'}`);
+  };
+
+  const handleRunScheduler = () => {
+    setScheduledNode(null);
+    setPodStatus('Evaluating... ⚙️');
+    setConsoleLogs(`$ kubectl apply -f ai-pod.yaml\n` +
+      `[Scheduler]: Initiating scheduling cycle for pod 'ai-inference-engine'...\n` +
+      `Matching rules: ${ruleMode === 'selector' ? 'NodeSelector (gpu=true)' : ruleMode === 'required' ? 'NodeAffinity Required (gpu=true)' : 'NodeAffinity Preferred (gpu=true)'}`);
+
+    setTimeout(() => {
+      if (ruleMode === 'selector' || ruleMode === 'required') {
+        if (gpuNodeOnline) {
+          setScheduledNode('worker-1');
+          setPodStatus('Running ✅');
+          setConsoleLogs(prev => prev + `\n\n[Filtering Phase]: worker-1 matches label 'gpu=true' and is healthy.\n` +
+            `[Scheduler]: Bound pod to worker-1 successfully.`);
+        } else {
+          setScheduledNode(null);
+          setPodStatus('Pending ⏳ (No healthy matching node found)');
+          setConsoleLogs(prev => prev + `\n\n⚠️ CRITICAL WARNING: No nodes found matching required constraints 'gpu=true'.\n` +
+            `[Filtering Phase]: worker-1 matches label but failed healthcheck (Offline).\n` +
+            `[Scheduler]: Pod remains in Pending state. Waiting for matching nodes to join cluster...`);
+        }
+      } else {
+        // Preferred Mode (Flexible Fallback!)
+        if (gpuNodeOnline) {
+          setScheduledNode('worker-1');
+          setPodStatus('Running ✅');
+          setConsoleLogs(prev => prev + `\n\n[Scoring Phase]:\n` +
+            `  - worker-1 (gpu=true matches): Priority Score = 100\n` +
+            `  - worker-2 (no match): Priority Score = 10\n` +
+            `[Scheduler]: Bound pod to high-priority node worker-1.`);
+        } else {
+          // Fallback to worker-2
+          setScheduledNode('worker-2');
+          setPodStatus('Running ✅ (Fallback CPU Node)');
+          setConsoleLogs(prev => prev + `\n\n[Filtering Phase]: worker-1 (Offline) excluded.\n` +
+            `[Scoring Phase]: No nodes match preference weights. Selecting fallback nodes.\n` +
+            `  - worker-2 (cpu=normal): Priority Score = 10\n` +
+            `  - worker-3 (storage=ssd): Priority Score = 10\n` +
+            `[Scheduler]: Bound pod to fallback node worker-2. App remains running.`);
+        }
+      }
+    }, 1500);
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Configuration Header */}
+      <div className="bg-[#0B0F19] border border-border p-4 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <span className="text-xs font-bold text-white block uppercase tracking-wider">🏷️ Node Affinity & Selector Studio</span>
+          <span className="text-[10px] text-slate-400 block mt-0.5">Toggle rules and node states, then run scheduler to evaluate.</span>
+        </div>
+
+        <div className="flex gap-2 font-mono flex-wrap">
+          <button
+            onClick={() => { setRuleMode('selector'); setScheduledNode(null); setPodStatus('Pending ⏳'); }}
+            className={`px-3 py-1.5 rounded text-[10px] font-bold border transition-all cursor-pointer ${
+              ruleMode === 'selector'
+                ? 'bg-cyan-500/10 border-cyan-500 text-cyan-400'
+                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+            }`}
+          >
+            Node Selector (gpu=true)
+          </button>
+          <button
+            onClick={() => { setRuleMode('required'); setScheduledNode(null); setPodStatus('Pending ⏳'); }}
+            className={`px-3 py-1.5 rounded text-[10px] font-bold border transition-all cursor-pointer ${
+              ruleMode === 'required'
+                ? 'bg-amber-500/10 border-amber-500 text-amber-400'
+                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+            }`}
+          >
+            Required Affinity [Strict]
+          </button>
+          <button
+            onClick={() => { setRuleMode('preferred'); setScheduledNode(null); setPodStatus('Pending ⏳'); }}
+            className={`px-3 py-1.5 rounded text-[10px] font-bold border transition-all cursor-pointer ${
+              ruleMode === 'preferred'
+                ? 'bg-purple-500/10 border-purple-500 text-purple-400'
+                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+            }`}
+          >
+            Preferred Affinity [Flexible]
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left Card: Pod configuration */}
+        <div className="bg-[#0B0F19] border border-border p-5 rounded-xl flex flex-col justify-between min-h-[260px]">
+          <div className="space-y-4">
+            <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+              Inbound Pod Specification
+            </span>
+
+            <div className="p-4 bg-slate-950 border border-slate-900 rounded-lg text-center relative">
+              <span className="text-3xl block">📦</span>
+              <span className="text-[10px] font-mono text-cyan-400 font-bold block mt-2">ai-inference-engine</span>
+              <span className="text-[9px] font-mono text-slate-500 block">Requires: GPU Hardware</span>
+              <span className={`text-[8px] font-mono mt-1 inline-block px-1.5 py-0.5 rounded ${
+                podStatus.includes('Running') ? 'bg-emerald-500/10 text-emerald-400' : 'bg-amber-500/10 text-amber-400 animate-pulse'
+              }`}>
+                {podStatus}
+              </span>
+            </div>
+
+            <button
+              onClick={handleRunScheduler}
+              className="w-full py-2 bg-cyan-600 hover:bg-cyan-500 active:bg-cyan-700 text-slate-950 font-bold rounded-lg text-xs transition-all font-mono cursor-pointer"
+            >
+              🚀 Run Scheduler Placement
+            </button>
+          </div>
+
+          <div className="text-[9px] font-mono text-slate-500 text-center mt-3">
+            Rules logic: {ruleMode === 'preferred' ? 'Fallback enabled' : 'Fail-fast strict constraint'}
+          </div>
+        </div>
+
+        {/* Center: Cluster nodes */}
+        <div className="lg:col-span-2 space-y-6">
+          <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-4">
+            <div className="flex justify-between items-center border-b border-slate-900 pb-2">
+              <span className="text-xs font-bold text-white uppercase tracking-wider">
+                Cluster Target Nodes & Labels
+              </span>
+              <button
+                onClick={handleToggleGpuNode}
+                className="text-[10px] font-mono bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white px-2.5 py-1 rounded border border-slate-800 cursor-pointer"
+              >
+                🔌 Simulate GPU Node {gpuNodeOnline ? 'Outage' : 'Restore'}
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* Node 1 */}
+              <div className={`p-4 rounded-xl border space-y-3 transition-all duration-300 relative ${
+                scheduledNode === 'worker-1'
+                  ? 'bg-emerald-500/10 border-emerald-500 scale-[1.02]'
+                  : 'bg-slate-950 border-slate-900'
+              }`}>
+                <div className="flex justify-between items-center">
+                  <span className="text-xs font-mono font-bold text-white">worker-1</span>
+                  <span className={`text-[9px] font-mono ${gpuNodeOnline ? 'text-emerald-400' : 'text-rose-500'}`}>
+                    {gpuNodeOnline ? '🟢 Online' : '🔴 Offline'}
+                  </span>
+                </div>
+                <div className="bg-slate-900 p-2 rounded text-[10px] font-mono text-slate-400 space-y-1">
+                  <div>Label: <span className="text-cyan-400">gpu=true</span></div>
+                  <div>CPU: {gpuNodeOnline ? '20%' : '0%'}</div>
+                </div>
+                {scheduledNode === 'worker-1' && (
+                  <div className="absolute -top-2 -right-2 bg-emerald-500 text-slate-950 font-bold font-mono text-[8px] px-1.5 py-0.5 rounded shadow">
+                    HOSTING POD
+                  </div>
+                )}
+              </div>
+
+              {/* Node 2 */}
+              <div className={`p-4 rounded-xl border space-y-3 transition-all duration-300 relative ${
+                scheduledNode === 'worker-2'
+                  ? 'bg-emerald-500/10 border-emerald-500 scale-[1.02]'
+                  : 'bg-slate-950 border-slate-900'
+              }`}>
+                <div className="flex justify-between items-center">
+                  <span className="text-xs font-mono font-bold text-white">worker-2</span>
+                  <span className="text-[9px] font-mono text-emerald-400">🟢 Online</span>
+                </div>
+                <div className="bg-slate-900 p-2 rounded text-[10px] font-mono text-slate-400 space-y-1">
+                  <div>Label: <span className="text-slate-500">cpu=normal</span></div>
+                  <div>CPU: 35%</div>
+                </div>
+                {scheduledNode === 'worker-2' && (
+                  <div className="absolute -top-2 -right-2 bg-emerald-500 text-slate-950 font-bold font-mono text-[8px] px-1.5 py-0.5 rounded shadow">
+                    FALLBACK HOST
+                  </div>
+                )}
+              </div>
+
+              {/* Node 3 */}
+              <div className={`p-4 rounded-xl border space-y-3 transition-all duration-300 relative ${
+                scheduledNode === 'worker-3'
+                  ? 'bg-emerald-500/10 border-emerald-500 scale-[1.02]'
+                  : 'bg-slate-950 border-slate-900'
+              }`}>
+                <div className="flex justify-between items-center">
+                  <span className="text-xs font-mono font-bold text-white">worker-3</span>
+                  <span className="text-[9px] font-mono text-emerald-400">🟢 Online</span>
+                </div>
+                <div className="bg-slate-900 p-2 rounded text-[10px] font-mono text-slate-400 space-y-1">
+                  <div>Label: <span className="text-slate-500">storage=ssd</span></div>
+                  <div>CPU: 45%</div>
+                </div>
+                {scheduledNode === 'worker-3' && (
+                  <div className="absolute -top-2 -right-2 bg-emerald-500 text-slate-950 font-bold font-mono text-[8px] px-1.5 py-0.5 rounded shadow">
+                    FALLBACK HOST
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Console logs */}
+          <div className="bg-[#0B0F19] border border-border p-5 rounded-xl">
+            <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2 mb-3">
+              🖥️ Scheduling Rule Engine Diagnostics
+            </span>
+            <pre className="bg-slate-950 p-4 rounded-lg border border-slate-900 text-xs font-mono text-slate-300 whitespace-pre-wrap leading-relaxed min-h-[110px] max-h-[160px] overflow-y-auto font-bold">
+              {consoleLogs}
+            </pre>
+          </div>
+        </div>
+      </div>
+
+      {/* Memory Analogy Box */}
+      <div className="bg-slate-950 border border-slate-900 p-4 rounded-xl flex items-start gap-3">
+        <div className="p-2 bg-sky-500/10 text-sky-400 rounded-lg shrink-0">
+          🏨
+        </div>
+        <div>
+          <span className="text-xs font-bold text-white block">Kubernetes Node Affinity Analogy: Hotel view customization rules</span>
+          <span className="text-[11px] text-slate-400 mt-1 block">
+            Rooms = Nodes, Room Features = Labels, Guest Preference = Node Affinity. If a guest asks for a sea-view room (Required/Selector) and it is fully booked, the receptionist declines booking (Pending Pod). But if they just prefer sea-view but are fine with any available room (Preferred Affinity), the receptionist Books room-2 (Fallback Node) to keep the guest happy.
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 147. Kubernetes Pod Affinity & Pod Anti-Affinity Simulator (Episode 147)
+function K8sPodAffinityDemo() {
+  const [activeTab, setActiveTab] = useState('antiaffinity'); // 'antiaffinity' or 'affinity'
+  const [ruleEnabled, setRuleEnabled] = useState(false);
+  const [worker1Online, setWorker1Online] = useState(true);
+  const [consoleLogs, setConsoleLogs] = useState('Select a scenario and toggle rules to evaluate topology changes.');
+
+  // Scenario 1: Anti-Affinity State
+  const getAntiAffinityDistribution = () => {
+    if (ruleEnabled) {
+      return {
+        worker1: worker1Online ? ['backend-1'] : [],
+        worker2: ['backend-2'],
+        worker3: ['backend-3']
+      };
+    } else {
+      return {
+        worker1: worker1Online ? ['backend-1', 'backend-2', 'backend-3'] : [],
+        worker2: [],
+        worker3: []
+      };
+    }
+  };
+
+  // Scenario 2: Affinity State (Redis co-location)
+  const getAffinityDistribution = () => {
+    // Redis is always on worker-2
+    if (ruleEnabled) {
+      return {
+        worker1: [],
+        worker2: ['redis-cache', 'backend-api'],
+        worker3: []
+      };
+    } else {
+      return {
+        worker1: worker1Online ? ['backend-api'] : [],
+        worker2: ['redis-cache'],
+        worker3: []
+      };
+    }
+  };
+
+  const dist = activeTab === 'antiaffinity' ? getAntiAffinityDistribution() : getAffinityDistribution();
+
+  // Metrics calculation
+  let healthPercent = 100;
+  let latencyMs = 2;
+
+  if (activeTab === 'antiaffinity') {
+    const totalBackendsExpected = 3;
+    const activeBackends = (dist.worker1?.filter(p => p.startsWith('backend'))?.length || 0) +
+                           (dist.worker2?.filter(p => p.startsWith('backend'))?.length || 0) +
+                           (dist.worker3?.filter(p => p.startsWith('backend'))?.length || 0);
+    healthPercent = Math.round((activeBackends / totalBackendsExpected) * 100);
+  } else {
+    // Latency Scenario
+    // If backend-api is on same node as redis-cache (worker-2), latency is low (2ms), else high (150ms).
+    const backendOnWorker2 = dist.worker2.includes('backend-api');
+    const backendOnWorker1 = dist.worker1.includes('backend-api');
+    if (backendOnWorker2) {
+      latencyMs = 2;
+    } else if (backendOnWorker1) {
+      latencyMs = 150;
+    } else {
+      latencyMs = 999; // Offline
+    }
+  }
+
+  const handleToggleRule = () => {
+    setRuleEnabled(prev => !prev);
+    if (activeTab === 'antiaffinity') {
+      setConsoleLogs(`$ kubectl apply -f backend-deployment.yaml\n` +
+        `[Deployment]: Re-evaluating Pod Anti-Affinity constraints...\n` +
+        `Rule Status: ${!ruleEnabled ? 'ENABLED (Spread replicas across hosts)' : 'DISABLED (Random placement)'}\n` +
+        `[Scheduler]: Re-binding pods to satisfy hostname anti-affinity constraints.`);
+    } else {
+      setConsoleLogs(`$ kubectl apply -f api-redis-affinity.yaml\n` +
+        `[Deployment]: Re-evaluating Pod Affinity target constraints (app=redis-cache)...\n` +
+        `Rule Status: ${!ruleEnabled ? 'ENABLED (Co-locate API near Cache)' : 'DISABLED (Dispersed nodes)'}\n` +
+        `[Scheduler]: Routing backend pod placement to match Redis node topology.`);
+    }
+  };
+
+  const handleTabChange = (tab) => {
+    setActiveTab(tab);
+    setRuleEnabled(false);
+    setConsoleLogs(`Switched to Scenario: ${tab === 'antiaffinity' ? 'Pod Anti-Affinity (HA)' : 'Pod Affinity (Latency)'}`);
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Tab Controller Header */}
+      <div className="bg-[#0B0F19] border border-border p-4 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <span className="text-xs font-bold text-white block uppercase tracking-wider">👬 Pod Affinity & Anti-Affinity Sandbox</span>
+          <span className="text-[10px] text-slate-400 block mt-0.5">Control placement decisions based on running neighbor Pods.</span>
+        </div>
+
+        <div className="flex gap-2 font-mono">
+          <button
+            onClick={() => handleTabChange('antiaffinity')}
+            className={`px-3 py-1.5 rounded text-[10px] font-bold border transition-all cursor-pointer ${
+              activeTab === 'antiaffinity'
+                ? 'bg-cyan-500/10 border-cyan-500 text-cyan-400'
+                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+            }`}
+          >
+            Scenario A: Anti-Affinity (HA)
+          </button>
+          <button
+            onClick={() => handleTabChange('affinity')}
+            className={`px-3 py-1.5 rounded text-[10px] font-bold border transition-all cursor-pointer ${
+              activeTab === 'affinity'
+                ? 'bg-purple-500/10 border-purple-500 text-purple-400'
+                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+            }`}
+          >
+            Scenario B: Pod Affinity (Latency)
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left Control Center */}
+        <div className="bg-[#0B0F19] border border-border p-5 rounded-xl flex flex-col justify-between min-h-[280px]">
+          <div className="space-y-5">
+            <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+              Affinity Rules Desk
+            </span>
+
+            <div className="space-y-3">
+              <label className="text-[11px] font-mono text-slate-400 block">
+                Rule Switcher:
+              </label>
+              <button
+                onClick={handleToggleRule}
+                className={`w-full py-2.5 rounded-lg text-xs font-mono font-bold border transition-all cursor-pointer ${
+                  ruleEnabled
+                    ? 'bg-emerald-500/10 border-emerald-500 text-emerald-400'
+                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                }`}
+              >
+                {ruleEnabled ? '🟢 Affinity Rule ACTIVE' : '🔴 Rule INACTIVE (Default)'}
+              </button>
+            </div>
+
+            {activeTab === 'antiaffinity' ? (
+              <div className="space-y-3">
+                <label className="text-[11px] font-mono text-slate-400 block">
+                  Simulate Host Outages:
+                </label>
+                <button
+                  onClick={() => setWorker1Online(prev => !prev)}
+                  className={`w-full py-2 rounded-lg text-xs font-mono font-bold border transition-all cursor-pointer ${
+                    worker1Online
+                      ? 'bg-rose-500/10 border-rose-500/30 text-rose-400 hover:bg-rose-500/20'
+                      : 'bg-emerald-500/10 border-emerald-500 text-emerald-400'
+                  }`}
+                >
+                  {worker1Online ? '🔌 Pull Plug on worker-1' : '🔌 Power Up worker-1'}
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-1 bg-slate-950 p-3 rounded-lg border border-slate-900 text-[10px] font-mono text-slate-400">
+                <div className="text-white font-bold uppercase text-[9px] mb-1">Affinity Objective:</div>
+                Keep <span className="text-cyan-400">backend-api</span> in the same node topology as <span className="text-purple-400">redis-cache</span> to avoid inter-node networking hops.
+              </div>
+            )}
+          </div>
+
+          {/* Metric gauges */}
+          <div className="pt-4 border-t border-slate-900 space-y-3">
+            {activeTab === 'antiaffinity' ? (
+              <div className="space-y-1">
+                <div className="flex justify-between text-[11px] font-mono">
+                  <span className="text-slate-400">Application Availability:</span>
+                  <span className={healthPercent === 100 ? 'text-emerald-400' : healthPercent > 0 ? 'text-yellow-400 font-bold' : 'text-rose-500 font-bold animate-pulse'}>
+                    {healthPercent}%
+                  </span>
+                </div>
+                <div className="w-full bg-slate-950 h-2 rounded-full overflow-hidden border border-slate-900">
+                  <div
+                    className={`h-full transition-all duration-500 ${
+                      healthPercent === 100 ? 'bg-emerald-500' : healthPercent > 0 ? 'bg-yellow-500' : 'bg-rose-500'
+                    }`}
+                    style={{ width: `${healthPercent}%` }}
+                  />
+                </div>
+              </div>
+            ) : (
+              <div className="flex justify-between items-center text-[11px] font-mono">
+                <span className="text-slate-400">Query Cache Latency:</span>
+                <span className={`font-bold px-2 py-0.5 rounded ${
+                  latencyMs === 2 ? 'bg-emerald-500/10 text-emerald-400' : latencyMs === 150 ? 'bg-yellow-500/10 text-yellow-400' : 'bg-rose-500/10 text-rose-500'
+                }`}>
+                  {latencyMs === 999 ? 'FAIL (Offline)' : `${latencyMs} ms`}
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Center: Grid view of Worker Nodes */}
+        <div className="lg:col-span-2 space-y-6">
+          <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-4">
+            <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+              Cluster Worker Nodes Layout
+            </span>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* Worker-1 */}
+              <div className={`p-4 rounded-xl border space-y-4 min-h-[160px] relative transition-all duration-300 ${
+                worker1Online ? 'bg-slate-950 border-slate-900' : 'bg-rose-500/5 border-rose-500/20 opacity-70'
+              }`}>
+                <div className="flex justify-between items-center">
+                  <span className="text-xs font-mono font-bold text-white">worker-1</span>
+                  <span className={`text-[9px] font-mono ${worker1Online ? 'text-emerald-400' : 'text-rose-500'}`}>
+                    {worker1Online ? '🟢 Online' : '🔴 Offline'}
+                  </span>
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  {dist.worker1?.map((pod, idx) => (
+                    <div
+                      key={idx}
+                      className="bg-slate-900 border border-slate-800 text-[10px] font-mono text-cyan-400 px-2 py-1.5 rounded flex items-center justify-between"
+                    >
+                      <span>📦 {pod}</span>
+                    </div>
+                  ))}
+                  {dist.worker1?.length === 0 && (
+                    <span className="text-[10px] text-slate-600 italic text-center py-4 block">Empty Node</span>
+                  )}
+                </div>
+              </div>
+
+              {/* Worker-2 */}
+              <div className="p-4 rounded-xl border border-slate-900 bg-slate-950 space-y-4 min-h-[160px] relative">
+                <div className="flex justify-between items-center">
+                  <span className="text-xs font-mono font-bold text-white">worker-2</span>
+                  <span className="text-[9px] font-mono text-emerald-400">🟢 Online</span>
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  {dist.worker2?.map((pod, idx) => (
+                    <div
+                      key={idx}
+                      className={`border text-[10px] font-mono px-2 py-1.5 rounded flex items-center justify-between ${
+                        pod === 'redis-cache'
+                          ? 'bg-purple-500/10 border-purple-500/30 text-purple-400'
+                          : 'bg-slate-900 border-slate-800 text-cyan-400'
+                      }`}
+                    >
+                      <span>📦 {pod}</span>
+                    </div>
+                  ))}
+                  {dist.worker2?.length === 0 && (
+                    <span className="text-[10px] text-slate-600 italic text-center py-4 block">Empty Node</span>
+                  )}
+                </div>
+              </div>
+
+              {/* Worker-3 */}
+              <div className="p-4 rounded-xl border border-slate-900 bg-slate-950 space-y-4 min-h-[160px] relative">
+                <div className="flex justify-between items-center">
+                  <span className="text-xs font-mono font-bold text-white">worker-3</span>
+                  <span className="text-[9px] font-mono text-emerald-400">🟢 Online</span>
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  {dist.worker3?.map((pod, idx) => (
+                    <div
+                      key={idx}
+                      className="bg-slate-900 border border-slate-800 text-[10px] font-mono text-cyan-400 px-2 py-1.5 rounded flex items-center justify-between"
+                    >
+                      <span>📦 {pod}</span>
+                    </div>
+                  ))}
+                  {dist.worker3?.length === 0 && (
+                    <span className="text-[10px] text-slate-600 italic text-center py-4 block">Empty Node</span>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Console logs */}
+          <div className="bg-[#0B0F19] border border-border p-5 rounded-xl">
+            <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2 mb-3">
+              🖥️ Scheduling Affinity Diagnostics Console
+            </span>
+            <pre className="bg-slate-950 p-4 rounded-lg border border-slate-900 text-xs font-mono text-slate-300 whitespace-pre-wrap leading-relaxed min-h-[110px] max-h-[160px] overflow-y-auto">
+              {consoleLogs}
+            </pre>
+          </div>
+        </div>
+      </div>
+
+      {/* Memory Analogy Box */}
+      <div className="bg-slate-950 border border-slate-900 p-4 rounded-xl flex items-start gap-3">
+        <div className="p-2 bg-sky-500/10 text-sky-400 rounded-lg shrink-0">
+          🏢
+        </div>
+        <div>
+          <span className="text-xs font-bold text-white block">Kubernetes Pod Affinity Analogy: College Hostel Room Allocation</span>
+          <span className="text-[11px] text-slate-400 mt-1 block">
+            Best Friends = Pod Affinity, Competitors = Pod Anti-Affinity. You want best friends in the same hostel room (Worker Node) to work and talk quickly without calling across the corridor (Low latency network). But you want competing team members spread across different rooms so if one room gets locked/unavailable, the rest of the team still plays and functions safely (High Availability).
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 148. Kubernetes ConfigMaps & Secrets Simulator (Episode 148)
+function K8sConfigMapsSecretsDemo() {
+  const [items, setItems] = useState([
+    { id: 'DB_HOST', label: 'DB_HOST', isSensitive: false, target: 'unsorted' },
+    { id: 'API_KEY', label: 'API_KEY', isSensitive: true, target: 'unsorted' },
+    { id: 'APP_NAME', label: 'APP_NAME', isSensitive: false, target: 'unsorted' },
+    { id: 'JWT_SECRET', label: 'JWT_SECRET', isSensitive: true, target: 'unsorted' },
+    { id: 'PORT', label: 'PORT', isSensitive: false, target: 'unsorted' },
+    { id: 'LOG_LEVEL', label: 'LOG_LEVEL', isSensitive: false, target: 'unsorted' }
+  ]);
+
+  const [deploymentStatus, setDeploymentStatus] = useState('Not Started'); // 'Success', 'Warning', 'Not Started'
+  const [consoleLogs, setConsoleLogs] = useState('Sort parameters into their correct home to start the secure application.');
+
+  const handleMove = (id, target) => {
+    setItems(prev => prev.map(item => item.id === id ? { ...item, target } : item));
+    setDeploymentStatus('Not Started');
+  };
+
+  const handleStartApp = () => {
+    const unsortedItems = items.filter(i => i.target === 'unsorted');
+    if (unsortedItems.length > 0) {
+      setDeploymentStatus('Warning');
+      setConsoleLogs('⚠️ DEPLOYMENT FAILED:\nSome configuration parameters remain unsorted. Assign all parameters first.');
+      return;
+    }
+
+    const configMapItems = items.filter(i => i.target === 'configmap');
+    const secretItems = items.filter(i => i.target === 'secret');
+
+    // Check if any sensitive item is in ConfigMap
+    const exposedSecrets = configMapItems.filter(i => i.isSensitive);
+    if (exposedSecrets.length > 0) {
+      setDeploymentStatus('Warning');
+      setConsoleLogs(`❌ SECURITY COMPROMISE WARNING:\n` +
+        `Detected sensitive parameters [${exposedSecrets.map(e => e.label).join(', ')}] in ConfigMap!\n` +
+        `Plaintext exposure on public Notice Board violates cluster security compliance.\n` +
+        `Deployment aborted.`);
+      return;
+    }
+
+    // Check if any non-sensitive item is in Secret (we permit this but warn about best practice)
+    const nonSensitiveInSecret = secretItems.filter(i => !i.isSensitive);
+    if (nonSensitiveInSecret.length > 0) {
+      setDeploymentStatus('Success');
+      setConsoleLogs(`$ kubectl apply -f deployment.yaml\n` +
+        `[Kubernetes]: ConfigMap & Secrets verified.\n` +
+        `ℹ️ Pro-Tip: [${nonSensitiveInSecret.map(n => n.label).join(', ')}] are stored in Secrets. While safe, non-sensitive items belong in ConfigMaps to make debugging simpler.\n\n` +
+        `✅ SUCCESS: Pod started!\n` +
+        `APP_NAME: "Code Kathalu"\n` +
+        `DB_HOST: "postgres-db"\n` +
+        `Secrets decoded from Base64 securely.\n` +
+        `[App]: Database Connection Established! 🚀`);
+      return;
+    }
+
+    setDeploymentStatus('Success');
+    setConsoleLogs(`$ kubectl apply -f app-deployment.yaml\n` +
+      `[Kubernetes]: Created configmap/app-config and secret/db-secret.\n` +
+      `[Scheduler]: Bound app pod to healthy node.\n` +
+      `[App]: Reads configmap (APP_NAME, DB_HOST, PORT, LOG_LEVEL) in plaintext.\n` +
+      `[App]: Decodes base64 secret (API_KEY: *******, JWT_SECRET: *******) directly in memory.\n\n` +
+      `✅ SUCCESS: Application Started 200 OK!\n` +
+      `Database Connected successfully! 🚀`);
+  };
+
+  const handleReset = () => {
+    setItems(items.map(i => ({ ...i, target: 'unsorted' })));
+    setDeploymentStatus('Not Started');
+    setConsoleLogs('Config workspace reset. Sort items again.');
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Sandbox Header */}
+      <div className="bg-[#0B0F19] border border-border p-4 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <span className="text-xs font-bold text-white block uppercase tracking-wider">🔐 ConfigMap & Secret Categorizer</span>
+          <span className="text-[10px] text-slate-400 block mt-0.5">Click parameter badges to move them to ConfigMap (Notice Board) or Secret (Vault Locker).</span>
+        </div>
+
+        <div className="flex gap-2">
+          <button
+            onClick={handleReset}
+            className="px-3 py-1.5 rounded font-mono text-[10px] font-bold bg-slate-900 hover:bg-slate-800 text-slate-400 border border-slate-800 cursor-pointer"
+          >
+            Reset Items
+          </button>
+        </div>
+      </div>
+
+      {/* Main Work Area */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left: Unsorted Source Parameters */}
+        <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-4">
+          <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+            📋 Unsorted Configurations
+          </span>
+
+          <div className="flex flex-col gap-2.5 min-h-[180px]">
+            {items.filter(i => i.target === 'unsorted').map(item => (
+              <div
+                key={item.id}
+                className="bg-slate-950 border border-slate-800 p-3 rounded-lg flex flex-col justify-between gap-3"
+              >
+                <div className="flex justify-between items-center">
+                  <span className="text-xs font-mono font-bold text-white">{item.label}</span>
+                  <span className={`text-[8px] font-mono px-1.5 py-0.5 rounded font-bold ${
+                    item.isSensitive ? 'bg-rose-500/10 text-rose-400' : 'bg-cyan-500/10 text-cyan-400'
+                  }`}>
+                    {item.isSensitive ? '🔒 Sensitive' : '📋 Config'}
+                  </span>
+                </div>
+
+                <div className="flex gap-2 justify-end">
+                  <button
+                    onClick={() => handleMove(item.id, 'configmap')}
+                    className="px-2.5 py-1 bg-cyan-900/40 hover:bg-cyan-900 text-cyan-300 font-bold font-mono text-[9px] rounded border border-cyan-800 cursor-pointer"
+                  >
+                    + ConfigMap
+                  </button>
+                  <button
+                    onClick={() => handleMove(item.id, 'secret')}
+                    className="px-2.5 py-1 bg-amber-900/40 hover:bg-amber-900 text-amber-300 font-bold font-mono text-[9px] rounded border border-amber-800 cursor-pointer"
+                  >
+                    + Secret
+                  </button>
+                </div>
+              </div>
+            ))}
+
+            {items.filter(i => i.target === 'unsorted').length === 0 && (
+              <div className="text-center text-slate-500 text-xs italic py-12">
+                All parameters sorted! 🎉
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Center: Target Buckets */}
+        <div className="lg:col-span-2 space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* ConfigMap Bucket */}
+            <div className="bg-[#0B0F19] border border-cyan-900/30 p-5 rounded-xl space-y-4 relative">
+              <div className="absolute top-4 right-4 text-xs font-bold text-cyan-500/30 font-mono">
+                PUBLIC BOARD
+              </div>
+              <span className="text-xs font-bold text-cyan-400 uppercase tracking-wider block border-b border-slate-900 pb-2">
+                📋 ConfigMap (Plaintext)
+              </span>
+
+              <div className="flex flex-col gap-2 min-h-[140px] bg-slate-950 p-3 rounded-lg border border-slate-900">
+                {items.filter(i => i.target === 'configmap').map(item => (
+                  <div
+                    key={item.id}
+                    className="bg-[#0B0F19] border border-slate-800 px-3 py-2 rounded flex justify-between items-center"
+                  >
+                    <span className="text-xs font-mono text-white">{item.label}</span>
+                    <button
+                      onClick={() => handleMove(item.id, 'unsorted')}
+                      className="text-[9px] font-mono text-rose-400 hover:text-rose-300 font-bold cursor-pointer"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+                {items.filter(i => i.target === 'configmap').length === 0 && (
+                  <span className="text-[10px] text-slate-600 italic text-center py-8 block">Drag or Click items to assign here</span>
+                )}
+              </div>
+            </div>
+
+            {/* Secret Bucket */}
+            <div className="bg-[#0B0F19] border border-amber-900/30 p-5 rounded-xl space-y-4 relative">
+              <div className="absolute top-4 right-4 text-xs font-bold text-amber-500/30 font-mono">
+                SECURE VAULT
+              </div>
+              <span className="text-xs font-bold text-amber-400 uppercase tracking-wider block border-b border-slate-900 pb-2">
+                🔐 Secret (Base64 Encoded)
+              </span>
+
+              <div className="flex flex-col gap-2 min-h-[140px] bg-slate-950 p-3 rounded-lg border border-slate-900">
+                {items.filter(i => i.target === 'secret').map(item => (
+                  <div
+                    key={item.id}
+                    className="bg-[#0B0F19] border border-slate-800 px-3 py-2 rounded flex justify-between items-center"
+                  >
+                    <span className="text-xs font-mono text-white">{item.label} (********)</span>
+                    <button
+                      onClick={() => handleMove(item.id, 'unsorted')}
+                      className="text-[9px] font-mono text-rose-400 hover:text-rose-300 font-bold cursor-pointer"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+                {items.filter(i => i.target === 'secret').length === 0 && (
+                  <span className="text-[10px] text-slate-600 italic text-center py-8 block">Drag or Click items to assign here</span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Action and Diagnostics */}
+          <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-4">
+            <div className="flex justify-between items-center">
+              <button
+                onClick={handleStartApp}
+                className="px-5 py-2.5 bg-cyan-600 hover:bg-cyan-500 active:bg-cyan-700 text-slate-950 font-bold rounded-lg text-xs font-mono transition-all cursor-pointer"
+              >
+                🚀 Apply Manifest & Launch Pod
+              </button>
+
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] font-mono text-slate-400">Pod Status:</span>
+                <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded ${
+                  deploymentStatus === 'Success'
+                    ? 'bg-emerald-500/10 text-emerald-400'
+                    : deploymentStatus === 'Warning'
+                      ? 'bg-rose-500/10 text-rose-400 animate-pulse'
+                      : 'bg-slate-900 text-slate-500'
+                }`}>
+                  {deploymentStatus === 'Success' ? 'Running ✅' : deploymentStatus === 'Warning' ? 'Deployment Failed ❌' : 'Idle ⏳'}
+                </span>
+              </div>
+            </div>
+
+            <pre className="bg-slate-950 p-4 rounded-lg border border-slate-900 text-xs font-mono text-slate-300 whitespace-pre-wrap leading-relaxed min-h-[110px] max-h-[160px] overflow-y-auto font-bold">
+              {consoleLogs}
+            </pre>
+          </div>
+        </div>
+      </div>
+
+      {/* Memory Analogy Box */}
+      <div className="bg-slate-950 border border-slate-900 p-4 rounded-xl flex items-start gap-3">
+        <div className="p-2 bg-sky-500/10 text-sky-400 rounded-lg shrink-0">
+          📋
+        </div>
+        <div>
+          <span className="text-xs font-bold text-white block">Kubernetes ConfigMap & Secret Analogy: Notice Board vs Staff Vault Locker</span>
+          <span className="text-[11px] text-slate-400 mt-1 block">
+            Notice Board = ConfigMap, Locker Drawer = Secret. You post office rules and schedules on the open Notice Board for all employees to read. But database passwords and key codes belong inside the secure Locker Drawer. If you post the vault locker passcode on the Notice Board, anyone can access it, causing a security failure!
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 149. Kubernetes Rolling Updates & Rollbacks Simulator (Episode 149)
+function K8sRollingUpdatesDemo() {
+  const [pods, setPods] = useState([
+    { id: 1, version: 'v1.0', status: 'Healthy' },
+    { id: 2, version: 'v1.0', status: 'Healthy' },
+    { id: 3, version: 'v1.0', status: 'Healthy' },
+    { id: 4, version: 'v1.0', status: 'Healthy' }
+  ]);
+
+  const [deploymentStrategy, setDeploymentStrategy] = useState('RollingUpdate');
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [uptimePercent, setUptimePercent] = useState(100);
+  const [consoleLogs, setConsoleLogs] = useState('Service is running Backend v1.0. All replicas online.');
+  const [history, setHistory] = useState(['REVISION 1: image: backend:v1.0']);
+
+  const runRecreateStrategy = (targetVersion, isBuggy) => {
+    if (isUpdating) return;
+    setIsUpdating(true);
+    setConsoleLogs(`$ kubectl apply -f deployment-recreate.yaml\n` +
+      `[Kubernetes]: Strategy: Recreate selected.\n` +
+      `[Kubernetes]: Terminating all v1.0 pods simultaneously to free up resources...`);
+
+    // Terminate all
+    setPods(prev => prev.map(p => ({ ...p, status: 'Terminating' })));
+    setUptimePercent(0);
+
+    setTimeout(() => {
+      setPods(prev => prev.map(p => ({ ...p, version: '-', status: 'Down' })));
+      setConsoleLogs(prev => prev + `\n🚨 CRITICAL DOWNTIME: 0 active replicas. Service returning 503 Unavailable.`);
+    }, 1000);
+
+    setTimeout(() => {
+      setConsoleLogs(prev => prev + `\n[Kubernetes]: Launching new ${targetVersion} pods...`);
+      setPods(prev => prev.map(p => ({ ...p, version: targetVersion, status: 'Starting' })));
+    }, 2500);
+
+    setTimeout(() => {
+      const finalStatus = isBuggy ? 'Broken' : 'Healthy';
+      setPods(prev => prev.map(p => ({ ...p, version: targetVersion, status: finalStatus })));
+      setUptimePercent(isBuggy ? 25 : 100);
+      setIsUpdating(false);
+      const revNum = history.length + 1;
+      setHistory(prev => [...prev, `REVISION ${revNum}: image: backend:${targetVersion} (${isBuggy ? 'Buggy' : 'Stable'})`]);
+      setConsoleLogs(prev => prev + `\n[App]: ${targetVersion} started. Service capacity restored. Status: ${finalStatus}`);
+    }, 4500);
+  };
+
+  const runRollingUpdateStrategy = (targetVersion, isBuggy) => {
+    if (isUpdating) return;
+    setIsUpdating(true);
+    setUptimePercent(100);
+    setConsoleLogs(`$ kubectl apply -f deployment-rolling.yaml\n` +
+      `[Kubernetes]: Strategy: RollingUpdate. maxSurge: 1, maxUnavailable: 0.\n` +
+      `[Kubernetes]: Launching new Pod in background...`);
+
+    let currentPodIndex = 0;
+
+    const interval = setInterval(() => {
+      if (currentPodIndex >= pods.length) {
+        clearInterval(interval);
+        setIsUpdating(false);
+        const revNum = history.length + 1;
+        setHistory(prev => [...prev, `REVISION ${revNum}: image: backend:${targetVersion} (${isBuggy ? 'Buggy' : 'Stable'})`]);
+        setConsoleLogs(prev => prev + `\n✅ Rolling Update to ${targetVersion} complete. Uptime: 100% throughout the process!`);
+        return;
+      }
+
+      setPods(prev => {
+        const next = [...prev];
+        next[currentPodIndex] = {
+          ...next[currentPodIndex],
+          status: 'Updating',
+          version: targetVersion
+        };
+        return next;
+      });
+
+      setConsoleLogs(prev => prev + `\n[Kubernetes]: Pod-${currentPodIndex + 1} updated to ${targetVersion}. Waiting for readiness probe...`);
+
+      setTimeout(() => {
+        setPods(prev => {
+          const next = [...prev];
+          next[currentPodIndex] = {
+            ...next[currentPodIndex],
+            status: isBuggy ? 'Broken' : 'Healthy'
+          };
+          return next;
+        });
+        setConsoleLogs(prev => prev + `\n[Kubernetes]: Pod-${currentPodIndex + 1} readiness check passed! Terminating old replica.`);
+        if (isBuggy) {
+          setUptimePercent(prev => Math.max(0, prev - 25));
+        }
+        currentPodIndex++;
+      }, 800);
+
+    }, 1500);
+  };
+
+  const handleDeploy = (targetVersion, isBuggy) => {
+    if (deploymentStrategy === 'Recreate') {
+      runRecreateStrategy(targetVersion, isBuggy);
+    } else {
+      runRollingUpdateStrategy(targetVersion, isBuggy);
+    }
+  };
+
+  const handleRollback = () => {
+    if (isUpdating) return;
+    if (history.length <= 1) {
+      setConsoleLogs('No previous revision found in history to rollback to!');
+      return;
+    }
+
+    setIsUpdating(true);
+    setConsoleLogs(`$ kubectl rollout undo deployment backend\n` +
+      `[Kubernetes]: Reverting to previous stable revision...\n` +
+      `[Kubernetes]: Rolling back pods to backend:v1.0...`);
+
+    let currentPodIndex = 0;
+
+    const interval = setInterval(() => {
+      if (currentPodIndex >= pods.length) {
+        clearInterval(interval);
+        setIsUpdating(false);
+        setUptimePercent(100);
+        // pop last revision
+        setHistory(prev => prev.slice(0, -1));
+        setConsoleLogs(prev => prev + `\n✅ Rollback successful. Reverted to v1.0. All pods healthy.`);
+        return;
+      }
+
+      setPods(prev => {
+        const next = [...prev];
+        next[currentPodIndex] = {
+          ...next[currentPodIndex],
+          status: 'Updating',
+          version: 'v1.0'
+        };
+        return next;
+      });
+
+      setTimeout(() => {
+        setPods(prev => {
+          const next = [...prev];
+          next[currentPodIndex] = {
+            ...next[currentPodIndex],
+            status: 'Healthy'
+          };
+          return next;
+        });
+        currentPodIndex++;
+      }, 600);
+
+    }, 1000);
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Tab Controller Header */}
+      <div className="bg-[#0B0F19] border border-border p-4 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <span className="text-xs font-bold text-white block uppercase tracking-wider">🔄 Rolling Update vs Recreate Sandbox</span>
+          <span className="text-[10px] text-slate-400 block mt-0.5">Toggle strategy, deploy updates, and inspect rolling transition steps.</span>
+        </div>
+
+        <div className="flex gap-2 font-mono">
+          <button
+            onClick={() => setDeploymentStrategy('RollingUpdate')}
+            className={`px-3 py-1.5 rounded text-[10px] font-bold border transition-all cursor-pointer ${
+              deploymentStrategy === 'RollingUpdate'
+                ? 'bg-cyan-500/10 border-cyan-500 text-cyan-400'
+                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+            }`}
+          >
+            RollingUpdate (Zero Downtime)
+          </button>
+          <button
+            onClick={() => setDeploymentStrategy('Recreate')}
+            className={`px-3 py-1.5 rounded text-[10px] font-bold border transition-all cursor-pointer ${
+              deploymentStrategy === 'Recreate'
+                ? 'bg-amber-500/10 border-amber-500 text-amber-400'
+                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+            }`}
+          >
+            Recreate (Simulate Downtime)
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left Side Control Panel */}
+        <div className="bg-[#0B0F19] border border-border p-5 rounded-xl flex flex-col justify-between min-h-[300px]">
+          <div className="space-y-4">
+            <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+              Rollout Control Desk
+            </span>
+
+            <div className="space-y-2.5">
+              <button
+                disabled={isUpdating}
+                onClick={() => handleDeploy('v2.0', false)}
+                className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-slate-950 font-bold font-mono text-xs rounded transition-all cursor-pointer"
+              >
+                🚀 Deploy Stable v2.0
+              </button>
+
+              <button
+                disabled={isUpdating}
+                onClick={() => handleDeploy('v2.0-buggy', true)}
+                className="w-full py-2.5 bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 border border-rose-800 disabled:opacity-50 font-bold font-mono text-xs rounded transition-all cursor-pointer"
+              >
+                ⚠️ Deploy Buggy v2.0
+              </button>
+
+              <button
+                disabled={isUpdating}
+                onClick={handleRollback}
+                className="w-full py-2.5 bg-cyan-900/40 hover:bg-cyan-900/60 text-cyan-400 border border-cyan-800 disabled:opacity-50 font-bold font-mono text-xs rounded transition-all cursor-pointer"
+              >
+                ⏪ Rollback (kubectl undo)
+              </button>
+            </div>
+          </div>
+
+          {/* Metrics & History */}
+          <div className="pt-4 border-t border-slate-900 space-y-3">
+            <div className="flex justify-between items-center text-[11px] font-mono">
+              <span className="text-slate-400">Service Availability:</span>
+              <span className={`font-bold px-2 py-0.5 rounded ${
+                uptimePercent === 100 ? 'bg-emerald-500/10 text-emerald-400' : uptimePercent > 0 ? 'bg-yellow-500/10 text-yellow-400' : 'bg-rose-500/10 text-rose-500 animate-pulse'
+              }`}>
+                {uptimePercent}% {uptimePercent === 0 ? 'DOWNTIME!' : 'Online'}
+              </span>
+            </div>
+
+            <div className="space-y-1">
+              <span className="text-[10px] font-mono text-slate-500 uppercase block">Revision History:</span>
+              <div className="bg-slate-950 p-2 rounded border border-slate-900 text-[9px] font-mono text-slate-400 max-h-[70px] overflow-y-auto space-y-0.5">
+                {history.map((h, i) => (
+                  <div key={i}>• {h}</div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Columns: visual cluster and logs */}
+        <div className="lg:col-span-2 space-y-6">
+          {/* Pod Visual Cluster */}
+          <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-4">
+            <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+              Active Replica Set (4 Pods)
+            </span>
+
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {pods.map(pod => (
+                <div
+                  key={pod.id}
+                  className={`p-4 rounded-xl border flex flex-col justify-between items-center text-center min-h-[120px] transition-all duration-300 ${
+                    pod.status === 'Healthy'
+                      ? 'bg-emerald-500/5 border-emerald-500/30 text-emerald-400'
+                      : pod.status === 'Updating' || pod.status === 'Starting'
+                        ? 'bg-cyan-500/5 border-cyan-500/30 text-cyan-400 animate-pulse'
+                        : pod.status === 'Broken'
+                          ? 'bg-rose-500/5 border-rose-500/30 text-rose-400 border-dashed'
+                          : 'bg-slate-950 border-slate-900 text-slate-600 opacity-60'
+                  }`}
+                >
+                  <span className="text-[10px] font-mono font-bold text-slate-400">Pod-{pod.id}</span>
+                  <div className="my-2">
+                    <span className="text-base block">📦</span>
+                    <span className="text-xs font-mono font-bold text-white block mt-1">{pod.version}</span>
+                  </div>
+                  <span className="text-[9px] font-mono uppercase tracking-wider font-bold">
+                    {pod.status}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Console Events Logs */}
+          <div className="bg-[#0B0F19] border border-border p-5 rounded-xl">
+            <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2 mb-3">
+              🖥️ Rollout Engine Console Logs
+            </span>
+            <pre className="bg-slate-950 p-4 rounded-lg border border-slate-900 text-xs font-mono text-slate-300 whitespace-pre-wrap leading-relaxed min-h-[130px] max-h-[180px] overflow-y-auto font-bold">
+              {consoleLogs}
+            </pre>
+          </div>
+        </div>
+      </div>
+
+      {/* Memory Analogy Box */}
+      <div className="bg-slate-950 border border-slate-900 p-4 rounded-xl flex items-start gap-3">
+        <div className="p-2 bg-sky-500/10 text-sky-400 rounded-lg shrink-0">
+          🍽️
+        </div>
+        <div>
+          <span className="text-xs font-bold text-white block">Kubernetes Rolling Update Analogy: Restaurant Table Renovation</span>
+          <span className="text-[11px] text-slate-400 mt-1 block">
+            Restaurant = Application, Tables = Pod Replicas, Renovation = Software Update. If you close the entire restaurant to paint the walls, you lose business (Downtime). Instead, you renovate Table-1 first, keeping the remaining tables open for guests. If the new table is unstable, you quickly put the old table back (Rollback).
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 150. Kubernetes Probes Simulator (Episode 150)
+function K8sProbesDemo() {
+  const scenarios = [
+    {
+      id: 1,
+      title: 'Scenario 1',
+      description: 'Application takes 45 seconds to boot. Kubernetes restarts it after 10 seconds because it sees no response.',
+      icon: '🚀',
+      correctProbe: 'Startup',
+      explanation: 'Startup Probe tells Kubernetes to wait for the application to finish booting before running other probes.'
+    },
+    {
+      id: 2,
+      title: 'Scenario 2',
+      description: 'Application has been running for 3 hours. Suddenly it hangs and stops responding to all requests, but the Pod status still shows "Running".',
+      icon: '❤️',
+      correctProbe: 'Liveness',
+      explanation: 'Liveness Probe detects that the application is no longer alive and triggers an automatic restart of the container.'
+    },
+    {
+      id: 3,
+      title: 'Scenario 3',
+      description: 'Application started successfully, but the database connection is still being established. Users are getting 500 errors because requests arrive before the DB is ready.',
+      icon: '🚪',
+      correctProbe: 'Readiness',
+      explanation: 'Readiness Probe temporarily removes the Pod from the Service\'s endpoint list until it can serve traffic, preventing errors.'
+    }
+  ];
+
+  const [answers, setAnswers] = useState({});
+  const [showResults, setShowResults] = useState({});
+
+  // Live Simulator State
+  const [simPhase, setSimPhase] = useState('idle'); // idle, startup, running, ready
+  const [startupProgress, setStartupProgress] = useState(0);
+  const [livenessStatus, setLivenessStatus] = useState('Waiting');
+  const [readinessStatus, setReadinessStatus] = useState('Waiting');
+  const [podStatus, setPodStatus] = useState('Idle');
+  const [trafficAllowed, setTrafficAllowed] = useState(false);
+  const [simLogs, setSimLogs] = useState('Pod not started. Click "Start Pod" to begin lifecycle simulation.');
+  const [isSimRunning, setIsSimRunning] = useState(false);
+
+  const handleAnswer = (scenarioId, probe) => {
+    setAnswers(prev => ({ ...prev, [scenarioId]: probe }));
+    setShowResults(prev => ({ ...prev, [scenarioId]: true }));
+  };
+
+  const startSimulation = () => {
+    if (isSimRunning) return;
+    setIsSimRunning(true);
+    setSimPhase('startup');
+    setPodStatus('Starting');
+    setStartupProgress(0);
+    setLivenessStatus('Waiting');
+    setReadinessStatus('Waiting');
+    setTrafficAllowed(false);
+    setSimLogs('$ kubectl apply -f pod.yaml\n[Kubelet]: Container created. Running Startup Probe...');
+
+    let progress = 0;
+    const startupInterval = setInterval(() => {
+      progress += 20;
+      setStartupProgress(progress);
+      setSimLogs(prev => prev + `\n[Startup Probe]: GET /healthz → ${progress < 100 ? 'Not Ready (' + progress + '%)' : '200 OK ✅'}`);
+
+      if (progress >= 100) {
+        clearInterval(startupInterval);
+        setSimPhase('running');
+        setPodStatus('Running');
+        setLivenessStatus('Passing');
+        setSimLogs(prev => prev + '\n[Kubelet]: Startup Probe passed! Switching to Liveness & Readiness Probes.');
+
+        // Simulate Liveness passing
+        setTimeout(() => {
+          setSimLogs(prev => prev + '\n[Liveness Probe]: GET /healthz → 200 OK ✅ (Container is alive)');
+        }, 800);
+
+        // Simulate Readiness after DB connects
+        setTimeout(() => {
+          setSimLogs(prev => prev + '\n[Readiness Probe]: GET /ready → 503 (Database connecting...)');
+          setReadinessStatus('Failing');
+        }, 1500);
+
+        setTimeout(() => {
+          setSimLogs(prev => prev + '\n[App]: Database connection established!');
+        }, 3000);
+
+        setTimeout(() => {
+          setReadinessStatus('Passing');
+          setTrafficAllowed(true);
+          setSimPhase('ready');
+          setPodStatus('Ready');
+          setIsSimRunning(false);
+          setSimLogs(prev => prev + '\n[Readiness Probe]: GET /ready → 200 OK ✅\n[Service]: Pod added to endpoint list. Traffic routed! 🚀');
+        }, 3800);
+      }
+    }, 700);
+  };
+
+  const injectHang = () => {
+    if (simPhase !== 'ready' && simPhase !== 'running') return;
+    setLivenessStatus('Failing');
+    setPodStatus('Hung');
+    setTrafficAllowed(false);
+    setReadinessStatus('Failing');
+    setSimLogs(prev => prev + '\n\n⚠️ [INJECTED FAULT]: Application deadlock detected!\n[Liveness Probe]: GET /healthz → Timeout ❌\n[Liveness Probe]: GET /healthz → Timeout ❌ (2/3 failures)');
+
+    setTimeout(() => {
+      setSimLogs(prev => prev + '\n[Liveness Probe]: GET /healthz → Timeout ❌ (3/3 failures)\n[Kubelet]: Liveness threshold exceeded. Restarting container...');
+      setPodStatus('Restarting');
+      setLivenessStatus('Restarting');
+    }, 1500);
+
+    setTimeout(() => {
+      setStartupProgress(0);
+      setSimPhase('startup');
+      setPodStatus('Starting');
+      setLivenessStatus('Waiting');
+      setReadinessStatus('Waiting');
+      setSimLogs(prev => prev + '\n[Kubelet]: Container restarted. Running Startup Probe again...');
+
+      let progress = 0;
+      const restartInterval = setInterval(() => {
+        progress += 25;
+        setStartupProgress(progress);
+        setSimLogs(prev => prev + `\n[Startup Probe]: GET /healthz → ${progress < 100 ? progress + '%' : '200 OK ✅'}`);
+
+        if (progress >= 100) {
+          clearInterval(restartInterval);
+          setSimPhase('ready');
+          setPodStatus('Ready');
+          setLivenessStatus('Passing');
+          setReadinessStatus('Passing');
+          setTrafficAllowed(true);
+          setSimLogs(prev => prev + '\n✅ Pod recovered! All probes passing. Traffic restored.');
+        }
+      }, 500);
+    }, 3000);
+  };
+
+  const injectDbDisconnect = () => {
+    if (simPhase !== 'ready') return;
+    setReadinessStatus('Failing');
+    setTrafficAllowed(false);
+    setPodStatus('Not Ready');
+    setSimLogs(prev => prev + '\n\n⚠️ [INJECTED FAULT]: Database connection lost!\n[Readiness Probe]: GET /ready → 503 Service Unavailable ❌\n[Service]: Pod removed from endpoint list. No traffic routed.');
+
+    setTimeout(() => {
+      setSimLogs(prev => prev + '\n[App]: Reconnecting to database...');
+    }, 2000);
+
+    setTimeout(() => {
+      setSimLogs(prev => prev + '\n[App]: Database reconnected!\n[Readiness Probe]: GET /ready → 200 OK ✅\n[Service]: Pod re-added to endpoint list. Traffic restored! 🚀');
+      setReadinessStatus('Passing');
+      setTrafficAllowed(true);
+      setPodStatus('Ready');
+    }, 4000);
+  };
+
+  const resetSim = () => {
+    setSimPhase('idle');
+    setStartupProgress(0);
+    setLivenessStatus('Waiting');
+    setReadinessStatus('Waiting');
+    setPodStatus('Idle');
+    setTrafficAllowed(false);
+    setIsSimRunning(false);
+    setSimLogs('Pod not started. Click "Start Pod" to begin lifecycle simulation.');
+  };
+
+  const probeStatusColor = (status) => {
+    if (status === 'Passing') return 'bg-emerald-500/10 text-emerald-400';
+    if (status === 'Failing' || status === 'Restarting') return 'bg-rose-500/10 text-rose-400 animate-pulse';
+    return 'bg-slate-900 text-slate-500';
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Header */}
+      <div className="bg-[#0B0F19] border border-border p-4 rounded-xl">
+        <span className="text-xs font-bold text-white block uppercase tracking-wider">🏥 Kubernetes Health Probe Simulator</span>
+        <span className="text-[10px] text-slate-400 block mt-0.5">Part 1: Match scenarios to the correct probe. Part 2: Watch the full pod lifecycle with probe interactions.</span>
+      </div>
+
+      {/* Part 1: Scenario Quiz */}
+      <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-4">
+        <span className="text-xs font-bold text-white uppercase tracking-wider block border-b border-slate-900 pb-2">
+          🧩 Part 1 — Choose the Correct Probe
+        </span>
+
+        <div className="space-y-4">
+          {scenarios.map(scenario => {
+            const isAnswered = showResults[scenario.id];
+            const isCorrect = answers[scenario.id] === scenario.correctProbe;
+
+            return (
+              <div key={scenario.id} className="bg-slate-950 border border-slate-900 p-4 rounded-lg space-y-3">
+                <div className="flex items-start gap-2">
+                  <span className="text-base">{scenario.icon}</span>
+                  <div>
+                    <span className="text-[11px] font-bold text-white block">{scenario.title}</span>
+                    <span className="text-[11px] text-slate-400 block mt-0.5">{scenario.description}</span>
+                  </div>
+                </div>
+
+                <div className="flex gap-2 flex-wrap">
+                  {['Startup', 'Liveness', 'Readiness'].map(probe => (
+                    <button
+                      key={probe}
+                      disabled={isAnswered}
+                      onClick={() => handleAnswer(scenario.id, probe)}
+                      className={`px-3 py-1.5 rounded text-[10px] font-bold font-mono border transition-all cursor-pointer ${
+                        isAnswered && probe === scenario.correctProbe
+                          ? 'bg-emerald-500/10 border-emerald-500 text-emerald-400'
+                          : isAnswered && answers[scenario.id] === probe && !isCorrect
+                            ? 'bg-rose-500/10 border-rose-500 text-rose-400'
+                            : isAnswered
+                              ? 'bg-slate-900 border-slate-800 text-slate-600 opacity-50'
+                              : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-cyan-500 hover:text-cyan-400'
+                      }`}
+                    >
+                      {probe} Probe
+                    </button>
+                  ))}
+                </div>
+
+                {isAnswered && (
+                  <div className={`text-[10px] font-mono p-2 rounded border ${
+                    isCorrect
+                      ? 'bg-emerald-500/5 border-emerald-500/20 text-emerald-400'
+                      : 'bg-rose-500/5 border-rose-500/20 text-rose-400'
+                  }`}>
+                    {isCorrect ? '✅ Correct! ' : `❌ Incorrect. Answer: ${scenario.correctProbe} Probe. `}
+                    {scenario.explanation}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Part 2: Live Lifecycle Simulator */}
+      <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-4">
+        <div className="flex justify-between items-center border-b border-slate-900 pb-2">
+          <span className="text-xs font-bold text-white uppercase tracking-wider">
+            ⚡ Part 2 — Live Pod Lifecycle Simulator
+          </span>
+          <button onClick={resetSim} className="text-[9px] font-mono font-bold text-slate-400 hover:text-white cursor-pointer">Reset</button>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          {/* Controls */}
+          <div className="space-y-3">
+            <span className="text-[10px] font-mono text-slate-500 uppercase block">Pod Controls</span>
+            <button
+              disabled={isSimRunning || simPhase !== 'idle'}
+              onClick={startSimulation}
+              className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-slate-950 font-bold font-mono text-xs rounded transition-all cursor-pointer"
+            >
+              ▶ Start Pod
+            </button>
+
+            <span className="text-[10px] font-mono text-slate-500 uppercase block pt-2">Inject Failures</span>
+            <button
+              disabled={simPhase !== 'ready' && simPhase !== 'running'}
+              onClick={injectHang}
+              className="w-full py-2 bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 border border-rose-800 disabled:opacity-40 font-bold font-mono text-[10px] rounded transition-all cursor-pointer"
+            >
+              💀 Inject Deadlock (Liveness Fail)
+            </button>
+            <button
+              disabled={simPhase !== 'ready'}
+              onClick={injectDbDisconnect}
+              className="w-full py-2 bg-amber-600/20 hover:bg-amber-600/30 text-amber-400 border border-amber-800 disabled:opacity-40 font-bold font-mono text-[10px] rounded transition-all cursor-pointer"
+            >
+              🔌 Disconnect DB (Readiness Fail)
+            </button>
+
+            {/* Pod Status Card */}
+            <div className="bg-slate-950 border border-slate-900 p-3 rounded-lg space-y-2 mt-2">
+              <span className="text-[10px] font-mono text-slate-500 uppercase block">Pod Status</span>
+              <div className={`text-center py-3 rounded-lg border transition-all duration-300 ${
+                podStatus === 'Ready' ? 'bg-emerald-500/5 border-emerald-500/30 text-emerald-400'
+                  : podStatus === 'Running' || podStatus === 'Starting' ? 'bg-cyan-500/5 border-cyan-500/30 text-cyan-400 animate-pulse'
+                  : podStatus === 'Hung' || podStatus === 'Not Ready' ? 'bg-rose-500/5 border-rose-500/30 text-rose-400'
+                  : podStatus === 'Restarting' ? 'bg-amber-500/5 border-amber-500/30 text-amber-400 animate-pulse'
+                  : 'bg-slate-950 border-slate-800 text-slate-600'
+              }`}>
+                <span className="text-base block">📦</span>
+                <span className="text-xs font-mono font-bold block mt-1">{podStatus}</span>
+              </div>
+
+              <div className="flex items-center justify-between text-[10px] font-mono">
+                <span className="text-slate-400">Traffic:</span>
+                <span className={`font-bold ${trafficAllowed ? 'text-emerald-400' : 'text-rose-400'}`}>
+                  {trafficAllowed ? '✅ Routed' : '🚫 Blocked'}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Probe Gauges & Console */}
+          <div className="lg:col-span-2 space-y-4">
+            {/* Probe Status Row */}
+            <div className="grid grid-cols-3 gap-3">
+              {/* Startup */}
+              <div className="bg-slate-950 border border-slate-900 p-3 rounded-lg text-center space-y-2">
+                <span className="text-[9px] font-mono text-slate-500 uppercase block">Startup Probe</span>
+                <span className="text-base block">🚀</span>
+                <div className="w-full bg-slate-900 rounded-full h-1.5">
+                  <div
+                    className="bg-cyan-500 h-1.5 rounded-full transition-all duration-500"
+                    style={{ width: `${startupProgress}%` }}
+                  />
+                </div>
+                <span className="text-[9px] font-mono font-bold text-slate-400">{startupProgress}%</span>
+              </div>
+
+              {/* Liveness */}
+              <div className="bg-slate-950 border border-slate-900 p-3 rounded-lg text-center space-y-2">
+                <span className="text-[9px] font-mono text-slate-500 uppercase block">Liveness Probe</span>
+                <span className="text-base block">❤️</span>
+                <span className={`text-[9px] font-mono font-bold px-2 py-0.5 rounded inline-block ${probeStatusColor(livenessStatus)}`}>
+                  {livenessStatus}
+                </span>
+              </div>
+
+              {/* Readiness */}
+              <div className="bg-slate-950 border border-slate-900 p-3 rounded-lg text-center space-y-2">
+                <span className="text-[9px] font-mono text-slate-500 uppercase block">Readiness Probe</span>
+                <span className="text-base block">🚪</span>
+                <span className={`text-[9px] font-mono font-bold px-2 py-0.5 rounded inline-block ${probeStatusColor(readinessStatus)}`}>
+                  {readinessStatus}
+                </span>
+              </div>
+            </div>
+
+            {/* Console */}
+            <pre className="bg-slate-950 p-4 rounded-lg border border-slate-900 text-xs font-mono text-slate-300 whitespace-pre-wrap leading-relaxed min-h-[170px] max-h-[220px] overflow-y-auto font-bold">
+              {simLogs}
+            </pre>
+          </div>
+        </div>
+      </div>
+
+      {/* Memory Analogy */}
+      <div className="bg-slate-950 border border-slate-900 p-4 rounded-xl flex items-start gap-3">
+        <div className="p-2 bg-sky-500/10 text-sky-400 rounded-lg shrink-0">
+          🏥
+        </div>
+        <div>
+          <span className="text-xs font-bold text-white block">Kubernetes Probes Analogy: Hospital Health Check System</span>
+          <span className="text-[11px] text-slate-400 mt-1 block">
+            👶 Startup Probe = Baby's first health check after birth (is the baby breathing?). ❤️ Liveness Probe = Patient pulse check every few hours (still alive?). 🚪 Readiness Probe = Doctor's discharge approval (patient is healthy enough for visitors now). Each probe operates at a different stage of the patient's hospital stay.
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 151. Kubernetes Monitoring (Prometheus & Grafana) Simulator (Episode 151)
+function K8sMonitoringDemo() {
+  const scenariosData = [
+    {
+      id: 1,
+      title: 'Scenario 1: High Traffic Spike',
+      metrics: { cpu: 96, memory: 42, requests: 15000, errors: 0 },
+      question: 'What is the root cause of the high CPU usage?',
+      options: ['Memory Leak', 'High Traffic', 'Database Down'],
+      correctAnswer: 'High Traffic',
+      resolution: 'HPA scales from 4 → 8 replicas. CPU drops to 45%. Traffic distributed across new pods.',
+      icon: '🚀'
+    },
+    {
+      id: 2,
+      title: 'Scenario 2: Memory Leak',
+      metrics: { cpu: 20, memory: 98, requests: 200, errors: 12 },
+      question: 'What is causing the Pod instability?',
+      options: ['High Traffic', 'Memory Leak', 'Network Issue'],
+      correctAnswer: 'Memory Leak',
+      resolution: 'OOMKilled detected. Application restarted with memory limits. Leak identified in image processing module.',
+      icon: '🧠'
+    }
+  ];
+
+  const [activeScenario, setActiveScenario] = useState(0);
+  const [scenarioAnswer, setScenarioAnswer] = useState(null);
+  const [showResolution, setShowResolution] = useState(false);
+
+  // Live Dashboard Sim
+  const [dashMetrics, setDashMetrics] = useState({ cpu: 32, memory: 45, requests: 250, errors: 0 });
+  const [podCount, setPodCount] = useState(4);
+  const [alerts, setAlerts] = useState([]);
+  const [dashLogs, setDashLogs] = useState('Prometheus scraping metrics every 15s.\nAll systems nominal.');
+  const [isSimulating, setIsSimulating] = useState(false);
+
+  const simulateTrafficSpike = () => {
+    if (isSimulating) return;
+    setIsSimulating(true);
+    setAlerts([]);
+    setDashLogs('Prometheus scraping metrics every 15s.\n[Prometheus]: Normal scrape cycle...');
+
+    // Phase 1: Traffic rises
+    setTimeout(() => {
+      setDashMetrics({ cpu: 55, memory: 48, requests: 2000, errors: 0 });
+      setDashLogs(prev => prev + '\n[Prometheus]: Requests/sec increasing: 2,000/s');
+    }, 800);
+
+    // Phase 2: CPU spikes
+    setTimeout(() => {
+      setDashMetrics({ cpu: 78, memory: 52, requests: 8000, errors: 1 });
+      setDashLogs(prev => prev + '\n[Prometheus]: CPU climbing: 78%. Requests: 8,000/s');
+    }, 1800);
+
+    // Phase 3: Critical threshold
+    setTimeout(() => {
+      setDashMetrics({ cpu: 95, memory: 55, requests: 14000, errors: 3 });
+      setAlerts([{ severity: 'critical', message: '🔥 HighCpuUsage: CPU at 95% for 2m', time: 'Just now' }]);
+      setDashLogs(prev => prev + '\n\n🚨 [Alertmanager]: FIRING – HighCpuUsage\n[Alertmanager]: → Slack notification sent\n[Alertmanager]: → Email notification sent');
+    }, 3000);
+
+    // Phase 4: HPA kicks in
+    setTimeout(() => {
+      setPodCount(6);
+      setDashLogs(prev => prev + '\n\n[HPA]: Scaling deployment: 4 → 6 replicas');
+      setDashMetrics({ cpu: 72, memory: 50, requests: 14000, errors: 1 });
+    }, 4500);
+
+    // Phase 5: Fully scaled
+    setTimeout(() => {
+      setPodCount(8);
+      setDashMetrics({ cpu: 45, memory: 42, requests: 14000, errors: 0 });
+      setAlerts(prev => [...prev, { severity: 'resolved', message: '✅ HighCpuUsage: RESOLVED', time: 'Just now' }]);
+      setDashLogs(prev => prev + '\n[HPA]: Scaling deployment: 6 → 8 replicas\n[Prometheus]: CPU stabilized at 45%\n\n✅ [Alertmanager]: RESOLVED – HighCpuUsage');
+      setIsSimulating(false);
+    }, 6000);
+  };
+
+  const simulateMemoryLeak = () => {
+    if (isSimulating) return;
+    setIsSimulating(true);
+    setAlerts([]);
+    setDashLogs('Prometheus scraping metrics every 15s.\n[Prometheus]: Normal scrape cycle...');
+
+    setTimeout(() => {
+      setDashMetrics({ cpu: 18, memory: 65, requests: 200, errors: 0 });
+      setDashLogs(prev => prev + '\n[Prometheus]: Memory usage rising: 65%');
+    }, 800);
+
+    setTimeout(() => {
+      setDashMetrics({ cpu: 22, memory: 82, requests: 200, errors: 2 });
+      setDashLogs(prev => prev + '\n[Prometheus]: Memory usage: 82%. Errors appearing.');
+    }, 1800);
+
+    setTimeout(() => {
+      setDashMetrics({ cpu: 25, memory: 97, requests: 180, errors: 8 });
+      setAlerts([{ severity: 'critical', message: '🧠 HighMemoryUsage: Memory at 97%', time: 'Just now' }]);
+      setDashLogs(prev => prev + '\n\n🚨 [Alertmanager]: FIRING – HighMemoryUsage\n[Alertmanager]: → Slack notification sent\n[Kubelet]: Pod backend-7fd9c OOMKilled!');
+    }, 3000);
+
+    setTimeout(() => {
+      setDashMetrics({ cpu: 15, memory: 35, requests: 200, errors: 0 });
+      setPodCount(4);
+      setAlerts(prev => [...prev, { severity: 'resolved', message: '✅ HighMemoryUsage: RESOLVED (Pod restarted)', time: 'Just now' }]);
+      setDashLogs(prev => prev + '\n[Kubelet]: Container restarted. Memory freed.\n\n✅ [Alertmanager]: RESOLVED – HighMemoryUsage\n[Grafana]: Memory leak pattern detected in image processing module.');
+      setIsSimulating(false);
+    }, 5000);
+  };
+
+  const resetDashboard = () => {
+    setDashMetrics({ cpu: 32, memory: 45, requests: 250, errors: 0 });
+    setPodCount(4);
+    setAlerts([]);
+    setIsSimulating(false);
+    setDashLogs('Prometheus scraping metrics every 15s.\nAll systems nominal.');
+  };
+
+  const handleScenarioAnswer = (answer) => {
+    setScenarioAnswer(answer);
+    setShowResolution(true);
+  };
+
+  const nextScenario = () => {
+    setActiveScenario(prev => (prev + 1) % scenariosData.length);
+    setScenarioAnswer(null);
+    setShowResolution(false);
+  };
+
+  const currentScenario = scenariosData[activeScenario];
+
+  const metricBarColor = (value, thresholds) => {
+    if (value >= thresholds.critical) return 'bg-rose-500';
+    if (value >= thresholds.warning) return 'bg-amber-500';
+    return 'bg-emerald-500';
+  };
+
+  const metricTextColor = (value, thresholds) => {
+    if (value >= thresholds.critical) return 'text-rose-400';
+    if (value >= thresholds.warning) return 'text-amber-400';
+    return 'text-emerald-400';
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Header */}
+      <div className="bg-[#0B0F19] border border-border p-4 rounded-xl">
+        <span className="text-xs font-bold text-white block uppercase tracking-wider">📊 Prometheus & Grafana Monitoring Dashboard</span>
+        <span className="text-[10px] text-slate-400 block mt-0.5">Part 1: Live cluster metrics with simulated incidents. Part 2: Diagnose root causes from metric patterns.</span>
+      </div>
+
+      {/* Part 1: Live Dashboard */}
+      <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-4">
+        <div className="flex justify-between items-center border-b border-slate-900 pb-2">
+          <span className="text-xs font-bold text-white uppercase tracking-wider">
+            ⚡ Part 1 — Live Grafana Dashboard Simulator
+          </span>
+          <button onClick={resetDashboard} className="text-[9px] font-mono font-bold text-slate-400 hover:text-white cursor-pointer">Reset</button>
+        </div>
+
+        {/* Metric Gauges */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {/* CPU */}
+          <div className="bg-slate-950 border border-slate-900 p-3 rounded-lg space-y-2">
+            <div className="flex justify-between items-center">
+              <span className="text-[9px] font-mono text-slate-500 uppercase">📈 CPU</span>
+              <span className={`text-[11px] font-mono font-bold ${metricTextColor(dashMetrics.cpu, { warning: 70, critical: 90 })}`}>
+                {dashMetrics.cpu}%
+              </span>
+            </div>
+            <div className="w-full bg-slate-900 rounded-full h-2">
+              <div
+                className={`h-2 rounded-full transition-all duration-700 ${metricBarColor(dashMetrics.cpu, { warning: 70, critical: 90 })}`}
+                style={{ width: `${dashMetrics.cpu}%` }}
+              />
+            </div>
+          </div>
+
+          {/* Memory */}
+          <div className="bg-slate-950 border border-slate-900 p-3 rounded-lg space-y-2">
+            <div className="flex justify-between items-center">
+              <span className="text-[9px] font-mono text-slate-500 uppercase">💾 Memory</span>
+              <span className={`text-[11px] font-mono font-bold ${metricTextColor(dashMetrics.memory, { warning: 70, critical: 90 })}`}>
+                {dashMetrics.memory}%
+              </span>
+            </div>
+            <div className="w-full bg-slate-900 rounded-full h-2">
+              <div
+                className={`h-2 rounded-full transition-all duration-700 ${metricBarColor(dashMetrics.memory, { warning: 70, critical: 90 })}`}
+                style={{ width: `${dashMetrics.memory}%` }}
+              />
+            </div>
+          </div>
+
+          {/* Requests */}
+          <div className="bg-slate-950 border border-slate-900 p-3 rounded-lg space-y-2">
+            <div className="flex justify-between items-center">
+              <span className="text-[9px] font-mono text-slate-500 uppercase">🚀 Req/s</span>
+              <span className={`text-[11px] font-mono font-bold ${dashMetrics.requests > 5000 ? 'text-amber-400' : 'text-emerald-400'}`}>
+                {dashMetrics.requests.toLocaleString()}
+              </span>
+            </div>
+            <div className="w-full bg-slate-900 rounded-full h-2">
+              <div
+                className={`h-2 rounded-full transition-all duration-700 ${dashMetrics.requests > 10000 ? 'bg-rose-500' : dashMetrics.requests > 5000 ? 'bg-amber-500' : 'bg-emerald-500'}`}
+                style={{ width: `${Math.min(100, (dashMetrics.requests / 15000) * 100)}%` }}
+              />
+            </div>
+          </div>
+
+          {/* Errors */}
+          <div className="bg-slate-950 border border-slate-900 p-3 rounded-lg space-y-2">
+            <div className="flex justify-between items-center">
+              <span className="text-[9px] font-mono text-slate-500 uppercase">❌ Errors</span>
+              <span className={`text-[11px] font-mono font-bold ${dashMetrics.errors > 5 ? 'text-rose-400' : dashMetrics.errors > 0 ? 'text-amber-400' : 'text-emerald-400'}`}>
+                {dashMetrics.errors}%
+              </span>
+            </div>
+            <div className="w-full bg-slate-900 rounded-full h-2">
+              <div
+                className={`h-2 rounded-full transition-all duration-700 ${dashMetrics.errors > 5 ? 'bg-rose-500' : dashMetrics.errors > 0 ? 'bg-amber-500' : 'bg-emerald-500'}`}
+                style={{ width: `${Math.min(100, dashMetrics.errors * 10)}%` }}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Controls & Pod Count Row */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          {/* Controls */}
+          <div className="space-y-2">
+            <span className="text-[10px] font-mono text-slate-500 uppercase block">Simulate Incidents</span>
+            <button
+              disabled={isSimulating}
+              onClick={simulateTrafficSpike}
+              className="w-full py-2 bg-amber-600/20 hover:bg-amber-600/30 text-amber-400 border border-amber-800 disabled:opacity-40 font-bold font-mono text-[10px] rounded transition-all cursor-pointer"
+            >
+              🚀 Simulate Traffic Spike
+            </button>
+            <button
+              disabled={isSimulating}
+              onClick={simulateMemoryLeak}
+              className="w-full py-2 bg-purple-600/20 hover:bg-purple-600/30 text-purple-400 border border-purple-800 disabled:opacity-40 font-bold font-mono text-[10px] rounded transition-all cursor-pointer"
+            >
+              🧠 Simulate Memory Leak
+            </button>
+
+            {/* Pod Count */}
+            <div className="bg-slate-950 border border-slate-900 p-3 rounded-lg mt-2">
+              <span className="text-[10px] font-mono text-slate-500 uppercase block mb-2">Active Replicas</span>
+              <div className="flex flex-wrap gap-1.5">
+                {Array.from({ length: podCount }).map((_, i) => (
+                  <div key={i} className="w-7 h-7 bg-emerald-500/10 border border-emerald-500/30 rounded flex items-center justify-center text-[9px] font-mono text-emerald-400">
+                    📦
+                  </div>
+                ))}
+              </div>
+              <span className="text-[9px] font-mono text-slate-400 block mt-2">{podCount} pods running</span>
+            </div>
+          </div>
+
+          {/* Alerts & Console */}
+          <div className="lg:col-span-2 space-y-3">
+            {/* Alert Feed */}
+            {alerts.length > 0 && (
+              <div className="space-y-1.5">
+                <span className="text-[10px] font-mono text-slate-500 uppercase block">🔔 Alert Feed</span>
+                {alerts.map((alert, i) => (
+                  <div key={i} className={`p-2 rounded border text-[10px] font-mono font-bold ${
+                    alert.severity === 'critical'
+                      ? 'bg-rose-500/5 border-rose-500/20 text-rose-400'
+                      : 'bg-emerald-500/5 border-emerald-500/20 text-emerald-400'
+                  }`}>
+                    {alert.message}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Console */}
+            <div>
+              <span className="text-[10px] font-mono text-slate-500 uppercase block mb-1">🖥️ Prometheus Console</span>
+              <pre className="bg-slate-950 p-3 rounded-lg border border-slate-900 text-[10px] font-mono text-slate-300 whitespace-pre-wrap leading-relaxed min-h-[120px] max-h-[170px] overflow-y-auto font-bold">
+                {dashLogs}
+              </pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Part 2: Scenario Diagnosis */}
+      <div className="bg-[#0B0F19] border border-border p-5 rounded-xl space-y-4">
+        <div className="flex justify-between items-center border-b border-slate-900 pb-2">
+          <span className="text-xs font-bold text-white uppercase tracking-wider">
+            🔍 Part 2 — Become the DevOps Engineer
+          </span>
+          <span className="text-[9px] font-mono text-slate-400">
+            {activeScenario + 1} / {scenariosData.length}
+          </span>
+        </div>
+
+        <div className="bg-slate-950 border border-slate-900 p-4 rounded-lg space-y-4">
+          <div className="flex items-center gap-2">
+            <span className="text-base">{currentScenario.icon}</span>
+            <span className="text-[11px] font-bold text-white">{currentScenario.title}</span>
+          </div>
+
+          {/* Scenario Metrics */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {[
+              { label: 'CPU', value: currentScenario.metrics.cpu, unit: '%', th: { warning: 70, critical: 90 } },
+              { label: 'Memory', value: currentScenario.metrics.memory, unit: '%', th: { warning: 70, critical: 90 } },
+              { label: 'Req/s', value: currentScenario.metrics.requests, unit: '', th: { warning: 5000, critical: 10000 } },
+              { label: 'Errors', value: currentScenario.metrics.errors, unit: '%', th: { warning: 3, critical: 8 } }
+            ].map(m => (
+              <div key={m.label} className="bg-[#0B0F19] border border-slate-800 p-2 rounded text-center">
+                <span className="text-[9px] font-mono text-slate-500 uppercase block">{m.label}</span>
+                <span className={`text-sm font-mono font-bold block mt-0.5 ${metricTextColor(m.value, m.th)}`}>
+                  {m.value.toLocaleString()}{m.unit}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          {/* Question */}
+          <div className="space-y-2">
+            <span className="text-[11px] font-bold text-white block">{currentScenario.question}</span>
+            <div className="flex gap-2 flex-wrap">
+              {currentScenario.options.map(option => (
+                <button
+                  key={option}
+                  disabled={showResolution}
+                  onClick={() => handleScenarioAnswer(option)}
+                  className={`px-3 py-1.5 rounded text-[10px] font-bold font-mono border transition-all cursor-pointer ${
+                    showResolution && option === currentScenario.correctAnswer
+                      ? 'bg-emerald-500/10 border-emerald-500 text-emerald-400'
+                      : showResolution && scenarioAnswer === option && option !== currentScenario.correctAnswer
+                        ? 'bg-rose-500/10 border-rose-500 text-rose-400'
+                        : showResolution
+                          ? 'bg-slate-900 border-slate-800 text-slate-600 opacity-50'
+                          : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-cyan-500 hover:text-cyan-400'
+                  }`}
+                >
+                  {option}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Resolution */}
+          {showResolution && (
+            <div className={`p-3 rounded border text-[10px] font-mono ${
+              scenarioAnswer === currentScenario.correctAnswer
+                ? 'bg-emerald-500/5 border-emerald-500/20 text-emerald-400'
+                : 'bg-rose-500/5 border-rose-500/20 text-rose-400'
+            }`}>
+              <span className="font-bold block mb-1">
+                {scenarioAnswer === currentScenario.correctAnswer ? '✅ Correct!' : `❌ Incorrect. Answer: ${currentScenario.correctAnswer}`}
+              </span>
+              <span className="text-slate-400">{currentScenario.resolution}</span>
+            </div>
+          )}
+
+          {showResolution && (
+            <button
+              onClick={nextScenario}
+              className="px-4 py-1.5 bg-cyan-900/40 hover:bg-cyan-900/60 text-cyan-400 border border-cyan-800 font-bold font-mono text-[10px] rounded transition-all cursor-pointer"
+            >
+              Next Scenario →
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Memory Analogy */}
+      <div className="bg-slate-950 border border-slate-900 p-4 rounded-xl flex items-start gap-3">
+        <div className="p-2 bg-sky-500/10 text-sky-400 rounded-lg shrink-0">
+          ⌚
+        </div>
+        <div>
+          <span className="text-xs font-bold text-white block">Prometheus & Grafana Analogy: Fitness Band & Health App</span>
+          <span className="text-[11px] text-slate-400 mt-1 block">
+            ⌚ Fitness Band = Prometheus (continuously collects body metrics like heart rate, steps, calories). 📱 Health App = Grafana (displays beautiful graphs and trends on your phone). 🚨 Emergency Alert = Alertmanager (sends SOS when vitals become critical). Together they form a complete health monitoring system for your Kubernetes cluster!
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+// 152. Kubernetes Logging Simulator (Episode 152)
+function K8sLoggingDemo() {
+  const [activeTab, setActiveTab] = useState('kubectl'); // kubectl, kibana
+  const [selectedPod, setSelectedPod] = useState('backend-7fd9c');
+  const [logMode, setLogMode] = useState('current'); // current, previous, follow
+  const [isFollowing, setIsFollowing] = useState(false);
+  const [terminalLogs, setTerminalLogs] = useState([]);
+  const [kibanaQuery, setKibanaQuery] = useState('');
+  const [kibanaResults, setKibanaResults] = useState([]);
+  const [troubleSolved, setTroubleSolved] = useState(false);
+  const [diagnosticAnswer, setDiagnosticAnswer] = useState(null);
+
+  const pods = {
+    'backend-7fd9c': {
+      status: 'Running (1 Restart)',
+      restarts: 1,
+      current: [
+        '[2026-07-19 15:40:01] [INFO] Starting Backend Application...',
+        '[2026-07-19 15:40:03] [INFO] Database Connection Established.',
+        '[2026-07-19 15:40:05] [INFO] HTTP Server listening on port 8080.',
+        '[2026-07-19 15:41:20] [INFO] GET /healthz 200 OK (UserAgent: Kubelet/1.28)',
+        '[2026-07-19 15:42:00] [INFO] GET /api/v1/users 200 OK (latency: 12ms)'
+      ],
+      previous: [
+        '[2026-07-19 02:29:45] [INFO] Starting Backend Application...',
+        '[2026-07-19 02:29:48] [INFO] Database Connection Established.',
+        '[2026-07-19 02:29:50] [INFO] HTTP Server listening on port 8080.',
+        '[2026-07-19 02:30:10] [INFO] GET /api/v1/process-image - processing started...',
+        '[2026-07-19 02:30:11] [ERROR] FATAL EXCEPTION: NullReferenceException',
+        '   at App.Controllers.ImageController.Process(ImageReq req) in /app/ImageController.cs:line 42 ❌',
+        '[2026-07-19 02:30:11] [FATAL] Container terminating due to unhandled exception.'
+      ],
+      liveFeed: [
+        '[INFO] GET /api/v1/status 200 OK (latency: 4ms)',
+        '[INFO] GET /api/v1/metrics 200 OK (latency: 8ms)',
+        '[INFO] POST /api/v1/orders - processing transaction...',
+        '[INFO] Order #94856 processed successfully ✅',
+        '[INFO] GET /healthz 200 OK (UserAgent: Kubelet/1.28)',
+        '[INFO] GET /api/v1/catalog 200 OK (latency: 15ms)'
+      ]
+    },
+    'auth-service-2a4b8': {
+      status: 'Running',
+      restarts: 0,
+      current: [
+        '[2026-07-19 15:35:10] [INFO] Starting Authentication Service...',
+        '[2026-07-19 15:35:12] [INFO] Token generator keys initialized.',
+        '[2026-07-19 15:35:13] [INFO] Listening on port 9090.',
+        '[2026-07-19 15:36:00] [INFO] Token issued for user "Maya" (expiry: 1h)'
+      ],
+      previous: [
+        'No previous logs found for this container. Pod has never restarted.'
+      ],
+      liveFeed: [
+        '[INFO] Validating OAuth token...',
+        '[INFO] Token validation success ✅',
+        '[INFO] Token issued for user "ByteBot" (expiry: 1h)'
+      ]
+    },
+    'db-pod-0': {
+      status: 'Running',
+      restarts: 0,
+      current: [
+        '[2026-07-19 15:30:00] [INFO] PostgreSQL database server initialized.',
+        '[2026-07-19 15:30:01] [INFO] Database system is ready to accept connections on port 5432.',
+        '[2026-07-19 15:30:05] [INFO] Connection established from backend-7fd9c.'
+      ],
+      previous: [
+        'No previous logs found for this container. Pod has never restarted.'
+      ],
+      liveFeed: [
+        '[INFO] pg_catalog query executed by backend client',
+        '[INFO] checkpoint complete; wrote 45 buffers (0.1%)'
+      ]
+    }
+  };
+
+  const allLogsDatabase = [
+    { pod: 'backend-7fd9c', level: 'ERROR', message: 'NullReferenceException at ImageController.cs:line 42', time: '2026-07-19 02:30:11' },
+    { pod: 'backend-7fd9c', level: 'FATAL', message: 'Container terminating due to unhandled exception.', time: '2026-07-19 02:30:11' },
+    { pod: 'db-pod-0', level: 'INFO', message: 'Database system is ready to accept connections on port 5432.', time: '2026-07-19 15:30:01' },
+    { pod: 'auth-service-2a4b8', level: 'INFO', message: 'Token issued for user "Maya" (expiry: 1h)', time: '2026-07-19 15:36:00' },
+    { pod: 'payment-service-8b39d', level: 'ERROR', message: 'OutOfMemoryException: Java heap space error while processing transaction #1048', time: '2026-07-19 14:12:05' },
+    { pod: 'payment-service-8b39d', level: 'WARNING', message: 'Low memory alert: container usage exceeded 95% threshold', time: '2026-07-19 14:11:50' },
+    { pod: 'api-gateway-c8e9f', level: 'INFO', message: 'Route configured: /api/v1/payment -> payment-service:8080', time: '2026-07-19 14:10:00' }
+  ];
+
+  useEffect(() => {
+    // Set initial logs
+    updateLogs(selectedPod, logMode);
+  }, [selectedPod, logMode]);
+
+  useEffect(() => {
+    let interval;
+    if (logMode === 'follow') {
+      setIsFollowing(true);
+      let index = 0;
+      interval = setInterval(() => {
+        const podData = pods[selectedPod];
+        if (podData && podData.liveFeed) {
+          const liveLine = podData.liveFeed[index % podData.liveFeed.length];
+          const timestamp = new Date().toISOString().replace('T', ' ').substring(0, 19);
+          setTerminalLogs(prev => [...prev, `[${timestamp}] ${liveLine}`]);
+          index++;
+        }
+      }, 1500);
+    } else {
+      setIsFollowing(false);
+    }
+    return () => clearInterval(interval);
+  }, [selectedPod, logMode]);
+
+  const updateLogs = (podId, mode) => {
+    const podData = pods[podId];
+    if (!podData) return;
+
+    if (mode === 'current') {
+      setTerminalLogs(podData.current);
+    } else if (mode === 'previous') {
+      setTerminalLogs(podData.previous);
+    } else if (mode === 'follow') {
+      setTerminalLogs([
+        ...podData.current,
+        `[${new Date().toISOString().replace('T', ' ').substring(0, 19)}] [SYSTEM] -- Following live log stream...`
+      ]);
+    }
+  };
+
+  const executeKibanaSearch = () => {
+    if (!kibanaQuery.trim()) {
+      setKibanaResults([]);
+      return;
+    }
+    const query = kibanaQuery.toLowerCase();
+    const filtered = allLogsDatabase.filter(
+      log => log.message.toLowerCase().includes(query) || log.pod.toLowerCase().includes(query) || log.level.toLowerCase().includes(query)
+    );
+    setKibanaResults(filtered);
+  };
+
+  const checkAnswer = (answer) => {
+    setDiagnosticAnswer(answer);
+    if (answer === 'NullReferenceException') {
+      setTroubleSolved(true);
+    } else {
+      setTroubleSolved(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6 mt-6 text-left font-sans">
+      {/* Header */}
+      <div className="bg-[#0B0F19] border border-border p-4 rounded-xl">
+        <span className="text-xs font-bold text-white block uppercase tracking-wider">🎥 Kubernetes Troubleshooting & Centralized Logging</span>
+        <span className="text-[10px] text-slate-400 block mt-0.5">Use local container logs, previous crash states, or query the centralized Kibana logs to solve production incidents.</span>
+      </div>
+
+      {/* Tabs Selector */}
+      <div className="flex border-b border-slate-900">
+        <button
+          onClick={() => setActiveTab('kubectl')}
+          className={`px-4 py-2 text-xs font-bold font-mono border-b-2 cursor-pointer transition-all ${
+            activeTab === 'kubectl' ? 'border-cyan-500 text-cyan-400' : 'border-transparent text-slate-500 hover:text-slate-300'
+          }`}
+        >
+          🐚 kubectl logs
+        </button>
+        <button
+          onClick={() => setActiveTab('kibana')}
+          className={`px-4 py-2 text-xs font-bold font-mono border-b-2 cursor-pointer transition-all ${
+            activeTab === 'kibana' ? 'border-cyan-500 text-cyan-400' : 'border-transparent text-slate-500 hover:text-slate-300'
+          }`}
+        >
+          🔍 Kibana Central Search
+        </button>
+      </div>
+
+      {/* Tab 1: kubectl logs */}
+      {activeTab === 'kubectl' && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          {/* Pod Selector Panel */}
+          <div className="bg-[#0B0F19] border border-border p-4 rounded-xl space-y-3">
+            <span className="text-[10px] font-mono text-slate-500 uppercase block">Active Pods</span>
+            <div className="space-y-2">
+              {Object.keys(pods).map(podId => (
+                <button
+                  key={podId}
+                  onClick={() => {
+                    setSelectedPod(podId);
+                    setLogMode('current');
+                  }}
+                  className={`w-full p-3 rounded-lg border text-left cursor-pointer transition-all ${
+                    selectedPod === podId
+                      ? 'bg-cyan-500/5 border-cyan-500/30 text-cyan-400'
+                      : 'bg-slate-950 border-slate-900 text-slate-400 hover:border-slate-800'
+                  }`}
+                >
+                  <div className="flex justify-between items-center">
+                    <span className="text-[11px] font-bold block">{podId}</span>
+                    <span className={`text-[8px] font-mono font-bold px-1.5 py-0.5 rounded ${
+                      pods[podId].restarts > 0 ? 'bg-amber-500/10 text-amber-400' : 'bg-emerald-500/10 text-emerald-400'
+                    }`}>
+                      {pods[podId].status}
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            {/* View Parameters */}
+            <div className="space-y-2 pt-3 border-t border-slate-900">
+              <span className="text-[10px] font-mono text-slate-500 uppercase block">Log Parameters</span>
+              <div className="grid grid-cols-3 gap-1">
+                {[
+                  { id: 'current', label: 'Default' },
+                  { id: 'previous', label: '--previous' },
+                  { id: 'follow', label: '-f (Follow)' }
+                ].map(opt => (
+                  <button
+                    key={opt.id}
+                    onClick={() => setLogMode(opt.id)}
+                    className={`py-1.5 text-[9px] font-bold font-mono rounded cursor-pointer border text-center transition-all ${
+                      logMode === opt.id
+                        ? 'bg-cyan-600 border-cyan-500 text-slate-950'
+                        : 'bg-slate-950 border-slate-900 text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Terminal Logs Output */}
+          <div className="lg:col-span-2 space-y-2">
+            <div className="flex justify-between items-center">
+              <span className="text-[10px] font-mono text-slate-500 uppercase">
+                Shell: kubectl logs {selectedPod} {logMode === 'previous' ? '--previous' : logMode === 'follow' ? '-f' : ''}
+              </span>
+              {isFollowing && (
+                <span className="text-[8px] font-mono text-emerald-400 animate-pulse bg-emerald-500/10 px-1.5 py-0.5 rounded">
+                  ● Streaming logs live
+                </span>
+              )}
+            </div>
+            <pre className="bg-slate-950 p-4 border border-slate-900 rounded-xl font-mono text-xs text-slate-300 leading-relaxed overflow-y-auto min-h-[220px] max-h-[300px] font-bold">
+              {terminalLogs.map((log, index) => (
+                <div
+                  key={index}
+                  className={`${
+                    log.includes('❌') || log.includes('[ERROR]') || log.includes('[FATAL]')
+                      ? 'text-rose-400 bg-rose-500/5 px-1 py-0.5 rounded'
+                      : log.includes('✅') || log.includes('[SYSTEM]')
+                        ? 'text-emerald-400'
+                        : log.includes('[WARNING]')
+                          ? 'text-amber-400'
+                          : 'text-slate-300'
+                  }`}
+                >
+                  {log}
+                </div>
+              ))}
+            </pre>
+          </div>
+        </div>
+      )}
+
+      {/* Tab 2: Kibana Centralized Search */}
+      {activeTab === 'kibana' && (
+        <div className="space-y-4">
+          {/* Query Bar */}
+          <div className="bg-[#0B0F19] border border-border p-4 rounded-xl space-y-3">
+            <span className="text-[10px] font-mono text-slate-500 uppercase block">Kibana Search Query</span>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                placeholder="Search log messages, error names (e.g. 'NullReferenceException', 'OutOfMemoryException')..."
+                value={kibanaQuery}
+                onChange={e => setKibanaQuery(e.target.value)}
+                className="flex-1 bg-slate-950 border border-slate-800 text-xs font-mono px-3 py-2 text-slate-300 rounded focus:border-cyan-500 focus:outline-none placeholder-slate-600"
+              />
+              <button
+                onClick={executeKibanaSearch}
+                className="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold font-mono text-xs rounded transition-all cursor-pointer"
+              >
+                Search
+              </button>
+            </div>
+            <span className="text-[9px] text-slate-500 block">Try searching: <code className="text-cyan-400">NullReferenceException</code>, <code className="text-purple-400">OutOfMemoryException</code>, or <code className="text-amber-400">Low memory</code></span>
+          </div>
+
+          {/* Results list */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div className="lg:col-span-2 space-y-2">
+              <div className="flex justify-between items-center">
+                <span className="text-[10px] font-mono text-slate-500 uppercase">Kibana Results ({kibanaResults.length})</span>
+              </div>
+              {kibanaResults.length > 0 ? (
+                <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
+                  {kibanaResults.map((res, i) => (
+                    <div key={i} className="bg-slate-950 border border-slate-900 p-3 rounded-lg space-y-1.5">
+                      <div className="flex justify-between items-center text-[9px] font-mono">
+                        <span className="text-slate-400">Pod: <strong className="text-slate-200">{res.pod}</strong></span>
+                        <span className="text-slate-500">{res.time}</span>
+                      </div>
+                      <div className="flex gap-2 items-start">
+                        <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${
+                          res.level === 'FATAL' || res.level === 'ERROR'
+                            ? 'bg-rose-500/10 text-rose-400'
+                            : res.level === 'WARNING'
+                              ? 'bg-amber-500/10 text-amber-400'
+                              : 'bg-emerald-500/10 text-emerald-400'
+                        }`}>
+                          {res.level}
+                        </span>
+                        <span className="text-xs font-mono text-slate-300 break-all">{res.message}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="bg-slate-950 border border-slate-900 p-6 rounded-lg text-center font-mono text-xs text-slate-500">
+                  No logs matching query. Try searching for a valid keyword.
+                </div>
+              )}
+            </div>
+
+            {/* Diagnostic Scenario */}
+            <div className="bg-[#0B0F19] border border-border p-4 rounded-xl space-y-4">
+              <span className="text-[10px] font-mono text-slate-500 uppercase block">Troubleshooting Diagnosis</span>
+              <div className="space-y-3">
+                <span className="text-[11px] font-bold text-white block">
+                  Inspect the crash details of <code>backend-7fd9c</code> using either the previous terminal logs or Kibana search. What caused the initial Pod restart at 2:30 AM?
+                </span>
+                <div className="space-y-2">
+                  {[
+                    { id: 'NullReferenceException', label: 'NullReferenceException in ImageController' },
+                    { id: 'OutOfMemoryException', label: 'OutOfMemoryException (Java heap space)' },
+                    { id: 'DatabaseDown', label: 'Connection timeout on PostgreSQL' }
+                  ].map(option => (
+                    <button
+                      key={option.id}
+                      disabled={troubleSolved}
+                      onClick={() => checkAnswer(option.id)}
+                      className={`w-full p-2.5 rounded text-[10px] font-bold font-mono border text-left cursor-pointer transition-all ${
+                        diagnosticAnswer === option.id && option.id === 'NullReferenceException'
+                          ? 'bg-emerald-500/10 border-emerald-500 text-emerald-400'
+                          : diagnosticAnswer === option.id
+                            ? 'bg-rose-500/10 border-rose-500 text-rose-400'
+                            : 'bg-slate-950 border-slate-900 text-slate-300 hover:border-slate-800'
+                      }`}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+
+                {troubleSolved && (
+                  <div className="bg-emerald-500/5 border border-emerald-500/20 p-3 rounded-lg text-[10px] font-mono text-emerald-400">
+                    🎉 Correct! The previous logs (`--previous`) show that the pod crashed due to a <code>NullReferenceException</code> at line 42 of <code>ImageController.cs</code>. You successfully solved the production issue!
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Pro Tip */}
+      <div className="bg-slate-950 border border-slate-900 p-4 rounded-xl flex items-start gap-3">
+        <div className="p-2 bg-sky-500/10 text-sky-400 rounded-lg shrink-0">
+          💡
+        </div>
+        <div>
+          <span className="text-xs font-bold text-white block">Pro Tip: Logs are short-lived!</span>
+          <span className="text-[11px] text-slate-400 mt-1 block">
+            Kubernetes terminates container instances when they restart, losing the raw local log stdout stream. While <code>--previous</code> retrieves the immediate last instance logs, it won't persist logs if a pod is deleted. In production, a centralized pipeline like **Fluent Bit + Elasticsearch + Kibana (EFK)** or **Loki + Grafana** is necessary to search across historical logs.
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+
+
+
+
+
+
+
+
+
 
 
 
